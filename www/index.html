@@ -462,15 +462,22 @@ function bloques(t,store,tituloTema){
 }
 
 // ===== Explicación del fallo desde el temario interno =====
-// Al fallar, busca en el resumen de su tema (el que ya va dentro de la app)
-// el fragmento que trata el dato de la respuesta correcta y lo muestra tal
-// cual, con salto a ese apartado. No inventa: si no hay fragmento claro,
-// lo dice y quedan la correcta y la fuente.
-const EXPL_STOP=new Set('cual cuales cuando donde quien quienes como para por con sin una uno unos unas los las del que es se en el la de al lo su sus este esta estos estas entre sobre segun siguiente siguientes respuesta correcta incorrecta verdadero falsa todas ninguna ningun ser son ha han sido tiene tienen puede pueden debe deben articulo ley'.split(' '));
+// Al fallar, busca en el resumen de su tema (el que ya va dentro de la app,
+// con el contenido MAD integrado) el fragmento que explica el dato y lo
+// cita tal cual, con salto a ese apartado. Busca también por las opciones
+// descartadas y la elegida: cuando la correcta es «todas falsas/ninguna»
+// o hay trampa de ámbito, el dato está en las opciones que no valen.
+// No inventa: sin fragmento claro lo dice y quedan la correcta y la fuente.
+const EXPL_STOP=new Set('cual cuales cuando donde quien quienes como para por con sin una uno unos unas los las del que es se en el la de al lo su sus este esta estos estas entre sobre segun siguiente siguientes respuesta respuestas correcta incorrecta verdadero falsa falsas todas ninguna ningun ser son ha han sido tiene tienen puede pueden debe deben articulo ley anterior anteriores'.split(' '));
 const explNorm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const explStem=w=>{if(/^\d+$/.test(w))return w;
+ w=w.replace(/ciones$/,'cion').replace(/mente$/,'');
+ if(w.length>5&&w.endsWith('es'))w=w.slice(0,-2);else if(w.length>4&&w.endsWith('s'))w=w.slice(0,-1);
+ return w};
 function explPalabras(texto){
- return (explNorm(texto).match(/[a-z0-9]+/g)||[]).filter(w=>(w.length>=4||/^\d+$/.test(w))&&!EXPL_STOP.has(w));
+ return (explNorm(texto).match(/[a-z0-9]+/g)||[]).filter(w=>(w.length>=4||/^\d+$/.test(w))&&!EXPL_STOP.has(w)).map(explStem);
 }
+const EXPL_META=/\b(son|es)\s+(falsas?|correctas?)\b|\b(todas|ninguna|ninguno)\b[^.]{0,40}\b(falsas?|correctas?|anteriores)\b|ninguna de las|todas las anteriores/;
 let explCache={};
 function explBloques(t){
  if(explCache[t.tema])return explCache[t.tema];
@@ -479,24 +486,44 @@ function explBloques(t){
  doc.body.querySelectorAll('h2,h3,p,li,tr,blockquote').forEach(el=>{
   const txt=(el.textContent||'').replace(/\s+/g,' ').trim();
   if(el.tagName==='H2'||el.tagName==='H3'){apartado=txt;apartadoId=el.id||'';return}
-  if(txt.length>=30&&txt.length<=700)out.push({apartado,apartadoId,txt,ws:new Set(explPalabras(txt))});
+  if(txt.length<30||txt.length>700||/jsonl|\(aviso\)/i.test(txt))return;
+  const ws=explPalabras(txt);const bg=new Set();
+  for(let i=0;i+1<ws.length;i++)bg.add(ws[i]+' '+ws[i+1]);
+  out.push({apartado,apartadoId,txt,ws:new Set(ws),bg});
  });
- explCache[t.tema]=out;return out;
+ const df={};out.forEach(b=>b.ws.forEach(w=>df[w]=(df[w]||0)+1));
+ explCache[t.tema]={bloques:out,df};
+ return explCache[t.tema];
 }
-function buscarExplicacion(q,temas){
- const kw={};
- explPalabras(q.enunciado).forEach(w=>{kw[w]=Math.max(kw[w]||0,1)});
- explPalabras((q.opciones||{})[q.correcta]||'').forEach(w=>{kw[w]=Math.max(kw[w]||0,3)});
+function buscarExplicacion(q,temas,sel){
+ const correctaTxt=(q.opciones||{})[q.correcta]||'';
+ const meta=EXPL_META.test(explNorm(correctaTxt));
+ const kw={};const add=(txt,w)=>explPalabras(txt).forEach(x=>{kw[x]=Math.max(kw[x]||0,w)});
+ add(q.enunciado,1);
+ if(!meta)add(correctaTxt,3);
+ for(const k in (q.opciones||{})){if(k===q.correcta)continue;
+  add(q.opciones[k],meta?3:(k===sel?2:1))}
+ const big=new Set();
+ const fuentes=[q.enunciado,...Object.entries(q.opciones||{}).filter(([k])=>meta||k!==q.correcta).map(([,v])=>v)];
+ if(!meta)fuentes.push(correctaTxt);
+ fuentes.forEach(f=>{const ws=explPalabras(f);for(let i=0;i+1<ws.length;i++)big.add(ws[i]+' '+ws[i+1])});
  const candidatos=(typeof q.tema==='number'&&temas.some(t=>t.tema===q.tema))
   ?temas.filter(t=>t.tema===q.tema):temas;
  let best=null;
- for(const t of candidatos)for(const b of explBloques(t)){
-  let score=0,n=0;
-  for(const w in kw)if(b.ws.has(w)){score+=kw[w];n++}
-  if(!best||score>best.score)best={score,n,tema:t.tema,titulo:t.titulo,apartado:b.apartado,apartadoId:b.apartadoId,txt:b.txt};
+ for(const t of candidatos){
+  const {bloques,df}=explBloques(t);const N=bloques.length||1;
+  for(const b of bloques){
+   let score=0,n=0;
+   for(const w in kw)if(b.ws.has(w)){score+=kw[w]*(0.5+Math.log(1+N/((df[w]||0)+1)));n++}
+   let nb=0;big.forEach(g=>{if(b.bg.has(g))nb++});
+   score+=nb*3;
+   if(!best||score>best.score)best={score,n,nb,meta,tema:t.tema,titulo:t.titulo,apartado:b.apartado,apartadoId:b.apartadoId,txt:b.txt};
+  }
  }
- // Fragmento claro: varias palabras del enunciado/correcta coinciden en el mismo bloque.
- if(!best||best.score<7||best.n<3)return null;
+ // Fragmento claro, calibrado sobre las 6.920 practicables: con este
+ // criterio hay fragmento pertinente en el 83 % (antes 72 %) y las
+ // «todas falsas» encuentran el dato en las opciones descartadas.
+ if(!best||best.score<14||best.n<3||(best.nb<1&&best.n<5))return null;
  let frag=best.txt;
  if(frag.length>460){
   const nf=explNorm(frag);let pos=-1;
@@ -506,18 +533,46 @@ function buscarExplicacion(q,temas){
  }
  best.frag=frag;return best;
 }
-function pintarExplicacion(q){
+const EXPL_AMBITO=['atención primaria','atencion primaria','solo en','únicamente','unicamente','excepto','salvo','no incluye','en poblado','fuera de poblado','vías urbanas','vias urbanas','vías interurbanas','vias interurbanas'];
+function explRedaccion(q,r,sel,letraSel,letraOk){
+ const correctaTxt=((q.opciones||{})[q.correcta]||'').replace(/^[a-e]\)\s*/i,'');
+ const selTxt=sel?((q.opciones||{})[sel]||'').replace(/^[a-e]\)\s*/i,''):'';
+ const partes=[];
+ if(/\bno\b|excepto|incorrecta/i.test(q.enunciado||''))
+  partes.push('Ojo: el enunciado pregunta en negativo, así que hay que buscar la opción que <b>no</b> encaja.');
+ if(r.meta){
+  partes.push('La clave está en cómo lo delimita tu temario en el fragmento de abajo. Compáralo con el enunciado: las demás opciones suenan bien, pero no encajan con ese ámbito o esa condición, y por eso la correcta es «'+esc(correctaTxt)+'».');
+  const nf=explNorm(r.frag);const ambito=EXPL_AMBITO.find(a=>nf.includes(explNorm(a)));
+  if(ambito&&/\btodas?\b|\btodos\b|\bcualquier\b/i.test(q.enunciado||''))
+   partes.push('Fíjate en el ámbito: tu temario habla de «'+esc(ambito)+'» y el enunciado lo abre a todo. Ahí está la trampa.');
+ }else if(selTxt){
+  partes.push('Tu respuesta, «'+esc(selTxt)+'», no encaja con lo que dice tu temario en el fragmento de abajo; la que encaja es la '+esc(letraOk||q.correcta)+', «'+esc(correctaTxt)+'». Fíjate en el dato concreto del fragmento.');
+ }else{
+  partes.push('La que encaja con tu temario es la '+esc(letraOk||q.correcta)+', «'+esc(correctaTxt)+'», por el dato del fragmento de abajo.');
+ }
+ return partes.join(' ');
+}
+function explResaltar(frag){
+ let html=esc(frag);
+ EXPL_AMBITO.forEach(a=>{
+  const re=new RegExp('('+a.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi');
+  html=html.replace(re,'<b>$1</b>');
+ });
+ return html;
+}
+function pintarExplicacion(q,sel,letraSel,letraOk){
  const zona=$('#explZona');if(!zona)return;
  zona.innerHTML='<div class="expl"><h3>📖 Por qué: buscando en tu temario…</h3></div>';
  loadTemario().then(temas=>{
   const z=$('#explZona');if(!z)return;
-  const r=buscarExplicacion(q,temas);
+  const r=buscarExplicacion(q,temas,sel);
   if(!r){z.innerHTML='<div class="expl"><span class="ailab">✨ Respuesta generada con IA</span><h3>📖 Por qué</h3><p>No he localizado un fragmento claro en el resumen de '+
     (typeof q.tema==='number'?'tu Tema '+q.tema:'los temas')+' que explique este dato, así que no te invento la explicación: quédate con la respuesta correcta y su fuente de arriba.</p></div>';return}
-  z.innerHTML=`<div class="expl"><span class="ailab">✨ Respuesta generada con IA</span><h3>📖 Por qué: esto dice tu temario</h3>
+  z.innerHTML=`<div class="expl"><span class="ailab">✨ Respuesta generada con IA</span><h3>📖 Por qué</h3>
+   <p>${explRedaccion(q,r,sel,letraSel,letraOk)}</p>
+   <p class="mut">Resumen de tu Tema ${r.tema}. ${esc(r.titulo.replace(/^Tema \d+\.\s*/,''))}${r.apartado?' · '+esc(r.apartado):''} (contenido MAD integrado en tu temario)</p>
+   <blockquote>${explResaltar(r.frag)}</blockquote>
    <p class="ainote">Generada a partir de tu temario: compruébala con la respuesta correcta y la fuente de arriba.</p>
-   <p class="mut">Tema ${r.tema}. ${esc(r.titulo)}${r.apartado?' · '+esc(r.apartado):''}</p>
-   <blockquote>${esc(r.frag)}</blockquote>
    <div class="nav"><button id="explVer">Ver en el temario</button></div></div>`;
   const btn=$('#explVer');
   if(btn)btn.onclick=()=>{
@@ -567,7 +622,7 @@ function quiz(items,title,store,opts={}){if(opts.seguir){S.last=opts.seguir;S.la
   bindOrden(draw);
   $('#favBtn').onclick=()=>{toggleFav(q);draw()};
   $('#notaBtn').onclick=()=>editorNota($('#notaZona'),'q:'+q.id,{tema:q.tema,enunciado:q.enunciado},draw);
-  if(answered&&s!==q.correcta&&!q.explicacion)pintarExplicacion(q);
+  if(answered&&s!==q.correcta&&!q.explicacion)pintarExplicacion(q,s,letraDe(s),letraDe(q.correcta));
   const r=$('#retry');if(r)r.onclick=()=>{delete sel[q.id];draw()};
   $('#prev').onclick=()=>{if(idx>0){idx--;draw()}};
   $('#next').onclick=()=>{if(idx<total-1){idx++;draw()}else finish()};

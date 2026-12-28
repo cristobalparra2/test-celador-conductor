@@ -55,6 +55,7 @@ input[type=search]{width:100%}
 </style></head><body>
 <header><img id="logo" src="logo.png" alt="Logotipo"><button id="back" style="display:none">← Atrás</button><h1 id="ttl">Test Celador Conductor</h1><button class="icobtn" id="search" aria-label="Buscar"></button><button class="icobtn" id="dark" aria-label="Modo oscuro"></button></header>
 <main id="app">Cargando preguntas…</main><nav class="bottom" id="bottom"></nav>
+<script src="data/preguntas.js"></script><script src="data/examenes.js"></script><script src="data/derogadas-sindicatos.js"></script><script src="data/anuladas-por-tema.js"></script><script src="data/previsibles.js"></script>
 <script>
 const $=s=>document.querySelector(s), app=$('#app');
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -62,11 +63,12 @@ let D={}, stack=[];
 let S=JSON.parse(localStorage.getItem('tcc')||'{"ans":{},"prev":{},"exam":{},"sessions":[]}');
 const save=()=>localStorage.setItem('tcc',JSON.stringify(S));
 if(localStorage.getItem('tcc-dark')==='1')document.body.classList.add('dark');
-$('#search').innerHTML=ic('search');$('#dark').innerHTML=ic('moon');$('#search').onclick=()=>routes.buscar();
+$('#search').onclick=()=>routes.buscar();
 $('#dark').onclick=()=>{document.body.classList.toggle('dark');localStorage.setItem('tcc-dark',document.body.classList.contains('dark')?'1':'0')};
 function go(fn,title){stack.push({fn,title});history.pushState({n:stack.length},'');render()}
 const IC={home:'<path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/>',book:'<path d="M5 4h13a1 1 0 0 1 1 1v15H6a1 1 0 0 1-1-1z"/><path d="M5 16a1 1 0 0 1 1-1h13"/>',doc:'<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>',clock:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2M9 2h6"/>',target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/>',hist:'<path d="M4 12a8 8 0 1 1 2.3 5.6M4 12V6m0 6h6"/><path d="M12 8v4l3 2"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/>',moon:'<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/>',shuffle:'<path d="M4 6h4l8 12h4m0 0-3-3m3 3-3 3M4 18h4l2.5-3.8M13.5 9.8 16 6h4m0 0-3-3m3 3-3 3"/>',bulb:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 1 3.5 10.9c-.7.5-1 1.2-1 2.1h-5c0-.9-.3-1.6-1-2.1A6 6 0 0 1 12 3z"/>',ban:'<circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/>',play:'<path d="M7 5l12 7-12 7z" fill="currentColor" stroke="none"/>'};
 const ic=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${IC[n]}</svg>`;
+$('#search').innerHTML=ic('search');$('#dark').innerHTML=ic('moon');
 const NAV=[['inicio','home','Inicio'],['temas','book','Temas'],['examenes','doc','Exámenes'],['simulacro','clock','Simulacro'],['fallos','target','Fallos'],['historial','hist','Historial']];
 function bottomNav(title){$('#bottom').innerHTML=NAV.map(n=>`<button data-nav="${n[0]}" class="${(n[0]==='inicio'&&stack.length===1)||title.startsWith(n[2])?'on':''}">${ic(n[1])}${n[2]}</button>`).join('');
  $('#bottom').querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{const k=b.dataset.nav;if(k==='inicio'){stack=[stack[0]];history.pushState({},'');render()}else routes[k]()})}
@@ -227,7 +229,10 @@ function derogadas(){
  draw();
 }
 (async()=>{try{
- const [banco,ex,der,anu,prev]=await Promise.all(['preguntas','examenes','derogadas-sindicatos','anuladas-por-tema','previsibles'].map(n=>fetch('data/'+n+'.json').then(r=>r.json())));
- D={banco,ex,der,anu,prev};stack=[{fn:home,title:'Test Celador Conductor'}];render();
-}catch(e){app.innerHTML='<div class="card"><h2>Error cargando datos</h2><p>'+esc(e.message)+'</p></div>'}})();
+ if(window.__D&&__D.banco&&__D.ex&&__D.der&&__D.anu&&__D.prev){D=__D}
+ else{const load=n=>Promise.race([fetch('data/'+n+'.json').then(r=>{if(!r.ok)throw new Error(n+' HTTP '+r.status);return r.json()}),new Promise((_,rej)=>setTimeout(()=>rej(new Error('Tiempo de espera agotado cargando '+n)),15000))]);
+  const [banco,ex,der,anu,prev]=await Promise.all(['preguntas','examenes','derogadas-sindicatos','anuladas-por-tema','previsibles'].map(load));
+  D={banco,ex,der,anu,prev}}
+ stack=[{fn:home,title:'Test Celador Conductor'}];render();
+}catch(e){app.innerHTML='<div class="card"><h2>Error cargando datos</h2><p>'+esc(e&&e.message||e)+'</p><p>Cierra y vuelve a abrir la app. Si sigue igual, reinstálala.</p></div>'}})();
 </script></body></html>

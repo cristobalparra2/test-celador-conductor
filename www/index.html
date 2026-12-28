@@ -52,6 +52,22 @@ input[type=search]{width:100%}
 .big{font-size:34px;font-weight:900;color:var(--tx)}
 .seguir{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;text-align:left;margin:14px 0 4px;padding:16px 18px}.seguir svg{width:22px;height:22px;flex:0 0 22px}.seguir>span:first-of-type{flex:1}
 .seguir .chev{margin-left:auto;font-size:22px;flex:0 0 auto;line-height:1}
+.lector{background:var(--card);border:1px solid var(--bd);border-radius:22px;padding:20px 18px;box-shadow:var(--sh);line-height:1.6;overflow-wrap:break-word}
+.lector h1{font-size:1.45em;line-height:1.25;margin:.1em 0 .6em}
+.lector h2{font-size:1.22em;line-height:1.3;margin:1.4em 0 .5em;color:var(--grd);scroll-margin-top:90px}
+.lector h3{font-size:1.08em;margin:1.2em 0 .4em;scroll-margin-top:90px}
+.lector h4,.lector h5,.lector h6{font-size:1em;margin:1em 0 .35em}
+.lector p{margin:.55em 0}.lector ul,.lector ol{margin:.5em 0;padding-left:1.35em}
+.lector li{margin:.32em 0}.lector blockquote{margin:.8em 0;padding:12px 14px;background:var(--gr2);border-radius:14px}
+.lector blockquote p{margin:.3em 0}.lector code{background:var(--gr2);border-radius:6px;padding:1px 5px;font-size:.92em}
+.lector mark{background:#ffe58a;color:#0b2e21;border-radius:3px;padding:0 2px}
+.twrap{overflow-x:auto;margin:.8em -4px}.lector table{border-collapse:collapse;min-width:100%;font-size:.92em}
+.lector th,.lector td{border:1px solid var(--bd);padding:7px 9px;text-align:left;vertical-align:top}
+.lector th{background:var(--gr2);color:var(--grd)}
+.indice button{display:block;width:100%;text-align:left;border:0;box-shadow:none;background:none;padding:8px 4px;border-bottom:1px solid var(--bd);border-radius:0}
+.indice button.n3{padding-left:22px;color:var(--mut)}
+.fontbar{display:flex;gap:8px;align-items:center;margin:10px 0}.fontbar button{flex:0 0 auto;font-weight:800}
+.fontbar .mut{flex:1}
 </style></head><body>
 <header><img id="logo" src="logo.png" alt="Logotipo"><button id="back" style="display:none">← Atrás</button><h1 id="ttl">Test Celador Conductor</h1><button class="icobtn" id="search" aria-label="Buscar"></button><button class="icobtn" id="dark" aria-label="Modo oscuro"></button></header>
 <main id="app">Cargando preguntas…</main><nav class="bottom" id="bottom"></nav>
@@ -99,6 +115,7 @@ function home(){
  </div>
  <button class="primary seguir" id="seguir">${ic('play')}<span>${seg}</span><span class="chev">›</span></button>`+
  [['temas','book','Test por temas','6.901 preguntas en bloques de 25'],
+  ['temario','book','Temario por temas','Los resúmenes completos de los 29 temas, sin conexión'],
   ['aleatorio','shuffle','Test aleatorio a medida','Elige temas y número de preguntas'],
   ['examenes','doc','Exámenes oficiales por año','13 exámenes completos, 1.648 preguntas'],
   ['previsibles','bulb','Preguntas previsibles','1.078 inventadas al estilo oficial · no oficiales'],
@@ -294,6 +311,60 @@ if(typeof window!=='undefined'){
 }
 /*SYNC-END*/
 
+/*TEMARIO-START*/
+// ===== Temario por temas (resúmenes, sin preguntas de test) =====
+let temarioPromise=null;
+function loadTemario(){
+ if(window.__TEMARIO)return Promise.resolve(window.__TEMARIO);
+ if(!temarioPromise)temarioPromise=new Promise((res,rej)=>{
+  const s=document.createElement('script');s.src='data/temario.js';
+  s.onload=()=>window.__TEMARIO?res(window.__TEMARIO):rej(new Error('Temario vacío'));
+  s.onerror=()=>rej(new Error('No se pudo cargar el temario'));
+  document.head.appendChild(s)});
+ return temarioPromise;
+}
+const stripHtml=h=>h.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ');
+function temarioList(){
+ app.innerHTML='<p class="mut">Cargando temario…</p>';
+ loadTemario().then(temas=>{
+  const grupo=(nom,arr)=>`<details open><summary>${nom}</summary>`+arr.map(t=>
+   `<button class="row" data-tem="${t.tema}"><span><b>Tema ${t.tema}. ${esc(t.titulo)}</b><br><span class="mut">${t.apartados.length} apartados</span></span><span class="chev">›</span></button>`).join('')+'</details>';
+  app.innerHTML=`<input type="search" id="tq" placeholder="Buscar en los 29 temas del temario…"><div id="tres"></div>`+
+   grupo('Temario común',temas.filter(t=>t.tema<=10))+grupo('Temario específico',temas.filter(t=>t.tema>10));
+  const abrir=(t,q)=>go(()=>lector(t,q),'Tema '+t.tema+' · Temario');
+  app.querySelectorAll('[data-tem]').forEach(b=>b.onclick=()=>abrir(temas.find(t=>t.tema==b.dataset.tem)));
+  const inp=$('#tq'),res=$('#tres');
+  inp.oninput=()=>{const v=inp.value.trim().toLowerCase();
+   if(v.length<3){res.innerHTML='';return}
+   const hits=temas.map(t=>{const txt=(t.titulo+' '+stripHtml(t.html)).toLowerCase();
+     let c=0,p=txt.indexOf(v);while(p>=0&&c<999){c++;p=txt.indexOf(v,p+v.length)}return{t,c}}).filter(x=>x.c);
+   res.innerHTML=hits.length?hits.map(x=>`<button class="card" data-hit="${x.t.tema}"><b>Tema ${x.t.tema}. ${esc(x.t.titulo)}</b><p>${x.c} ${x.c===1?'vez':'veces'} «${esc(inp.value.trim())}» · toca para ir a la primera</p></button>`).join(''):'<p class="mut">Sin resultados en el temario.</p>';
+   res.querySelectorAll('[data-hit]').forEach(b=>b.onclick=()=>abrir(temas.find(t=>t.tema==b.dataset.hit),inp.value.trim()))};
+ }).catch(e=>{app.innerHTML='<div class="card"><h2>Error cargando el temario</h2><p>'+esc(e&&e.message||e)+'</p></div>'});
+}
+function lector(t,busca){
+ let fs=+localStorage.getItem('tcc-font')||17;
+ app.innerHTML=`<div class="fontbar"><span class="mut">Tema ${t.tema} · resumen completo</span>
+  <button id="fmenos" aria-label="Letra más pequeña">A−</button><button id="fmas" aria-label="Letra más grande">A+</button></div>
+  <details><summary>Índice de apartados (${t.apartados.length})</summary><div class="indice">`+
+  t.apartados.map(a=>`<button class="${a.nivel===3?'n3':''}" data-ap="${a.id}">${esc(a.titulo)}</button>`).join('')+
+  `</div></details><article class="lector" id="lec" style="font-size:${fs}px">${t.html}</article>
+  <div class="nav"><button id="alTest">Hacer los test de este tema</button></div>`;
+ const lec=$('#lec');
+ const setFs=v=>{fs=Math.min(24,Math.max(14,v));lec.style.fontSize=fs+'px';localStorage.setItem('tcc-font',fs)};
+ $('#fmenos').onclick=()=>setFs(fs-1);$('#fmas').onclick=()=>setFs(fs+1);
+ app.querySelectorAll('[data-ap]').forEach(b=>b.onclick=()=>{
+  const el=document.getElementById(b.dataset.ap);if(el)el.scrollIntoView({behavior:'smooth'})});
+ $('#alTest').onclick=()=>{const bt=D.banco.temas.find(x=>x.tema===t.tema);
+  go(()=>bloques(bt,S.ans,'Tema '+bt.tema),'Tema '+bt.tema)};
+ if(busca){const v=busca.toLowerCase();const walker=document.createTreeWalker(lec,NodeFilter.SHOW_TEXT);
+  let node;while(node=walker.nextNode()){const p=node.nodeValue.toLowerCase().indexOf(v);
+   if(p>=0){const r=document.createRange();r.setStart(node,p);r.setEnd(node,p+busca.length);
+    const mk=document.createElement('mark');r.surroundContents(mk);
+    setTimeout(()=>mk.scrollIntoView({block:'center'}),60);break}}}
+}
+/*TEMARIO-END*/
+
 const routes={
  buscar:()=>go(()=>{app.innerHTML='<input type="search" id="q" placeholder="Buscar en las 6.901 preguntas…"><div id="res"></div>';
    const inp=$('#q');inp.focus();
@@ -303,6 +374,7 @@ const routes={
      res.innerHTML=hits.length?hits.map(q=>`<button class="card" data-id="${q.id}"><div class="tag">Tema ${q.tema}</div><p style="color:var(--tx)">${esc(q.enunciado)}</p></button>`).join(''):'<p class="mut">Sin resultados.</p>';
      res.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{const q=byId()[b.dataset.id];go(()=>quiz([q],'Tema '+q.tema,S.ans),'Pregunta')})}},'Buscar'),
  temas:()=>go(()=>temaList('banco',S.ans,t=>go(()=>bloques(t,S.ans,'Tema '+t.tema),'Tema '+t.tema)),'Test por temas'),
+ temario:()=>go(temarioList,'Temario por temas'),
  previsibles:()=>go(()=>{app.innerHTML='<div class="panel warn"><b>Preguntas inventadas por Muse</b> al estilo de las oficiales, mirando lo que ha caído en las convocatorias. No son oficiales.</div><div id="pl"></div>';
    const keep=app.innerHTML;temaList('prev',S.prev,t=>go(()=>bloques(t,S.prev,'Previsibles · Tema '+t.tema),'Previsibles · Tema '+t.tema));app.insertAdjacentHTML('afterbegin',keep.split('<div id="pl">')[0])},'Preguntas previsibles'),
  examenes:()=>go(()=>{app.innerHTML=D.ex.examenes.map((e,i)=>`<button class="card" data-ex="${i}"><h2>${e.anio} · ${esc(e.turno)}</h2><p>${esc(e.convocatoria)} · ${e.total} preguntas · ${[...new Set(e.preguntas.map(q=>q.parte))].join(', ')} · ${e.preguntas.filter(q=>q.anulada).length} anuladas · ${e.preguntas.filter(q=>q.aviso_actualidad).length} derogadas</p></button>`).join('');

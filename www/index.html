@@ -538,7 +538,7 @@ function wmInvisible(){let bits='';for(const c of wmCode())bits+=parseInt(c,16).
  return '\u2060'+bits.split('').map(b=>b==='1'?'\u200c':'\u200b').join('')+'\u2060'}
 const wmText=t=>esc(t)+wmInvisible();
 const wmAttr=q=>' data-wm="'+wmCode()+'"'+(q&&q.id?' data-wmq="'+esc(q.id)+'"':'');
-const APP_VERSION='1.112';
+const APP_VERSION='1.113';
 const versionLine=()=>'<p class="mut" style="margin-top:4px">Versi\u00f3n de la app: <b>'+APP_VERSION+'</b></p>';
 const wmLine=()=>'<p class="mut" style="margin-top:10px">Marca de agua activa \u00b7\u00b7\u00b7\u00b7\u00b7'+wmCode().slice(-4)+'</p>';
 
@@ -564,14 +564,19 @@ if(localStorage.getItem('tcc-dark')==='1')document.body.classList.add('dark');
 $('#search').onclick=()=>routes.buscar();
 $('#profile').onclick=()=>routes.cuenta();
 $('#dark').onclick=()=>{document.body.classList.toggle('dark');localStorage.setItem('tcc-dark',document.body.classList.contains('dark')?'1':'0')};
-function go(fn,title){stack.push({fn,title});history.pushState({n:stack.length},'');render()}
+// Pestaña inferior activa: va guardada en cada pantalla de la pila (nav),
+// no se deduce del título. Antes se comparaba el título con la etiqueta y
+// «Test por temas» no empieza por «Temas», así que Temas no se ponía verde
+// (y «Examen 2025» tampoco marcaba Exámenes). Las pantallas hijas heredan
+// la pestaña de su sección; las secciones sin pestaña pasan null.
+function go(fn,title,nav){const prev=stack[stack.length-1];stack.push({fn,title,nav:nav===undefined?(prev?prev.nav:null):nav});history.pushState({n:stack.length},'');render()}
 const IC={home:'<path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/>',book:'<path d="M5 4h13a1 1 0 0 1 1 1v15H6a1 1 0 0 1-1-1z"/><path d="M5 16a1 1 0 0 1 1-1h13"/>',doc:'<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>',clock:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2M9 2h6"/>',target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/>',hist:'<path d="M4 12a8 8 0 1 1 2.3 5.6M4 12V6m0 6h6"/><path d="M12 8v4l3 2"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/>',moon:'<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/>',shuffle:'<path d="M4 6h4l8 12h4m0 0-3-3m3 3-3 3M4 18h4l2.5-3.8M13.5 9.8 16 6h4m0 0-3-3m3 3-3 3"/>',bulb:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 1 3.5 10.9c-.7.5-1 1.2-1 2.1h-5c0-.9-.3-1.6-1-2.1A6 6 0 0 1 12 3z"/>',ban:'<circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/>',play:'<path d="M7 5l12 7-12 7z" fill="currentColor" stroke="none"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>',layers:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',chart:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',star:'<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>',note:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',vol:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>',pause:'<path d="M9 5v14M15 5v14"/>',stop:'<rect x="6" y="6" width="12" height="12" rx="2"/>',spark:'<path d="M12 3l1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',cards:'<rect x="3" y="6" width="13" height="15" rx="2"/><path d="M8 6V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-3M7 11h6M7 15h4"/>'};
 const ic=n=>`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${IC[n]}</svg>`;
 $('#search').innerHTML=ic('search');$('#dark').innerHTML=ic('moon');$('#profile').innerHTML=ic('user');
 const NAV=[['inicio','home','Inicio'],['temas','book','Temas'],['temario','layers','Temario'],['examenes','doc','Exámenes'],['aura','spark','Aura']];
-function bottomNav(title){$('#bottom').innerHTML=NAV.map(n=>`<button data-nav="${n[0]}" class="${(n[0]==='inicio'&&stack.length===1)||(title.startsWith(n[2])||(n[0]==='temario'&&title.includes('· Temario')))?'on':''}">${ic(n[1])}${n[2]}</button>`).join('');
+function bottomNav(activa){$('#bottom').innerHTML=NAV.map(n=>`<button data-nav="${n[0]}" class="${n[0]===activa?'on':''}"${n[0]===activa?' aria-current="page"':''}>${ic(n[1])}${n[2]}</button>`).join('');
  $('#bottom').querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{const k=b.dataset.nav;if(k==='inicio'){stack=[stack[0]];history.pushState({},'');render()}else routes[k]()})}
-function render(){const cur=stack[stack.length-1];bottomNav(cur.title);$('#ttl').textContent=cur.title;const home1=stack.length===1;$('#ttl').style.display=home1?'none':'';$('#logo').style.display=home1?'none':'';$('#back').style.display=stack.length>1?'':'none';app.innerHTML='';if(typeof pararAudio==='function')pararAudio();cur.fn();if(typeof updateProfileIcon==='function')updateProfileIcon();if(typeof updateSyncBadge==='function')updateSyncBadge();window.scrollTo(0,0)}
+function render(){const cur=stack[stack.length-1];bottomNav(cur.nav);$('#ttl').textContent=cur.title;const home1=stack.length===1;$('#ttl').style.display=home1?'none':'';$('#logo').style.display=home1?'none':'';$('#back').style.display=stack.length>1?'':'none';app.innerHTML='';if(typeof pararAudio==='function')pararAudio();cur.fn();if(typeof updateProfileIcon==='function')updateProfileIcon();if(typeof updateSyncBadge==='function')updateSyncBadge();window.scrollTo(0,0)}
 $('#back').onclick=()=>history.back();
 window.onpopstate=()=>{if(stack.length>1){stack.pop();render()}};
 // Gesto atrás: deslizar desde el borde izquierdo hacia la derecha (iPhone,
@@ -642,7 +647,7 @@ function sesionRapida(){
  const act=S.sesionRapidaActivo;const m=byId();
  if(act&&!act.terminado&&act.fecha===hoy&&act.ids&&act.ids.length){
   const qs=act.ids.map(id=>m[id]).filter(Boolean);
-  if(qs.length){go(()=>quiz(qs,'Sesión rápida de hoy',S.ans,{sesionRapida:true,posKey:'sesion-rapida'}),'Sesión rápida de hoy');return}}
+  if(qs.length){go(()=>quiz(qs,'Sesión rápida de hoy',S.ans,{sesionRapida:true,posKey:'sesion-rapida'}),'Sesión rápida de hoy',null);return}}
  const pesos=pesoHistorico();
  const clave=Object.keys(pesos).sort((a,b)=>pesos[b].peso-pesos[a].peso).slice(0,6).map(Number);
  let pool=practicables().filter(q=>clave.includes(q.tema)&&!S.ans[q.id]);
@@ -654,7 +659,7 @@ function sesionRapida(){
  const qs=pool.map(q=>[azar(),q]).sort((a,b)=>a[0]-b[0]).slice(0,10).map(x=>x[1]);
  S.sesionRapidaActivo={ids:qs.map(q=>q.id),fecha:hoy,terminado:false,ts:Date.now()};
  if(S.pos)delete S.pos['sesion-rapida'];save();
- go(()=>quiz(qs,'Sesión rápida de hoy',S.ans,{sesionRapida:true,posKey:'sesion-rapida'}),'Sesión rápida de hoy');
+ go(()=>quiz(qs,'Sesión rápida de hoy',S.ans,{sesionRapida:true,posKey:'sesion-rapida'}),'Sesión rápida de hoy',null);
 }
 function tiraSemana(){
  const hoy=new Date();const lunes=new Date(hoy.getFullYear(),hoy.getMonth(),hoy.getDate()-((hoy.getDay()+6)%7));
@@ -729,7 +734,7 @@ function home(){
  $('#seguir').onclick=()=>{if(!enCurso){routes.temas();return}
   const L=enCurso;
   const titulo=(L.prev?'Previsibles · ':'')+'Tema '+L.tema+' · Bloque '+(L.bloque+1);
-  go(()=>quiz(L.preguntas,titulo,L.store,{seguir:{tema:L.tema,bloque:L.bloque,prev:L.prev},startIdx:L.primera}),titulo)};
+  go(()=>quiz(L.preguntas,titulo,L.store,{seguir:{tema:L.tema,bloque:L.bloque,prev:L.prev},startIdx:L.primera}),titulo,L.prev?null:'temas')};
 }
 function temaList(source,store,onTema){
  const temas=source==='prev'?[...new Set(D.prev.preguntas.map(q=>q.tema))].sort((a,b)=>a-b).map(n=>({tema:n,titulo:(D.banco.temas.find(t=>t.tema===n)||{}).titulo||('Tema '+n),preguntas:D.prev.preguntas.filter(q=>q.tema===n)})):D.banco.temas;
@@ -876,7 +881,7 @@ function pintarExplicacion(q,sel,letraSel,letraOk){
   const t=temas.find(x=>x.tema===r.tema);if(!t)return;
   go(()=>{lector(t);setTimeout(()=>{
    const el=r.apartadoId&&document.getElementById(r.apartadoId);
-   if(el)el.scrollIntoView({block:'start'})},90)},'Tema '+t.tema+' · Temario')};
+   if(el)el.scrollIntoView({block:'start'})},90)},'Tema '+t.tema+' · Temario','temario')};
  }).catch(()=>{
  const z=$('#explZona');
  if(z)z.innerHTML='<div class="expl"><span class="ailab">✨ Respuesta generada con IA</span><h3>📖 Por qué</h3><p>No se pudo cargar el temario para buscar la explicación; quédate con la respuesta correcta y su fuente de arriba.</p></div>'});
@@ -1302,7 +1307,7 @@ function lector(t,busca){
  app.querySelectorAll('[data-ap]').forEach(b=>b.onclick=()=>{
  const el=document.getElementById(b.dataset.ap);if(el)el.scrollIntoView({behavior:'smooth'})});
  $('#alTest').onclick=()=>{const bt=D.banco.temas.find(x=>x.tema===t.tema);
- go(()=>bloques(bt,S.ans,'Tema '+bt.tema),'Tema '+bt.tema)};
+ go(()=>bloques(bt,S.ans,'Tema '+bt.tema),'Tema '+bt.tema,'temas')};
  if(busca){const v=busca.toLowerCase();const walker=document.createTreeWalker(lec,NodeFilter.SHOW_TEXT);
  let node;while(node=walker.nextNode()){const p=node.nodeValue.toLowerCase().indexOf(v);
   if(p>=0){const r=document.createRange();r.setStart(node,p);r.setEnd(node,p+busca.length);
@@ -1515,7 +1520,7 @@ function estadisticasScreen(){
  }});
  app.querySelectorAll('[data-est-tema]').forEach(b=>b.onclick=()=>{
  const t=D.banco.temas.find(x=>x.tema==b.dataset.estTema);
- go(()=>bloques(t,S.ans,'Tema '+t.tema),'Tema '+t.tema)});
+ go(()=>bloques(t,S.ans,'Tema '+t.tema),'Tema '+t.tema,'temas')});
 }
 
 // ===== Audio del temario (voz del dispositivo) =====
@@ -1909,7 +1914,7 @@ function buscarScreen(){
   :'<p class="mut">Ninguna pregunta con «'+esc(v)+'».</p>')+
   `<h3>📖 Temario</h3><div id="resTem"><p class="mut">Buscando en los 29 temas…</p></div>`;
  res.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{
-  const q=byId()[b.dataset.id];go(()=>quiz([q],'Tema '+q.tema,S.ans),'Pregunta')});
+  const q=byId()[b.dataset.id];go(()=>quiz([q],'Tema '+q.tema,S.ans),'Pregunta','temas')});
  loadTemario().then(temas=>{
   if(miSeq!==seq)return;
   const zona=$('#resTem');if(!zona)return;
@@ -1926,7 +1931,7 @@ function buscarScreen(){
   :'<p class="mut">«'+esc(v)+'» no aparece en el temario.</p>';
   zona.querySelectorAll('[data-temhit]').forEach(b=>b.onclick=()=>{
   const t=temas.find(x=>x.tema==b.dataset.temhit);
-  go(()=>lector(t,v),'Tema '+t.tema+' · Temario')});
+  go(()=>lector(t,v),'Tema '+t.tema+' · Temario','temario')});
  }).catch(()=>{const zona=$('#resTem');if(zona)zona.innerHTML='<p class="mut">No se pudo cargar el temario para buscar.</p>'});
  }
 }
@@ -2020,14 +2025,14 @@ function queMirarteScreen(){
  <div class="grid2">${previsibles.map((t,i)=>tarjeta(t,i,'prev')).join('')}</div>`;
  app.querySelectorAll('[data-qm-test]').forEach(b=>b.onclick=()=>{
  const t=D.banco.temas.find(x=>x.tema==b.dataset.qmTest);
- go(()=>bloques(t,S.ans,'Tema '+t.tema),'Tema '+t.tema)});
+ go(()=>bloques(t,S.ans,'Tema '+t.tema),'Tema '+t.tema,'temas')});
  app.querySelectorAll('[data-qm-fallos]').forEach(b=>b.onclick=()=>{
  const t=datos.find(x=>x.tema==b.dataset.qmFallos);
  if(t&&t.falladas.length)go(()=>quiz(t.falladas,'Repetir falladas · Tema '+t.tema,S.ans,{refuerzo:true}),'Repetir falladas')});
  app.querySelectorAll('[data-qm-temario]').forEach(b=>b.onclick=()=>{
  const n=+b.dataset.qmTemario;
  loadTemario().then(temas=>{const t=temas.find(x=>x.tema===n);
-  if(t)go(()=>lector(t),'Tema '+t.tema+' · Temario')})
+  if(t)go(()=>lector(t),'Tema '+t.tema+' · Temario','temario')})
  .catch(()=>{app.innerHTML='<div class="card"><h2>Error cargando el temario</h2></div>'})});
 }
 
@@ -2143,9 +2148,9 @@ function auraScreen(){
    :`<div class="auramsg aura">${m.html}</div>`).join('');
   chat.querySelectorAll('[data-aura-tem]').forEach(b=>b.onclick=()=>{
    loadTemario().then(temas=>{const t=temas.find(x=>x.tema==b.dataset.auraTem);if(!t)return;
-    go(()=>{lector(t);setTimeout(()=>{const el=b.dataset.auraAp&&document.getElementById(b.dataset.auraAp);if(el)el.scrollIntoView({block:'start'})},90)},'Tema '+t.tema+' · Temario')})});
+    go(()=>{lector(t);setTimeout(()=>{const el=b.dataset.auraAp&&document.getElementById(b.dataset.auraAp);if(el)el.scrollIntoView({block:'start'})},90)},'Tema '+t.tema+' · Temario','temario')})});
   chat.querySelectorAll('[data-aura-q]').forEach(b=>b.onclick=()=>{
-   const q=byId()[b.dataset.auraQ];if(q)go(()=>quiz([q],'Tema '+q.tema,S.ans),'Pregunta')});
+   const q=byId()[b.dataset.auraQ];if(q)go(()=>quiz([q],'Tema '+q.tema,S.ans),'Pregunta','temas')});
  };
  pintar();
  const preguntar=consulta=>{
@@ -2171,21 +2176,21 @@ function auraScreen(){
 }
 
 const routes={
- cuenta:()=>go(cuentaScreen,'Cuenta y sincronización'),
- buscar:()=>go(buscarScreen,'Buscador global'),
- tarjetas:()=>go(tarjetasScreen,'Tarjetas de datos clave'),
- temas:()=>go(()=>temaList('banco',S.ans,t=>go(()=>bloques(t,S.ans,'Tema '+t.tema),'Tema '+t.tema)),'Test por temas'),
- temario:()=>go(temarioList,'Temario por temas'),
+ cuenta:()=>go(cuentaScreen,'Cuenta y sincronización',null),
+ buscar:()=>go(buscarScreen,'Buscador global',null),
+ tarjetas:()=>go(tarjetasScreen,'Tarjetas de datos clave',null),
+ temas:()=>go(()=>temaList('banco',S.ans,t=>go(()=>bloques(t,S.ans,'Tema '+t.tema),'Tema '+t.tema)),'Test por temas','temas'),
+ temario:()=>go(temarioList,'Temario por temas','temario'),
  previsibles:()=>go(()=>{app.innerHTML='<div class="panel warn"><b>Preguntas inventadas</b> al estilo de las oficiales, mirando lo que ha caído en las convocatorias. No son oficiales.</div><div id="pl"></div>';
-  const keep=app.innerHTML;temaList('prev',S.prev,t=>go(()=>bloques(t,S.prev,'Previsibles · Tema '+t.tema),'Previsibles · Tema '+t.tema));app.insertAdjacentHTML('afterbegin',keep.split('<div id="pl">')[0])},'Preguntas previsibles'),
+  const keep=app.innerHTML;temaList('prev',S.prev,t=>go(()=>bloques(t,S.prev,'Previsibles · Tema '+t.tema),'Previsibles · Tema '+t.tema));app.insertAdjacentHTML('afterbegin',keep.split('<div id="pl">')[0])},'Preguntas previsibles',null),
  examenes:()=>go(()=>{app.innerHTML='<div class="examgrid">'+D.ex.examenes.map((e,i)=>{const resp=e.preguntas.filter(q=>S.exam[e.id+'-'+q.numero]).length;const tot=e.preguntas.length;
   const clase=resp===tot&&tot?'done':resp?'doing':'';
   const etiqueta=clase==='done'?'<span class="estado done">✓ Completado</span>':clase==='doing'?`<span class="estado doing">▶ Seguir · ${resp}/${tot}</span>`:'<span class="estado todo">Sin empezar</span>';
   return `<button class="card ${clase}" data-ex="${i}"><div class="cardhead"><h2>${e.anio} · ${esc(e.turno)}</h2>${etiqueta}</div><p>${esc(e.convocatoria)} · ${e.total} preguntas · ${[...new Set(e.preguntas.map(q=>q.parte))].join(', ')} · ${e.preguntas.filter(q=>q.anulada).length} anuladas · ${e.preguntas.filter(q=>q.aviso_actualidad).length} derogadas${resp?' · '+resp+' de '+tot+' respondidas':''}</p></button>`}).join('')+'</div>';
   app.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{const e=D.ex.examenes[+b.dataset.ex];
    const items=e.preguntas.map(q=>({...q,id:e.id+'-'+q.numero,tag:e.anio+' · '+e.turno+' · '+(q.parte||''),fuente:e.fuente}));
-   go(()=>quiz(items,'Examen '+e.anio+' '+e.turno,S.exam,{posKey:'examen:'+e.id}),'Examen '+e.anio)})},'Exámenes oficiales por año'),
- derogadas:()=>go(derogadas,'Derogadas y anuladas'),
+   go(()=>quiz(items,'Examen '+e.anio+' '+e.turno,S.exam,{posKey:'examen:'+e.id}),'Examen '+e.anio)})},'Exámenes oficiales por año','examenes'),
+ derogadas:()=>go(derogadas,'Derogadas y anuladas',null),
  simulacro:()=>go(()=>{
   const m=byId();const act=S.simulacroActivo;
   const qsAct=act&&!act.terminado&&act.ids?act.ids.map(id=>m[id]).filter(Boolean):[];
@@ -2209,10 +2214,10 @@ const routes={
   <button class="card menu" data-modo="examen"><span class="mi">${ic('doc')}</span><span class="mt"><h2>Modo examen sin corregir${hayActivo?' (nuevo)':''}</h2><p>Como el examen real: respondes las 75 sin ver corrección ni la correcta, puedes cambiar respuestas o dejarlas en blanco tocando otra vez, y la corrección con la nota sale solo al entregar.</p></span><span class="chev">›</span></button>`;
   const ss=$('#seguirSim');if(ss)ss.onclick=()=>empezar(modoAct,false);
   app.querySelectorAll('[data-modo]').forEach(b=>b.onclick=()=>empezar(b.dataset.modo,true));
- },'Simulacro'),
+ },'Simulacro',null),
  fallos:()=>{const m=byId();const f=stats().fails.map(id=>m[id]).filter(Boolean);
-  if(!f.length){go(()=>{app.innerHTML='<div class="card"><h2>Sin fallos pendientes 🎉</h2><p>Todas tus últimas respuestas son correctas.</p></div>'},'Refuerzo de fallos')}
-  else go(()=>quiz(f,'Repetir falladas',S.ans,{refuerzo:true}),'Refuerzo de fallos')},
+  if(!f.length){go(()=>{app.innerHTML='<div class="card"><h2>Sin fallos pendientes 🎉</h2><p>Todas tus últimas respuestas son correctas.</p></div>'},'Refuerzo de fallos',null)}
+  else go(()=>quiz(f,'Repetir falladas',S.ans,{refuerzo:true}),'Refuerzo de fallos',null)},
  aleatorio:()=>go(()=>{const act=S.aleatorioActivo;const posAle=act&&!act.terminado&&S.pos?S.pos['aleatorio']:null;
   const seguirAle=act&&!act.terminado&&act.ids&&act.ids.length?`<button class="primary" id="seguirAle" style="width:100%;margin-bottom:12px">▶ Seguir test aleatorio a medias${posAle?' · pregunta '+(posAle.idx+1)+' de '+act.ids.length:''}</button>`:'';
   const g=(nom,arr)=>`<details open><summary>${nom}</summary><div class="grid2">`+arr.map(t=>`<label class="chk"><input type="checkbox" value="${t.tema}"> ${esc(t.titulo)}</label>`).join('')+'</div></details>';
@@ -2226,11 +2231,11 @@ const routes={
    const qs=practicables().filter(q=>sel.includes(q.tema)).sort(()=>Math.random()-.5).slice(0,+$('#n').value);
    S.aleatorioActivo={ids:qs.map(q=>q.id),temas:sel,terminado:false,ts:Date.now()};
    if(S.pos)delete S.pos['aleatorio'];save();
-   go(()=>quiz(qs,'Test aleatorio · Temas '+sel.join(', '),S.ans,{aleatorio:true,posKey:'aleatorio'}),'Test aleatorio')}},'Test aleatorio a medida'),
- estadisticas:()=>go(estadisticasScreen,'Estadísticas y calculadora OPE'),
- quemirarte:()=>go(queMirarteScreen,'Qué mirarte'),
- favoritos:()=>go(favoritosScreen,'Favoritos y notas'),
- aura:()=>go(auraScreen,'Aura')
+   go(()=>quiz(qs,'Test aleatorio · Temas '+sel.join(', '),S.ans,{aleatorio:true,posKey:'aleatorio'}),'Test aleatorio')}},'Test aleatorio a medida',null),
+ estadisticas:()=>go(estadisticasScreen,'Estadísticas y calculadora OPE',null),
+ quemirarte:()=>go(queMirarteScreen,'Qué mirarte',null),
+ favoritos:()=>go(favoritosScreen,'Favoritos y notas',null),
+ aura:()=>go(auraScreen,'Aura','aura')
 };
 function derogadas(){
  let tab='der';
@@ -2259,6 +2264,6 @@ function derogadas(){
  else{const load=n=>Promise.race([fetch('data/'+n+'.json').then(r=>{if(!r.ok)throw new Error(n+' HTTP '+r.status);return r.json()}),new Promise((_,rej)=>setTimeout(()=>rej(new Error('Tiempo de espera agotado cargando '+n)),15000))]);
  const [banco,ex,der,anu,prev]=await Promise.all(['preguntas','examenes','derogadas-sindicatos','anuladas-por-tema','previsibles'].map(load));
  D={banco,ex,der,anu,prev}}
- stack=[{fn:home,title:'Test Celador Conductor'}];render();syncNow();
+ stack=[{fn:home,title:'Test Celador Conductor',nav:'inicio'}];render();syncNow();
 }catch(e){app.innerHTML='<div class="card"><h2>Error cargando datos</h2><p>'+esc(e&&e.message||e)+'</p><p>Cierra y vuelve a abrir la app. Si sigue igual, reinstálala.</p></div>'}})();
 </script></body></html>

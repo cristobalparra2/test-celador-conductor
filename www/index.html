@@ -586,13 +586,15 @@ function favoritosScreen(){
 }
 
 // ===== Estadísticas por tema y nota estimada (fórmula oficial) =====
-// Examen oficial: 75 preguntas. Nota = aciertos − fallos/4 (sobre 75), escalada a 100.
-function notaEstimada(resp,ok){
+// Examen oficial actual: 75 preguntas. Formato anterior: 150 (teórico + práctico).
+// En ambos: nota = aciertos − fallos/4, escalada a 100.
+function notaEstimada(resp,ok,n){
+ n=n||75;
  if(!resp)return null;
  const p=ok/resp;
- const aciertos=75*p, fallos=75*(1-p);
- const nota75=Math.max(0,aciertos-fallos/4);
- return {p,aciertos,fallos,nota75,nota100:nota75/75*100};
+ const aciertos=n*p, fallos=n*(1-p);
+ const nota=Math.max(0,aciertos-fallos/4);
+ return {p,aciertos,fallos,nota,nota75:nota,nota100:nota/n*100};
 }
 const fmt1=n=>n.toFixed(1).replace('.',',');
 function estadisticasScreen(){
@@ -606,14 +608,14 @@ function estadisticasScreen(){
  const tot=porTema.reduce((a,t)=>({resp:a.resp+t.resp,ok:a.ok+t.ok}),{resp:0,ok:0});
  const comun=porTema.filter(t=>t.tema<=10).reduce((a,t)=>({resp:a.resp+t.resp,ok:a.ok+t.ok}),{resp:0,ok:0});
  const espec=porTema.filter(t=>t.tema>10).reduce((a,t)=>({resp:a.resp+t.resp,ok:a.ok+t.ok}),{resp:0,ok:0});
- const est=notaEstimada(tot.resp,tot.ok),estC=notaEstimada(comun.resp,comun.ok),estE=notaEstimada(espec.resp,espec.ok);
+ const est=notaEstimada(tot.resp,tot.ok,75),est150=notaEstimada(tot.resp,tot.ok,150),estC=notaEstimada(comun.resp,comun.ok),estE=notaEstimada(espec.resp,espec.ok);
  const conDatos=porTema.filter(t=>t.resp>0);
  const base=conDatos.filter(t=>t.resp>=5).length?conDatos.filter(t=>t.resp>=5):conDatos;
  const flojos=[...base].sort((a,b)=>a.pct-b.pct||b.resp-a.resp).slice(0,5);
  const flojosSet=new Set(flojos.map(t=>t.tema));
  const tarjetaNota=(titulo,e,resp)=>`<div class="card stat"><div class="lab">${titulo}</div>
    ${e?`<div class="notaBig">${fmt1(e.nota100)} <small>/ 100</small></div>
-   <div class="det">${fmt1(e.nota75)} / 75 · acierto ${Math.round(e.p*100)} % en ${resp} respondidas</div>`
+   <div class="det">${fmt1(e.nota)} / 75 · ${fmt1(e.nota*2)} / 150 · acierto ${Math.round(e.p*100)} % en ${resp} respondidas</div>`
    :'<div class="det">Sin preguntas respondidas todavía en este bloque.</div>'}</div>`;
  const filaTema=t=>`<button class="card strow ${flojosSet.has(t.tema)?'weak':''}" data-est-tema="${t.tema}">
    <b>${esc(t.titulo)}</b>${flojosSet.has(t.tema)?' <span class="pill">a reforzar</span>':''}
@@ -622,9 +624,16 @@ function estadisticasScreen(){
  app.innerHTML=
   `<div class="card" style="text-align:center"><div class="lab mut" style="font-weight:800">NOTA ESTIMADA DEL EXAMEN OFICIAL</div>
    ${est?`<div class="notaBig">${fmt1(est.nota100)} <small>/ 100</small></div>
-   <p>${fmt1(est.nota75)} sobre 75 · con tu acierto actual contestarías unas ${Math.round(est.aciertos)} bien y ${Math.round(est.fallos)} mal de 75</p>`
+   <div class="stats" style="text-align:left">
+    <div class="card stat"><div class="lab">Formato actual · 75 preguntas</div>
+     <div class="num">${fmt1(est.nota)} <small>/ 75</small></div>
+     <div class="det">Unas ${Math.round(est.aciertos)} bien y ${Math.round(est.fallos)} mal de 75</div></div>
+    <div class="card stat"><div class="lab">Formato anterior · 150 preguntas</div>
+     <div class="num">${fmt1(est150.nota)} <small>/ 150</small></div>
+     <div class="det">Teórico + práctico · unas ${Math.round(est150.aciertos)} bien y ${Math.round(est150.fallos)} mal de 150</div></div>
+   </div>`
    :'<p>Responde preguntas y aquí verás tu nota estimada.</p>'}
-   <p class="mut">Fórmula oficial SAS: nota = aciertos − fallos/4, sobre 75 preguntas, escalada a 100. Estimación según lo que llevas practicado (${tot.resp} respondidas, última respuesta de cada pregunta), suponiendo que contestas las 75. Con pocas preguntas la estimación se mueve mucho.</p></div>
+   <p class="mut">Fórmula oficial SAS en los dos formatos: nota = aciertos − fallos/4, escalada a 100 (por eso el /100 coincide). Estimación según lo que llevas practicado (${tot.resp} respondidas, última respuesta de cada pregunta), suponiendo que contestas todas. Con pocas preguntas la estimación se mueve mucho.</p></div>
   <div class="stats">${tarjetaNota('Temario común (temas 1-10)',estC,comun.resp)}${tarjetaNota('Temario específico (temas 11-29)',estE,espec.resp)}</div>
   <h3>🎯 Temas más flojos</h3>
   ${flojos.length?'<div class="grid2">'+flojos.map(filaTema).join('')+'</div>'

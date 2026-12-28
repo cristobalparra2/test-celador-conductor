@@ -127,6 +127,44 @@ textarea{font:inherit;width:100%;padding:12px;border-radius:14px;background:var(
 .sabtns .se{background:var(--gr);color:#fff;border-color:transparent}
 .snip{color:var(--mut);line-height:1.45}
 .snip mark,.card mark{background:#ffe58a;color:#0b2e21;border-radius:3px;padding:0 2px}
+
+/* Estadísticas rediseñadas + Calculadora OPE */
+.esthero{text-align:center;padding:26px 22px}
+.esthero .lab{color:var(--mut);font-weight:900;letter-spacing:.06em;font-size:13px}
+.esthero .notaBig{font-size:68px;line-height:1.05;margin:4px 0}
+.esthero .bar{height:12px;max-width:640px;margin:12px auto 10px}
+.esthero p{max-width:72ch;margin:0 auto}
+.estduo{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.estduo .card{margin:0;text-align:center;padding:18px 14px}
+.estduo .lab{color:var(--mut);font-weight:800;font-size:13.5px}
+.estduo .notaBig{font-size:40px;margin:2px 0}
+.calc{padding:22px}
+.calcgrid{display:grid;grid-template-columns:1fr;gap:18px;margin-top:14px}
+.calccol h3{margin:0 0 6px}
+.calcrow{margin:16px 0}
+.calcrow .chead{display:flex;align-items:center;gap:10px}
+.calcrow .chead b{flex:1;font-size:16px}
+.calcrow .cval{font-size:26px;font-weight:900;min-width:52px;text-align:center}
+.calcrow .pm{width:44px;height:44px;border-radius:14px;font-size:22px;font-weight:900;padding:0;line-height:1}
+.calcrow input[type=range]{width:100%;height:36px;accent-color:var(--gr);margin:2px 0 0}
+.calcrow.bad input[type=range]{accent-color:var(--red)}
+.calcrow .cdot{width:14px;height:14px;border-radius:50%;flex:0 0 auto}
+.calcres{text-align:center;background:var(--gr2);border-radius:20px;padding:22px 16px;align-self:center}
+.calcres .lab{color:var(--grd);font-weight:900;letter-spacing:.05em;font-size:13px}
+.calcres .notaBig{font-size:60px;line-height:1.05}
+.calcres .det{color:var(--mut);font-weight:700;line-height:1.5}
+.calcres .bar{height:11px;margin:12px 0 4px}
+.strow .bar i.bueno{background:var(--gr)}
+.strow .bar i.medio{background:#f08c00}
+.strow .bar i.malo{background:var(--red)}
+@media (min-width:600px){
+ .calcgrid{grid-template-columns:1.25fr 1fr;gap:26px}
+ .esthero .notaBig{font-size:80px}
+}
+@media (max-width:430px){
+ .estduo{grid-template-columns:1fr}
+ .esthero .notaBig{font-size:56px}
+}
 /* Tablet vertical (600-900px) y horizontal (>900px) */
 @media (min-width:600px){
  header,main{max-width:860px}
@@ -266,7 +304,7 @@ function home(){
   ['fallos','target','Refuerzo de fallos',st.fails.length?st.fails.length+' fallos pendientes':'Sin fallos pendientes'],
   ['tarjetas','cards','Tarjetas de datos clave','858 tarjetas de artículos, plazos y cifras, por tema'],
   ['buscar','search','Buscador global','Busca a la vez en preguntas y en el temario'],
-  ['estadisticas','chart','Estadísticas y nota estimada','Acierto por tema y nota con la fórmula oficial'],
+  ['estadisticas','chart','Estadísticas y calculadora OPE','Tu nota estimada, calculadora de examen y acierto por tema'],
   ['favoritos','star','Favoritos y notas','Tus preguntas marcadas y tus notas personales']
  ]
  .map(x=>`<button class="card menu" data-go="${x[0]}"><span class="mi">${ic(x[1])}</span><span class="mt"><h2>${x[2]}</h2><p>${x[3]}</p></span><span class="chev">›</span></button>`).join('')+'</div>';
@@ -651,6 +689,7 @@ function notaEstimada(resp,ok,n){
  return {p,aciertos,fallos,nota,nota75:nota,nota100:nota/n*100};
 }
 const fmt1=n=>n.toFixed(1).replace('.',',');
+let calcOpe={total:75,ok:50,bad:15};
 function estadisticasScreen(){
  const porTema=D.banco.temas.map(t=>{
   const qs=t.preguntas.filter(q=>!q.defectuosa);
@@ -662,33 +701,69 @@ function estadisticasScreen(){
  const tot=porTema.reduce((a,t)=>({resp:a.resp+t.resp,ok:a.ok+t.ok}),{resp:0,ok:0});
  const comun=porTema.filter(t=>t.tema<=10).reduce((a,t)=>({resp:a.resp+t.resp,ok:a.ok+t.ok}),{resp:0,ok:0});
  const espec=porTema.filter(t=>t.tema>10).reduce((a,t)=>({resp:a.resp+t.resp,ok:a.ok+t.ok}),{resp:0,ok:0});
- const est=notaEstimada(tot.resp,tot.ok,75),est150=notaEstimada(tot.resp,tot.ok,150),estC=notaEstimada(comun.resp,comun.ok),estE=notaEstimada(espec.resp,espec.ok);
+ const est=notaEstimada(tot.resp,tot.ok,75),estC=notaEstimada(comun.resp,comun.ok),estE=notaEstimada(espec.resp,espec.ok);
  const conDatos=porTema.filter(t=>t.resp>0);
  const base=conDatos.filter(t=>t.resp>=5).length?conDatos.filter(t=>t.resp>=5):conDatos;
  const flojos=[...base].sort((a,b)=>a.pct-b.pct||b.resp-a.resp).slice(0,5);
  const flojosSet=new Set(flojos.map(t=>t.tema));
- const tarjetaNota=(titulo,e,resp)=>`<div class="card stat"><div class="lab">${titulo}</div>
+ const bloque=(titulo,e,resp)=>`<div class="card"><div class="lab">${titulo}</div>
    ${e?`<div class="notaBig">${fmt1(e.nota100)} <small>/ 100</small></div>
-   <div class="det">${fmt1(e.nota)} / 75 · ${fmt1(e.nota*2)} / 150 · acierto ${Math.round(e.p*100)} % en ${resp} respondidas</div>`
-   :'<div class="det">Sin preguntas respondidas todavía en este bloque.</div>'}</div>`;
- const filaTema=t=>`<button class="card strow ${flojosSet.has(t.tema)?'weak':''}" data-est-tema="${t.tema}">
-   <b>${esc(t.titulo)}</b>${flojosSet.has(t.tema)?' <span class="pill">a reforzar</span>':''}
-   <div class="bar"><i style="width:${t.pct||0}%"></i></div>
-   <span class="mut">${t.resp?t.resp+' respondidas de '+t.total+' · '+t.ok+' aciertos · '+t.bad+' fallos · <b>'+t.pct+' %</b>':'Sin hacer · '+t.total+' preguntas'}</span></button>`;
+   <div class="det mut">Acierto ${Math.round(e.p*100)} % en ${resp} respondidas</div>`
+   :'<div class="det mut" style="margin-top:10px">Sin preguntas respondidas todavía en este bloque.</div>'}</div>`;
+ const filaTema=t=>{
+  const clase=t.pct==null?'':t.pct>=80?'bueno':t.pct>=50?'medio':'malo';
+  const estado=t.resp===0?'<span class="estado todo">Sin hacer</span>'
+   :t.pct>=80?'<span class="estado done">✓ Bien</span>'
+   :'<span class="estado doing">▶ Seguir</span>';
+  return `<button class="card strow ${flojosSet.has(t.tema)?'weak':''}" data-est-tema="${t.tema}">
+   <span class="cardhead"><b>${esc(t.titulo)}</b>${estado}</span>
+   <div class="bar"><i class="${clase}" style="width:${t.pct||0}%"></i></div>
+   <span class="mut">${t.resp?t.resp+' respondidas de '+t.total+' · '+t.ok+' aciertos · '+t.bad+' fallos · <b>'+t.pct+' %</b>':'Sin hacer · '+t.total+' preguntas'}</span></button>`};
  app.innerHTML=
-  `<div class="card" style="text-align:center"><div class="lab mut" style="font-weight:800">NOTA ESTIMADA DEL EXAMEN OFICIAL</div>
+  `<div class="card esthero"><div class="lab">TU NOTA ESTIMADA</div>
    ${est?`<div class="notaBig">${fmt1(est.nota100)} <small>/ 100</small></div>
-   <div class="stats" style="text-align:left">
-    <div class="card stat"><div class="lab">Formato actual · 75 preguntas</div>
-     <div class="num">${fmt1(est.nota)} <small>/ 75</small></div>
-     <div class="det">Unas ${Math.round(est.aciertos)} bien y ${Math.round(est.fallos)} mal de 75</div></div>
-    <div class="card stat"><div class="lab">Formato anterior · 150 preguntas</div>
-     <div class="num">${fmt1(est150.nota)} <small>/ 150</small></div>
-     <div class="det">Teórico + práctico · unas ${Math.round(est150.aciertos)} bien y ${Math.round(est150.fallos)} mal de 150</div></div>
-   </div>`
-   :'<p>Responde preguntas y aquí verás tu nota estimada.</p>'}
-   <p class="mut">Fórmula oficial SAS en los dos formatos: nota = aciertos − fallos/4, escalada a 100 (por eso el /100 coincide). Estimación según lo que llevas practicado (${tot.resp} respondidas, última respuesta de cada pregunta), suponiendo que contestas todas. Con pocas preguntas la estimación se mueve mucho.</p></div>
-  <div class="stats">${tarjetaNota('Temario común (temas 1-10)',estC,comun.resp)}${tarjetaNota('Temario específico (temas 11-29)',estE,espec.resp)}</div>
+   <div class="bar"><i style="width:${Math.min(100,est.nota100)}%"></i></div>
+   <p class="mut">Según tu acierto del ${Math.round(est.p*100)} % en ${tot.resp} preguntas practicadas, con la fórmula oficial: cada fallo resta un cuarto de acierto. Con pocas preguntas, esta nota se mueve mucho.</p>`
+   :'<p class="mut" style="margin-top:10px">Responde preguntas y aquí verás tu nota estimada sobre 100.</p>'}
+  </div>
+  <div class="estduo">${bloque('Temario común · temas 1-10',estC,comun.resp)}${bloque('Temario específico · temas 11-29',estE,espec.resp)}</div>
+  <div class="card calc">
+   <h2>🧮 Calculadora OPE</h2>
+   <p>Mueve las correctas y los fallos y mira al momento qué nota sacarías. Las que no sumen quedan en blanco y no restan.</p>
+   <div class="tabs" style="margin-top:14px">
+    <button data-calc-total="75" class="${calcOpe.total===75?'on':''}">Examen de 75</button>
+    <button data-calc-total="150" class="${calcOpe.total===150?'on':''}">Examen de 150</button>
+   </div>
+   <div class="calcgrid">
+    <div class="calccol">
+     <div class="calcrow">
+      <div class="chead"><span class="cdot" style="background:var(--gr)"></span><b>Correctas</b>
+       <button class="pm" data-calc-pm="ok,-1" aria-label="Una correcta menos">−</button>
+       <span class="cval" id="calcOkVal"></span>
+       <button class="pm" data-calc-pm="ok,1" aria-label="Una correcta más">+</button></div>
+      <input type="range" id="calcOk" min="0" step="1" aria-label="Correctas">
+     </div>
+     <div class="calcrow bad">
+      <div class="chead"><span class="cdot" style="background:var(--red)"></span><b>Fallos</b>
+       <button class="pm" data-calc-pm="bad,-1" aria-label="Un fallo menos">−</button>
+       <span class="cval" id="calcBadVal"></span>
+       <button class="pm" data-calc-pm="bad,1" aria-label="Un fallo más">+</button></div>
+      <input type="range" id="calcBad" min="0" step="1" aria-label="Fallos">
+     </div>
+     <div class="calcrow">
+      <div class="chead"><span class="cdot" style="background:var(--mut)"></span><b>En blanco</b>
+       <span class="cval" id="calcBlankVal"></span></div>
+      <p class="mut" style="margin:4px 0 0">No suman ni restan. Responder al azar entre las 4 opciones sale a cuenta a la larga, y si dudas solo entre 2, todavía más: cada 4 fallos te quitan 1 acierto.</p>
+     </div>
+    </div>
+    <div class="calcres">
+     <div class="lab">NOTA QUE SACARÍAS</div>
+     <div class="notaBig" id="calcNota100"></div>
+     <div class="bar"><i id="calcBar"></i></div>
+     <div class="det" id="calcDet"></div>
+    </div>
+   </div>
+  </div>
   <h3>🎯 Temas más flojos</h3>
   ${flojos.length?'<div class="grid2">'+flojos.map(filaTema).join('')+'</div>'
    :'<p class="mut">Cuando respondas preguntas, aquí saldrán tus temas más flojos.</p>'}
@@ -696,6 +771,34 @@ function estadisticasScreen(){
   <details open><summary>Temario común</summary><div class="grid2">${porTema.filter(t=>t.tema<=10).map(filaTema).join('')}</div></details>
   <details open><summary>Temario específico</summary><div class="grid2">${porTema.filter(t=>t.tema>10).map(filaTema).join('')}</div></details>
   <p class="mut">Toca un tema para ir a sus bloques de 25.</p>`;
+ const pintarCalc=()=>{
+  calcOpe.ok=Math.max(0,Math.min(calcOpe.total,calcOpe.ok));
+  calcOpe.bad=Math.max(0,Math.min(calcOpe.total-calcOpe.ok,calcOpe.bad));
+  const blanco=calcOpe.total-calcOpe.ok-calcOpe.bad;
+  const nota=calcOpe.ok-calcOpe.bad/4;
+  const nota100=nota/calcOpe.total*100;
+  const okR=$('#calcOk'),badR=$('#calcBad');
+  okR.max=calcOpe.total;okR.value=calcOpe.ok;
+  badR.max=calcOpe.total-calcOpe.ok;badR.value=calcOpe.bad;
+  $('#calcOkVal').textContent=calcOpe.ok;
+  $('#calcBadVal').textContent=calcOpe.bad;
+  $('#calcBlankVal').textContent=blanco;
+  $('#calcNota100').innerHTML=fmt1(nota100)+' <small>/ 100</small>';
+  $('#calcBar').style.width=Math.max(0,Math.min(100,nota100))+'%';
+  $('#calcDet').innerHTML=fmt1(nota)+' puntos de '+calcOpe.total+'<br>'+calcOpe.ok+' correctas − '+calcOpe.bad+'/4 de fallos · '+blanco+' en blanco';
+ };
+ pintarCalc();
+ $('#calcOk').oninput=e=>{calcOpe.ok=+e.target.value;pintarCalc()};
+ $('#calcBad').oninput=e=>{calcOpe.bad=+e.target.value;pintarCalc()};
+ app.querySelectorAll('[data-calc-pm]').forEach(b=>b.onclick=()=>{
+  const[k,d]=b.dataset.calcPm.split(',');calcOpe[k]+=+d;pintarCalc()});
+ app.querySelectorAll('[data-calc-total]').forEach(b=>b.onclick=()=>{
+  const nuevo=+b.dataset.calcTotal;
+  if(nuevo!==calcOpe.total){
+   const f=nuevo/calcOpe.total;
+   calcOpe.ok=Math.round(calcOpe.ok*f);calcOpe.bad=Math.round(calcOpe.bad*f);
+   calcOpe.total=nuevo;estadisticasScreen();
+  }});
  app.querySelectorAll('[data-est-tema]').forEach(b=>b.onclick=()=>{
   const t=D.banco.temas.find(x=>x.tema==b.dataset.estTema);
   go(()=>bloques(t,S.ans,'Tema '+t.tema),'Tema '+t.tema)});
@@ -931,7 +1034,7 @@ const routes={
      if(!sel.length){alert('Elige al menos un tema');return}
      const qs=practicables().filter(q=>sel.includes(q.tema)).sort(()=>Math.random()-.5).slice(0,+$('#n').value);
      go(()=>quiz(qs,'Test aleatorio · Temas '+sel.join(', '),S.ans),'Test aleatorio')}},'Test aleatorio a medida'),
- estadisticas:()=>go(estadisticasScreen,'Estadísticas y nota estimada'),
+ estadisticas:()=>go(estadisticasScreen,'Estadísticas y calculadora OPE'),
  favoritos:()=>go(favoritosScreen,'Favoritos y notas')
 };
 function derogadas(){

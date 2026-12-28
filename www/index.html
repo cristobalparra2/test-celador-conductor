@@ -71,6 +71,27 @@ input[type=search]{width:100%}
 .menugrid,.bloquegrid,.examgrid,.opts,.grid2{display:block}
 .narrow{max-width:600px;margin:0 auto}
 .row{height:auto}
+.favbar{display:flex;gap:8px;margin:2px 0 4px;flex-wrap:wrap}
+.favbar button{display:flex;align-items:center;gap:7px;padding:8px 13px;border-radius:999px;font-weight:700;font-size:14px}
+.favbar svg{width:19px;height:19px}
+.favbar .star.on{color:#b8860b;border-color:#e3b505;background:#fff7d6}
+body.dark .favbar .star.on{background:#3a2d10;color:#ffcf6b}
+textarea{font:inherit;width:100%;padding:12px;border-radius:14px;background:var(--card);color:var(--tx);border:1px solid var(--bd);min-height:84px;resize:vertical}
+.notaed{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:14px;margin:8px 0;box-shadow:var(--sh)}
+.notaed .nav{margin-top:10px}
+.notashow{background:var(--amberbg);border-radius:14px;padding:11px 14px;margin:8px 0;line-height:1.45;white-space:pre-wrap}
+.audiobar{display:flex;gap:8px;align-items:center;margin:10px 0;flex-wrap:wrap}
+.audiobar button{display:flex;align-items:center;gap:7px;font-weight:800;padding:10px 14px}
+.audiobar svg{width:20px;height:20px}
+.audiobar select{padding:9px}
+.lector h2 .hbtns,.lector h3 .hbtns{display:inline-flex;gap:6px;margin-left:10px;vertical-align:middle}
+.lector .hbtns button{padding:5px 10px;border-radius:999px;font-size:13px;font-weight:700;box-shadow:none}
+.lector .hbtns svg{width:16px;height:16px;display:inline-block;vertical-align:-3px}
+.weak{border-color:var(--red)!important}
+.strow{text-align:left;width:100%}
+.strow .bar{margin:7px 0 3px}
+.notaBig{font-size:44px;font-weight:900;letter-spacing:-.02em}
+.notaBig small{font-size:17px;color:var(--mut);font-weight:700}
 /* Tablet vertical (600-900px) y horizontal (>900px) */
 @media (min-width:600px){
  header,main{max-width:860px}
@@ -137,19 +158,20 @@ const $=s=>document.querySelector(s), app=$('#app');
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let D={}, stack=[];
 let S=JSON.parse(localStorage.getItem('tcc')||'{"ans":{},"prev":{},"exam":{},"sessions":[]}');
+S.fav=S.fav||{};S.notas=S.notas||{};
 const save=()=>{localStorage.setItem('tcc',JSON.stringify(S));if(typeof markDirty==='function')markDirty()};
 if(localStorage.getItem('tcc-dark')==='1')document.body.classList.add('dark');
 $('#search').onclick=()=>routes.buscar();
 $('#profile').onclick=()=>routes.cuenta();
 $('#dark').onclick=()=>{document.body.classList.toggle('dark');localStorage.setItem('tcc-dark',document.body.classList.contains('dark')?'1':'0')};
 function go(fn,title){stack.push({fn,title});history.pushState({n:stack.length},'');render()}
-const IC={home:'<path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/>',book:'<path d="M5 4h13a1 1 0 0 1 1 1v15H6a1 1 0 0 1-1-1z"/><path d="M5 16a1 1 0 0 1 1-1h13"/>',doc:'<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>',clock:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2M9 2h6"/>',target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/>',hist:'<path d="M4 12a8 8 0 1 1 2.3 5.6M4 12V6m0 6h6"/><path d="M12 8v4l3 2"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/>',moon:'<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/>',shuffle:'<path d="M4 6h4l8 12h4m0 0-3-3m3 3-3 3M4 18h4l2.5-3.8M13.5 9.8 16 6h4m0 0-3-3m3 3-3 3"/>',bulb:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 1 3.5 10.9c-.7.5-1 1.2-1 2.1h-5c0-.9-.3-1.6-1-2.1A6 6 0 0 1 12 3z"/>',ban:'<circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/>',play:'<path d="M7 5l12 7-12 7z" fill="currentColor" stroke="none"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>',layers:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>'};
+const IC={home:'<path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/>',book:'<path d="M5 4h13a1 1 0 0 1 1 1v15H6a1 1 0 0 1-1-1z"/><path d="M5 16a1 1 0 0 1 1-1h13"/>',doc:'<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>',clock:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2M9 2h6"/>',target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/>',hist:'<path d="M4 12a8 8 0 1 1 2.3 5.6M4 12V6m0 6h6"/><path d="M12 8v4l3 2"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/>',moon:'<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/>',shuffle:'<path d="M4 6h4l8 12h4m0 0-3-3m3 3-3 3M4 18h4l2.5-3.8M13.5 9.8 16 6h4m0 0-3-3m3 3-3 3"/>',bulb:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 1 3.5 10.9c-.7.5-1 1.2-1 2.1h-5c0-.9-.3-1.6-1-2.1A6 6 0 0 1 12 3z"/>',ban:'<circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/>',play:'<path d="M7 5l12 7-12 7z" fill="currentColor" stroke="none"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>',layers:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',chart:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',star:'<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>',note:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',vol:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>',pause:'<path d="M9 5v14M15 5v14"/>',stop:'<rect x="6" y="6" width="12" height="12" rx="2"/>'};
 const ic=n=>`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${IC[n]}</svg>`;
 $('#search').innerHTML=ic('search');$('#dark').innerHTML=ic('moon');$('#profile').innerHTML=ic('user');
 const NAV=[['inicio','home','Inicio'],['temas','book','Temas'],['temario','layers','Temario'],['examenes','doc','Exámenes'],['simulacro','clock','Simulacro'],['fallos','target','Fallos'],['historial','hist','Historial']];
 function bottomNav(title){$('#bottom').innerHTML=NAV.map(n=>`<button data-nav="${n[0]}" class="${(n[0]==='inicio'&&stack.length===1)||(title.startsWith(n[2])||(n[0]==='temario'&&title.includes('· Temario')))?'on':''}">${ic(n[1])}${n[2]}</button>`).join('');
  $('#bottom').querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{const k=b.dataset.nav;if(k==='inicio'){stack=[stack[0]];history.pushState({},'');render()}else routes[k]()})}
-function render(){const cur=stack[stack.length-1];bottomNav(cur.title);$('#ttl').textContent=cur.title;const home1=stack.length===1;$('#ttl').style.display=home1?'none':'';$('#logo').style.display=home1?'none':'';$('#back').style.display=stack.length>1?'':'none';app.innerHTML='';cur.fn();if(typeof updateProfileIcon==='function')updateProfileIcon();window.scrollTo(0,0)}
+function render(){const cur=stack[stack.length-1];bottomNav(cur.title);$('#ttl').textContent=cur.title;const home1=stack.length===1;$('#ttl').style.display=home1?'none':'';$('#logo').style.display=home1?'none':'';$('#back').style.display=stack.length>1?'':'none';app.innerHTML='';if(typeof pararAudio==='function')pararAudio();cur.fn();if(typeof updateProfileIcon==='function')updateProfileIcon();window.scrollTo(0,0)}
 $('#back').onclick=()=>history.back();
 window.onpopstate=()=>{if(stack.length>1){stack.pop();render()}};
 const practicables=()=>D.banco.temas.flatMap(t=>t.preguntas.filter(q=>!q.defectuosa));
@@ -199,7 +221,9 @@ function home(){
   ['derogadas','ban','Derogadas y anuladas','193 derogadas y 36 anuladas, por tema · solo consulta'],
   ['simulacro','clock','Simulacro','75 preguntas de todo el banco, como el examen'],
   ['fallos','target','Refuerzo de fallos',st.fails.length?st.fails.length+' fallos pendientes':'Sin fallos pendientes'],
-  ['historial','hist','Historial','Tus sesiones, notas y últimas respuestas']]
+  ['estadisticas','chart','Estadísticas y nota estimada','Acierto por tema y nota con la fórmula oficial'],
+  ['favoritos','star','Favoritos y notas','Tus preguntas marcadas y tus notas personales'],
+  ['historial','hist','Historial','Tus sesiones y últimas respuestas']]
  .map(x=>`<button class="card menu" data-go="${x[0]}"><span class="mi">${ic(x[1])}</span><span class="mt"><h2>${x[2]}</h2><p>${x[3]}</p></span><span class="chev">›</span></button>`).join('')+'</div>';
  app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>routes[b.dataset.go]());
  $('#stAcierto').onclick=()=>routes.fallos();$('#stFallos').onclick=()=>routes.fallos();
@@ -236,7 +260,11 @@ function quiz(items,title,store,opts={}){if(opts.seguir){S.last=opts.seguir;S.la
   <div class="bar"><i style="width:${(idx+1)/total*100}%"></i></div>
   ${q.contexto?`<div class="ctx">${esc(q.contexto)}</div>`:''}
   ${q.anulada?'<div class="panel warn"><b>Pregunta anulada</b> en su examen: no puntúa.</div>':''}
-  <div class="q">${esc(q.enunciado)}</div><div class="opts">`+
+  <div class="q">${esc(q.enunciado)}</div>
+  <div class="favbar"><button class="star ${esFav(q.id)?'on':''}" id="favBtn">${ic('star')}${esFav(q.id)?'Favorita':'Marcar favorita'}</button>
+  <button id="notaBtn">${ic('note')}${notaDe('q:'+q.id)?'Editar mi nota':'Añadir nota'}</button></div>
+  <div id="notaZona">${notaDe('q:'+q.id)?'<div class="notashow"><b>Mi nota:</b> '+esc(notaDe('q:'+q.id))+'</div>':''}</div>
+  <div class="opts">`+
   Object.entries(q.opciones).map(([k,v])=>`<button class="opt ${answered&&k===q.correcta?'ok':answered&&k===s?'bad':''}" data-k="${k}"><b>${k}</b><span>${esc(v)}</span></button>`).join('')+'</div>'+
   (answered?`<div class="panel">${s===q.correcta?'<b>✅ Correcta.</b>':'<b>❌ Incorrecta.</b> La correcta es la '+q.correcta+': '+esc(q.opciones[q.correcta])}
    ${q.explicacion?'<br><br>'+esc(q.explicacion):''}${q.referencia?'<br><span class="mut">'+esc(q.referencia)+'</span>':''}
@@ -246,6 +274,8 @@ function quiz(items,title,store,opts={}){if(opts.seguir){S.last=opts.seguir;S.la
   `<div class="nav"><button id="prev" ${idx?'':'disabled'}>← Anterior</button><button id="next">${idx<total-1?'Siguiente →':'Terminar'}</button></div>`;
   if(opts.simulacro){const upd=()=>{const e=$('#tm');if(!e)return;const s2=Math.floor((Date.now()-t0)/1000);e.textContent=String(Math.floor(s2/60)).padStart(2,'0')+':'+String(s2%60).padStart(2,'0')};upd();clearInterval(window._tm);window._tm=setInterval(upd,1000)}
   app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{sel[q.id]=b.dataset.k;store[q.id]={sel:b.dataset.k,ok:b.dataset.k===q.correcta,ts:Date.now()};save();draw()});
+  $('#favBtn').onclick=()=>{toggleFav(q);draw()};
+  $('#notaBtn').onclick=()=>editorNota($('#notaZona'),'q:'+q.id,{tema:q.tema,enunciado:q.enunciado},draw);
   const r=$('#retry');if(r)r.onclick=()=>{delete sel[q.id];draw()};
   $('#prev').onclick=()=>{if(idx>0){idx--;draw()}};
   $('#next').onclick=()=>{if(idx<total-1){idx++;draw()}else finish()};
@@ -279,8 +309,15 @@ function saveAuth(){if(auth)localStorage.setItem('tcc-auth',JSON.stringify(auth)
 function markDirty(){try{localStorage.setItem('tcc-dirty','1')}catch(e){}
  if(syncConfigured()&&auth){clearTimeout(syncTimer);syncTimer=setTimeout(()=>syncNow(),2500)}}
 function mergeProgress(local,remote){
- const out={ans:{},prev:{},exam:{},sessions:[],last:null,lastTs:0};
+ const out={ans:{},prev:{},exam:{},sessions:[],last:null,lastTs:0,fav:{},notas:{}};
  for(const k of ['ans','prev','exam']){
+  const a=(local&&local[k])||{},b=(remote&&remote[k])||{};
+  for(const id of new Set([...Object.keys(a),...Object.keys(b)])){
+   const x=a[id],y=b[id];
+   out[k][id]=!y?x:!x?y:((y.ts||0)>(x.ts||0)?y:x);
+  }
+ }
+ for(const k of ['fav','notas']){
   const a=(local&&local[k])||{},b=(remote&&remote[k])||{};
   for(const id of new Set([...Object.keys(a),...Object.keys(b)])){
    const x=a[id],y=b[id];
@@ -440,6 +477,10 @@ function lector(t,busca){
  let fs=+localStorage.getItem('tcc-font')||17;
  app.innerHTML=`<div class="fontbar"><span class="mut">Tema ${t.tema} · resumen completo</span>
   <button id="fmenos" aria-label="Letra más pequeña">A−</button><button id="fmas" aria-label="Letra más grande">A+</button></div>
+  <div class="audiobar"><button class="primary" id="auPlay">${ic('vol')}Escuchar tema</button>
+  <button id="auPause" disabled>${ic('pause')}Pausa</button><button id="auStop" disabled>${ic('stop')}Parar</button>
+  <select id="auRate" aria-label="Velocidad de lectura"><option value="0.85">0,85×</option><option value="1" selected>1×</option><option value="1.15">1,15×</option><option value="1.3">1,3×</option></select>
+  <span class="mut">Voz del dispositivo, sin internet. En cada apartado puedes escuchar solo ese apartado.</span></div>
   <details><summary>Índice de apartados (${t.apartados.length})</summary><div class="indice">`+
   t.apartados.map(a=>`<button class="${a.nivel===3?'n3':''}" data-ap="${a.id}">${esc(a.titulo)}</button>`).join('')+
   `</div></details><article class="lector" id="lec" style="font-size:${fs}px">${t.html}</article>
@@ -447,6 +488,11 @@ function lector(t,busca){
  const lec=$('#lec');
  const setFs=v=>{fs=Math.min(24,Math.max(14,v));lec.style.fontSize=fs+'px';localStorage.setItem('tcc-font',fs)};
  $('#fmenos').onclick=()=>setFs(fs-1);$('#fmas').onclick=()=>setFs(fs+1);
+ $('#auPlay').onclick=()=>hablar(lec.innerText);
+ $('#auPause').onclick=pausarAudio;
+ $('#auStop').onclick=pararAudio;
+ $('#auRate').onchange=e=>{audio.rate=+e.target.value};
+ inyectarBotonesApartados(t,lec);
  app.querySelectorAll('[data-ap]').forEach(b=>b.onclick=()=>{
   const el=document.getElementById(b.dataset.ap);if(el)el.scrollIntoView({behavior:'smooth'})});
  $('#alTest').onclick=()=>{const bt=D.banco.temas.find(x=>x.tema===t.tema);
@@ -458,6 +504,224 @@ function lector(t,busca){
     setTimeout(()=>mk.scrollIntoView({block:'center'}),60);break}}}
 }
 /*TEMARIO-END*/
+
+
+/*EXTRA-START*/
+// ===== Favoritos y notas =====
+const esFav=id=>!!(S.fav&&S.fav[id]&&!S.fav[id].del);
+function toggleFav(q){
+ if(esFav(q.id))S.fav[q.id]={ts:Date.now(),del:1,tema:q.tema,enunciado:q.enunciado};
+ else S.fav[q.id]={ts:Date.now(),tema:q.tema,enunciado:q.enunciado};
+ save();
+}
+const notaDe=k=>{const n=S.notas&&S.notas[k];return n&&!n.del&&n.texto?n.texto:''};
+function editorNota(zona,clave,meta,alGuardar){
+ if(!zona)return;
+ zona.innerHTML=`<div class="notaed"><b>Mi nota</b>
+  <textarea id="notaTxt" placeholder="Escribe tu nota personal…">${esc(notaDe(clave))}</textarea>
+  <div class="nav"><button class="primary" id="notaSave">Guardar nota</button>
+  ${notaDe(clave)?'<button id="notaDel">Borrar nota</button>':''}<button id="notaCancel">Cancelar</button></div></div>`;
+ const txt=zona.querySelector('#notaTxt');txt.focus();
+ zona.querySelector('#notaSave').onclick=()=>{
+  const v=txt.value.trim();
+  S.notas[clave]=Object.assign({},meta,{texto:v,ts:Date.now()},v?{}:{del:1});
+  save();if(alGuardar)alGuardar()};
+ const del=zona.querySelector('#notaDel');
+ if(del)del.onclick=()=>{S.notas[clave]=Object.assign({},meta,{texto:'',ts:Date.now(),del:1});save();if(alGuardar)alGuardar()};
+ zona.querySelector('#notaCancel').onclick=()=>{if(alGuardar)alGuardar();else zona.innerHTML=''};
+}
+function resolverPregunta(id){
+ const b=byId()[id];if(b)return{q:b,store:S.ans,origen:'Tema '+b.tema};
+ const pv=(D.prev&&D.prev.preguntas||[]).find(q=>q.id===id);
+ if(pv)return{q:pv,store:S.prev,origen:'Previsibles · Tema '+pv.tema};
+ for(const e of (D.ex&&D.ex.examenes||[])){
+  const q=e.preguntas.find(x=>e.id+'-'+x.numero===id);
+  if(q)return{q:Object.assign({},q,{id,tag:e.anio+' · '+e.turno,fuente:e.fuente}),store:S.exam,origen:'Examen '+e.anio+' '+e.turno};
+ }
+ return null;
+}
+function favoritosScreen(){
+ const favs=Object.entries(S.fav||{}).filter(([,v])=>!v.del)
+  .sort((a,b)=>(b[1].ts||0)-(a[1].ts||0));
+ const notas=Object.entries(S.notas||{}).filter(([,v])=>!v.del&&v.texto)
+  .sort((a,b)=>(b[1].ts||0)-(a[1].ts||0));
+ const bancoFavs=favs.map(([id])=>byId()[id]).filter(Boolean);
+ app.innerHTML=
+  (bancoFavs.length?`<button class="primary" id="pracFav" style="width:100%">Practicar mis ${bancoFavs.length} favoritas del banco</button>`:'')+
+  `<h3>⭐ Preguntas favoritas (${favs.length})</h3>`+
+  (favs.length?'<div class="grid2">'+favs.map(([id,v])=>{
+    const r=resolverPregunta(id);
+    return `<div class="card"><div class="tag">${esc(r?r.origen:('Tema '+(v.tema||'—')))}</div>
+     <p style="color:var(--tx)">${esc(v.enunciado||(r&&r.q.enunciado)||id)}</p>
+     ${notaDe('q:'+id)?'<div class="notashow"><b>Mi nota:</b> '+esc(notaDe('q:'+id))+'</div>':''}
+     <div class="nav"><button data-open="${esc(id)}" ${r?'':'disabled'}>Abrir pregunta</button>
+     <button data-unfav="${esc(id)}">Quitar ★</button></div></div>`}).join('')+'</div>'
+   :'<p class="mut">Todavía no tienes favoritas. Marca la estrella en cualquier pregunta.</p>')+
+  `<h3>✎ Mis notas (${notas.length})</h3>`+
+  (notas.length?'<div class="grid2">'+notas.map(([k,v])=>{
+    const esTem=k.startsWith('tem:');
+    return `<div class="card"><div class="tag">${esTem?esc(v.titulo||'Temario'):esc('Tema '+(v.tema||'—'))}</div>
+     ${v.enunciado?'<p>'+esc(v.enunciado)+'</p>':''}
+     <div class="notashow">${esc(v.texto)}</div>
+     <div class="nav"><button data-notaopen="${esc(k)}">Ir</button>
+     <button data-notadel="${esc(k)}">Borrar nota</button></div></div>`}).join('')+'</div>'
+   :'<p class="mut">Todavía no tienes notas. Añádelas en preguntas y en apartados del temario.</p>');
+ const pf=$('#pracFav');if(pf)pf.onclick=()=>go(()=>quiz(bancoFavs,'Mis favoritas',S.ans),'Mis favoritas');
+ app.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{
+  const r=resolverPregunta(b.dataset.open);if(r)go(()=>quiz([r.q],r.origen,r.store),'Pregunta favorita')});
+ app.querySelectorAll('[data-unfav]').forEach(b=>b.onclick=()=>{
+  const id=b.dataset.unfav;S.fav[id]=Object.assign({},S.fav[id],{ts:Date.now(),del:1});save();favoritosScreen()});
+ app.querySelectorAll('[data-notadel]').forEach(b=>b.onclick=()=>{
+  const k=b.dataset.notadel;S.notas[k]=Object.assign({},S.notas[k],{texto:'',ts:Date.now(),del:1});save();favoritosScreen()});
+ app.querySelectorAll('[data-notaopen]').forEach(b=>b.onclick=()=>{
+  const k=b.dataset.notaopen,v=S.notas[k];
+  if(k.startsWith('tem:')){
+   const[,tema,ap]=k.split(':');
+   loadTemario().then(temas=>{const t=temas.find(x=>x.tema==tema);if(!t)return;
+    go(()=>{lector(t);setTimeout(()=>{const el=document.getElementById(ap);if(el)el.scrollIntoView({block:'start'})},80)},'Tema '+t.tema+' · Temario')});
+  }else{
+   const r=resolverPregunta(k.slice(2));
+   if(r)go(()=>quiz([r.q],r.origen,r.store),'Pregunta con nota');
+  }});
+}
+
+// ===== Estadísticas por tema y nota estimada (fórmula oficial) =====
+// Examen oficial: 75 preguntas. Nota = aciertos − fallos/4 (sobre 75), escalada a 100.
+function notaEstimada(resp,ok){
+ if(!resp)return null;
+ const p=ok/resp;
+ const aciertos=75*p, fallos=75*(1-p);
+ const nota75=Math.max(0,aciertos-fallos/4);
+ return {p,aciertos,fallos,nota75,nota100:nota75/75*100};
+}
+const fmt1=n=>n.toFixed(1).replace('.',',');
+function estadisticasScreen(){
+ const porTema=D.banco.temas.map(t=>{
+  const qs=t.preguntas.filter(q=>!q.defectuosa);
+  const resp=qs.filter(q=>S.ans[q.id]).length;
+  const ok=qs.filter(q=>S.ans[q.id]&&S.ans[q.id].ok).length;
+  return {tema:t.tema,titulo:t.titulo,total:qs.length,resp,ok,bad:resp-ok,
+   pct:resp?Math.round(ok/resp*100):null};
+ });
+ const tot=porTema.reduce((a,t)=>({resp:a.resp+t.resp,ok:a.ok+t.ok}),{resp:0,ok:0});
+ const comun=porTema.filter(t=>t.tema<=10).reduce((a,t)=>({resp:a.resp+t.resp,ok:a.ok+t.ok}),{resp:0,ok:0});
+ const espec=porTema.filter(t=>t.tema>10).reduce((a,t)=>({resp:a.resp+t.resp,ok:a.ok+t.ok}),{resp:0,ok:0});
+ const est=notaEstimada(tot.resp,tot.ok),estC=notaEstimada(comun.resp,comun.ok),estE=notaEstimada(espec.resp,espec.ok);
+ const conDatos=porTema.filter(t=>t.resp>0);
+ const base=conDatos.filter(t=>t.resp>=5).length?conDatos.filter(t=>t.resp>=5):conDatos;
+ const flojos=[...base].sort((a,b)=>a.pct-b.pct||b.resp-a.resp).slice(0,5);
+ const flojosSet=new Set(flojos.map(t=>t.tema));
+ const tarjetaNota=(titulo,e,resp)=>`<div class="card stat"><div class="lab">${titulo}</div>
+   ${e?`<div class="notaBig">${fmt1(e.nota100)} <small>/ 100</small></div>
+   <div class="det">${fmt1(e.nota75)} / 75 · acierto ${Math.round(e.p*100)} % en ${resp} respondidas</div>`
+   :'<div class="det">Sin preguntas respondidas todavía en este bloque.</div>'}</div>`;
+ const filaTema=t=>`<button class="card strow ${flojosSet.has(t.tema)?'weak':''}" data-est-tema="${t.tema}">
+   <b>${esc(t.titulo)}</b>${flojosSet.has(t.tema)?' <span class="pill">a reforzar</span>':''}
+   <div class="bar"><i style="width:${t.pct||0}%"></i></div>
+   <span class="mut">${t.resp?t.resp+' respondidas de '+t.total+' · '+t.ok+' aciertos · '+t.bad+' fallos · <b>'+t.pct+' %</b>':'Sin hacer · '+t.total+' preguntas'}</span></button>`;
+ app.innerHTML=
+  `<div class="card" style="text-align:center"><div class="lab mut" style="font-weight:800">NOTA ESTIMADA DEL EXAMEN OFICIAL</div>
+   ${est?`<div class="notaBig">${fmt1(est.nota100)} <small>/ 100</small></div>
+   <p>${fmt1(est.nota75)} sobre 75 · con tu acierto actual contestarías unas ${Math.round(est.aciertos)} bien y ${Math.round(est.fallos)} mal de 75</p>`
+   :'<p>Responde preguntas y aquí verás tu nota estimada.</p>'}
+   <p class="mut">Fórmula oficial SAS: nota = aciertos − fallos/4, sobre 75 preguntas, escalada a 100. Estimación según lo que llevas practicado (${tot.resp} respondidas, última respuesta de cada pregunta), suponiendo que contestas las 75. Con pocas preguntas la estimación se mueve mucho.</p></div>
+  <div class="stats">${tarjetaNota('Temario común (temas 1-10)',estC,comun.resp)}${tarjetaNota('Temario específico (temas 11-29)',estE,espec.resp)}</div>
+  <h3>🎯 Temas más flojos</h3>
+  ${flojos.length?'<div class="grid2">'+flojos.map(filaTema).join('')+'</div>'
+   :'<p class="mut">Cuando respondas preguntas, aquí saldrán tus temas más flojos.</p>'}
+  <h3>Acierto por tema</h3>
+  <details open><summary>Temario común</summary><div class="grid2">${porTema.filter(t=>t.tema<=10).map(filaTema).join('')}</div></details>
+  <details open><summary>Temario específico</summary><div class="grid2">${porTema.filter(t=>t.tema>10).map(filaTema).join('')}</div></details>
+  <p class="mut">Toca un tema para ir a sus bloques de 25.</p>`;
+ app.querySelectorAll('[data-est-tema]').forEach(b=>b.onclick=()=>{
+  const t=D.banco.temas.find(x=>x.tema==b.dataset.estTema);
+  go(()=>bloques(t,S.ans,'Tema '+t.tema),'Tema '+t.tema)});
+}
+
+// ===== Audio del temario (voz del dispositivo) =====
+let audio={chunks:[],i:0,playing:false,paused:false,rate:1};
+function trocear(texto){
+ const limpio=String(texto||'').replace(/\s+/g,' ').trim();
+ const frases=limpio.match(/[^.!?:;]+[.!?:;]?/g)||[limpio];
+ const out=[];let cur='';
+ for(const f of frases){
+  if((cur+' '+f).length>220&&cur){out.push(cur.trim());cur=f}
+  else cur+=' '+f;
+ }
+ if(cur.trim())out.push(cur.trim());
+ return out.filter(Boolean);
+}
+function vozEspanol(){
+ try{const vs=speechSynthesis.getVoices();
+  return vs.find(v=>/^es[-_]ES/i.test(v.lang))||vs.find(v=>/^es/i.test(v.lang))||null}catch(e){return null}
+}
+function actualizarBotonesAudio(){
+ const pa=$('#auPause'),st=$('#auStop'),pl=$('#auPlay');
+ if(pa){pa.disabled=!audio.playing;pa.innerHTML=ic(audio.paused?'play':'pause')+(audio.paused?'Continuar':'Pausa')}
+ if(st)st.disabled=!audio.playing;
+ if(pl)pl.innerHTML=ic('vol')+(audio.playing?'Escuchando…':'Escuchar tema');
+}
+function hablar(texto){
+ if(!('speechSynthesis' in window)){alert('Este dispositivo no tiene síntesis de voz disponible.');return}
+ pararAudio();
+ audio.chunks=trocear(texto);audio.i=0;
+ if(!audio.chunks.length)return;
+ audio.playing=true;audio.paused=false;
+ actualizarBotonesAudio();
+ const siguiente=()=>{
+  if(!audio.playing)return;
+  if(audio.i>=audio.chunks.length){audio.playing=false;audio.paused=false;actualizarBotonesAudio();return}
+  const u=new SpeechSynthesisUtterance(audio.chunks[audio.i]);
+  u.lang='es-ES';const v=vozEspanol();if(v)u.voice=v;u.rate=audio.rate;
+  u.onend=()=>{if(audio.playing&&!audio.paused){audio.i++;siguiente()}};
+  u.onerror=e=>{if(audio.playing&&e.error!=='canceled'&&e.error!=='interrupted'){audio.i++;siguiente()}};
+  speechSynthesis.speak(u);
+ };
+ audio._siguiente=siguiente;
+ siguiente();
+}
+function pausarAudio(){
+ if(!('speechSynthesis' in window)||!audio.playing)return;
+ if(audio.paused){audio.paused=false;speechSynthesis.resume()}
+ else{audio.paused=true;speechSynthesis.pause()}
+ actualizarBotonesAudio();
+}
+function pararAudio(){
+ audio.playing=false;audio.paused=false;audio.chunks=[];audio.i=0;
+ if('speechSynthesis' in window)try{speechSynthesis.cancel()}catch(e){}
+ actualizarBotonesAudio();
+}
+function textoApartado(h){
+ const nivel=+h.tagName.slice(1);
+ let txt=h.innerText.replace(/[🔊✎].*$/,'')+'. ';
+ let el=h.nextElementSibling;
+ while(el){
+  if(/^H[1-6]$/.test(el.tagName)&&+el.tagName.slice(1)<=nivel)break;
+  txt+=' '+el.innerText;
+  el=el.nextElementSibling;
+ }
+ return txt;
+}
+function inyectarBotonesApartados(t,lec){
+ lec.querySelectorAll('h2[id],h3[id]').forEach(h=>{
+  const clave='tem:'+t.tema+':'+h.id;
+  const titulo='Tema '+t.tema+' · '+h.innerText.trim();
+  const span=document.createElement('span');span.className='hbtns';
+  span.innerHTML=`<button type="button" class="auAp" aria-label="Escuchar este apartado">${ic('vol')} Escuchar</button>`+
+   `<button type="button" class="notaAp" aria-label="Nota en este apartado">${ic('note')} ${notaDe(clave)?'Mi nota ✓':'Nota'}</button>`;
+  h.appendChild(span);
+  const zona=document.createElement('div');
+  if(notaDe(clave))zona.innerHTML='<div class="notashow"><b>Mi nota:</b> '+esc(notaDe(clave))+'</div>';
+  h.after(zona);
+  span.querySelector('.auAp').onclick=()=>hablar(textoApartado(h));
+  span.querySelector('.notaAp').onclick=()=>editorNota(zona,clave,{tema:t.tema,titulo},()=>{
+   zona.innerHTML=notaDe(clave)?'<div class="notashow"><b>Mi nota:</b> '+esc(notaDe(clave))+'</div>':'';
+   span.querySelector('.notaAp').innerHTML=ic('note')+' '+(notaDe(clave)?'Mi nota ✓':'Nota');
+  });
+ });
+}
+if(typeof window!=='undefined'&&'speechSynthesis' in window){try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{}}catch(e){}}
+/*EXTRA-END*/
 
 const routes={
  cuenta:()=>go(cuentaScreen,'Cuenta y sincronización'),
@@ -489,11 +753,13 @@ const routes={
      if(!sel.length){alert('Elige al menos un tema');return}
      const qs=practicables().filter(q=>sel.includes(q.tema)).sort(()=>Math.random()-.5).slice(0,+$('#n').value);
      go(()=>quiz(qs,'Test aleatorio · Temas '+sel.join(', '),S.ans),'Test aleatorio')}},'Test aleatorio a medida'),
+ estadisticas:()=>go(estadisticasScreen,'Estadísticas y nota estimada'),
+ favoritos:()=>go(favoritosScreen,'Favoritos y notas'),
  historial:()=>go(()=>{const st=stats();
    app.innerHTML=`<div class="card"><h2>${st.pct}% de acierto</h2><p>${st.ok} de ${st.total} preguntas dominadas · ${st.fails.length} fallos pendientes</p></div>`+
    (S.sessions.length?'<div class="grid2">'+S.sessions.map(s=>`<div class="card"><b>${esc(s.titulo)}</b><p>${esc(s.fecha)} · ${s.ok}/${s.total} · Nota ${esc(s.nota)}</p></div>`).join('')+'</div>':'<p class="mut">Todavía no hay sesiones.</p>')+
    `<h3>Últimas respuestas</h3>`+(Object.keys(S.ans).length?'<div class="grid2">'+Object.entries(S.ans).slice(-15).reverse().map(([id,a])=>{const q=byId()[id];return q?`<div class="card"><b>${a.ok?'✅':'❌'} Tema ${q.tema}</b><p>${esc(q.enunciado)}</p></div>`:''}).join('')+'</div>':'<p class="mut">Sin respuestas todavía.</p>')+`<button id="wipe" style="width:100%">Borrar historial</button>`;
-   $('#wipe').onclick=()=>{if(confirm('¿Borrar todo tu historial y progreso?')){S={ans:{},prev:{},exam:{},sessions:[],last:null,lastTs:Date.now()};save();render()}}},'Historial')
+   $('#wipe').onclick=()=>{if(confirm('¿Borrar todo tu historial y progreso?')){S={ans:{},prev:{},exam:{},sessions:[],last:null,lastTs:Date.now(),fav:S.fav||{},notas:S.notas||{}};save();render()}}},'Historial')
 };
 function derogadas(){
  let tab='der';

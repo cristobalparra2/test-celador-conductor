@@ -14,7 +14,9 @@ button:disabled{opacity:.45;cursor:default}
 main{padding:6px calc(16px + env(safe-area-inset-right,0px)) calc(120px + env(safe-area-inset-bottom,0px)) calc(16px + env(safe-area-inset-left,0px));max-width:760px;margin:auto}
 .eyebrow{color:var(--gr);font-weight:800;font-size:13.5px;margin:14px 2px 6px}
 .hero{font-size:34px;line-height:1.08;font-weight:900;letter-spacing:-.02em;margin:0 2px 10px;color:var(--tx)}
-.sub{color:var(--mut);font-size:15.5px;line-height:1.45;margin:0 2px 18px}
+.sub{color:var(--mut);font-size:15.5px;line-height:1.45;margin:0 2px 10px}
+.syncnote{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:var(--gr2);color:var(--grd);border:1px solid var(--bd);border-radius:12px;padding:9px 12px;margin:0 0 16px;font-size:13.5px;font-weight:700;line-height:1.35;cursor:pointer;box-shadow:none}
+.syncnote .chev{margin-left:auto;font-size:18px}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:22px;padding:18px;margin:12px 0;width:100%;text-align:left;box-shadow:var(--sh)}
 .card h2{margin:0 0 4px;font-size:18px;font-weight:800;letter-spacing:-.01em}.card p{margin:0;color:var(--mut);line-height:1.4}
 .menu{display:flex;align-items:center;gap:15px}
@@ -366,7 +368,7 @@ function wmInvisible(){let bits='';for(const c of wmCode())bits+=parseInt(c,16).
  return '\u2060'+bits.split('').map(b=>b==='1'?'\u200c':'\u200b').join('')+'\u2060'}
 const wmText=t=>esc(t)+wmInvisible();
 const wmAttr=q=>' data-wm="'+wmCode()+'"'+(q&&q.id?' data-wmq="'+esc(q.id)+'"':'');
-const APP_VERSION='1.107';
+const APP_VERSION='1.108';
 const versionLine=()=>'<p class="mut" style="margin-top:4px">Versi\u00f3n de la app: <b>'+APP_VERSION+'</b></p>';
 const wmLine=()=>'<p class="mut" style="margin-top:10px">Marca de agua activa \u00b7\u00b7\u00b7\u00b7\u00b7'+wmCode().slice(-4)+'</p>';
 
@@ -469,6 +471,7 @@ function home(){
  app.innerHTML=`<div class="eyebrow">Celador/a-Conductor/a · Servicio Andaluz de Salud · Subgrupo C2</div>
  <h2 class="hero">Tu plaza, pregunta a pregunta</h2>
  <p class="sub">6.920 preguntas practicables en 29 temas, de tu banco de 6.961. Bloques de 25 con corrección inmediata, simulacro de 75 y refuerzo de fallos. Tu progreso y tus fallos son solo tuyos.</p>
+ <button class="syncnote" id="syncNote"><span>🔄 ${auth?'Sesión iniciada: tu progreso se sincroniza en tus diferentes dispositivos.':'Iniciando sesión, tu progreso se sincroniza en tus diferentes dispositivos.'}</span><span class="chev">›</span></button>
  <div class="stats">
  <div class="card stat"><div class="lab">Respondidas</div><div class="num">${st.total} <small>/ 6.920</small></div>
   <div class="bar"><i style="width:${Math.min(100,st.total/6920*100)}%"></i></div>
@@ -502,6 +505,7 @@ function home(){
  ]
  .map(x=>`<button class="card menu" data-go="${x[0]}"><span class="mi">${ic(x[1])}</span><span class="mt"><h2>${x[2]}</h2><p>${x[3]}</p></span><span class="chev">›</span></button>`).join('')+'</div>';
  app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>routes[b.dataset.go]());
+ $('#syncNote').onclick=()=>routes.cuenta();
  $('#stAcierto').onclick=()=>routes.fallos();$('#stFallos').onclick=()=>routes.fallos();
  $('#metaGuardar').onclick=()=>{const v=Math.round(Number($('#metaInput').value));if(!v||v<10||v>5000){$('#metaInput').value=objetivo;return}S.metaSemanal={n:v,ts:Date.now()};save();home()};
  $('#seguir').onclick=()=>{if(!enCurso){routes.temas();return}
@@ -971,11 +975,11 @@ function cuentaHtml(){
  if(!syncConfigured())return `<div class="card"><h2>Cuenta y sincronización</h2>
  <p>Falta conectar el servidor gratuito (Supabase) para compartir tu progreso entre el iPhone y el Android. Mientras tanto, todo se guarda en este dispositivo como hasta ahora.</p>${wmLine()}${versionLine()}</div>`;
  if(auth)return `<div class="card"><h2>Cuenta y sincronización</h2>
- <p>Sesión iniciada como <b>${esc(auth.user.email||'')}</b>. Cada respuesta se sincroniza al momento; si estudias sin internet queda pendiente y sube sola al volver la conexión. En la cabecera ves si está sincronizando, sincronizado o pendiente.</p>
+ <p>Sesión iniciada como <b>${esc(auth.user.email||'')}</b>. Tu progreso se sincroniza en tus diferentes dispositivos y cada respuesta se sincroniza al momento; si estudias sin internet queda pendiente y sube sola al volver la conexión. En la cabecera ves si está sincronizando, sincronizado o pendiente.</p>
  <p class="mut" id="syncStatus">${esc(syncStatus)}</p>
  <div class="nav"><button id="accSync">Sincronizar ahora</button><button id="accOut">Cerrar sesión</button></div>${wmLine()}${versionLine()}</div>`;
  return `<div class="card"><h2>Cuenta y sincronización</h2>
- <p>Entra con tu correo y contraseña para que tu progreso sea el mismo en el iPhone y en el Android. Si es tu primera vez, crea la cuenta con el mismo correo en los dos.</p>
+ <p>🔄 Iniciando sesión, tu progreso se sincroniza en tus diferentes dispositivos: entra con el mismo correo y contraseña en cada uno. Si es tu primera vez, crea la cuenta aquí.</p>
  <p style="margin-top:10px"><input type="email" id="accEmail" placeholder="Tu correo" autocomplete="email" style="width:100%"></p>
  <p style="margin-top:8px"><input type="password" id="accPass" placeholder="Tu contraseña" autocomplete="current-password" style="width:100%"></p>
  <p class="mut" id="accMsg"></p>

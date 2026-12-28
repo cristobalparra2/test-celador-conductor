@@ -171,6 +171,8 @@ textarea{font:inherit;width:100%;padding:12px;border-radius:14px;background:var(
 .expl h3{margin:0 0 8px;font-size:16px}
 .expl blockquote{margin:10px 0;padding:12px 14px;background:var(--gr2);border-radius:14px}
 .expl .nav{margin-top:10px}
+.ailab{display:inline-block;background:var(--gr2);color:var(--grd);border:1px solid var(--bd);border-radius:999px;padding:4px 12px;font-weight:900;font-size:13px;margin:2px 0 8px}
+.ainote{color:var(--mut);font-size:13px;margin:0 0 8px}
 /* Qué mirarte: análisis fallos x peso histórico */
 .qmhero{text-align:center;padding:24px 20px}
 .qmhero .lab{color:var(--mut);font-weight:900;letter-spacing:.06em;font-size:13px}
@@ -434,9 +436,10 @@ function pintarExplicacion(q){
  loadTemario().then(temas=>{
   const z=$('#explZona');if(!z)return;
   const r=buscarExplicacion(q,temas);
-  if(!r){z.innerHTML='<div class="expl"><h3>📖 Por qué</h3><p>No he localizado un fragmento claro en el resumen de '+
+  if(!r){z.innerHTML='<div class="expl"><span class="ailab">✨ Respuesta generada con IA</span><h3>📖 Por qué</h3><p>No he localizado un fragmento claro en el resumen de '+
     (typeof q.tema==='number'?'tu Tema '+q.tema:'los temas')+' que explique este dato, así que no te invento la explicación: quédate con la respuesta correcta y su fuente de arriba.</p></div>';return}
-  z.innerHTML=`<div class="expl"><h3>📖 Por qué: esto dice tu temario</h3>
+  z.innerHTML=`<div class="expl"><span class="ailab">✨ Respuesta generada con IA</span><h3>📖 Por qué: esto dice tu temario</h3>
+   <p class="ainote">Generada a partir de tu temario: compruébala con la respuesta correcta y la fuente de arriba.</p>
    <p class="mut">Tema ${r.tema}. ${esc(r.titulo)}${r.apartado?' · '+esc(r.apartado):''}</p>
    <blockquote>${esc(r.frag)}</blockquote>
    <div class="nav"><button id="explVer">Ver en el temario</button></div></div>`;
@@ -448,7 +451,7 @@ function pintarExplicacion(q){
      if(el)el.scrollIntoView({block:'start'})},90)},'Tema '+t.tema+' · Temario')};
  }).catch(()=>{
   const z=$('#explZona');
-  if(z)z.innerHTML='<div class="expl"><h3>📖 Por qué</h3><p>No se pudo cargar el temario para buscar la explicación; quédate con la respuesta correcta y su fuente de arriba.</p></div>'});
+  if(z)z.innerHTML='<div class="expl"><span class="ailab">✨ Respuesta generada con IA</span><h3>📖 Por qué</h3><p>No se pudo cargar el temario para buscar la explicación; quédate con la respuesta correcta y su fuente de arriba.</p></div>'});
 }
 
 function quiz(items,title,store,opts={}){if(opts.seguir){S.last=opts.seguir;S.lastTs=Date.now();save()}
@@ -1191,8 +1194,10 @@ function queMirarteScreen(){
     ${t.falladas.length?`<button data-qm-fallos="${t.tema}">Repetir ${t.falladas.length} falladas</button>`:''}
    </div></div>`};
  app.innerHTML=
-  `<div class="card qmhero"><div class="lab">ANÁLISIS CON TUS DATOS · SIN INTERNET</div>
+  `<div class="card qmhero"><span class="ailab">✨ Análisis generado con IA</span>
+   <div class="lab">ANÁLISIS CON TUS DATOS · SIN INTERNET</div>
    <h2>Qué mirarte mejor</h2>
+   <p class="ainote">Orientación según tus fallos y lo que ha caído en OPE anteriores: no es garantía de lo que caerá.</p>
    <p>${totalResp<50
      ?'Aún tienes pocos datos ('+totalResp+' preguntas respondidas), así que de momento manda el peso histórico: lo que más ha caído en las OPE anteriores. Según respondas, esto se irá ajustando a tus fallos reales.'
      :'Cruzo tus '+totalResp+' respuestas ('+totalBad+' fallos pendientes) con lo que más ha caído en los exámenes oficiales anteriores. Arriba, donde fallar sale más caro.'}</p></div>

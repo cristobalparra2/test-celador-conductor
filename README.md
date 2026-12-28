@@ -1,5 +1,17 @@
 # Test Celador Conductor — app móvil
 
+## Web instalable (PWA) — se actualiza sola
+Cuarta versión, además de la app de Muse, el APK y el IPA:
+https://cristobalparra2.github.io/test-celador-conductor/app/
+
+Es una carcasa en `app/` que carga la misma app de `www/` (la del APK/IPA),
+así que cualquier cambio publicado en `www/` se refleja solo en la PWA al
+abrirla con internet, sin reinstalar nada. Con service worker: tras la
+primera carga funciona sin internet desde la caché. Misma sincronización
+Supabase con su cuenta. Instrucciones de instalación (Android/tablet
+Chrome «Instalar aplicación», iPhone Safari «Añadir a pantalla de inicio»)
+en `app/INSTRUCCIONES-PWA.md`.
+
 ## Android (APK)
 `Test-Celador-Conductor.apk` (en `~/workspace/your_files/`) es un APK debug firmado,
 instalable por sideload en Android 8.0+ (minSdk 26): copiarlo al móvil, abrirlo y

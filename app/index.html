@@ -1,0 +1,116 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Test Celador Conductor</title>
+<meta name="description" content="Tu plaza, pregunta a pregunta: test por temas, exámenes oficiales, temario y sincronización con tu cuenta.">
+<meta name="theme-color" content="#075e35">
+<!-- La app vive en ../www/ (la misma del APK y el IPA). La base hace que
+     sus rutas relativas (data/, sync-config.js) resuelvan ahí, así que
+     cualquier cambio publicado en www actualiza esta PWA sin tocarla. -->
+<base href="../www/">
+<link rel="manifest" href="../app/manifest.webmanifest">
+<link rel="icon" href="../app/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../app/icon.svg">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Celador Conductor">
+<style>
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#e9f2ec;color:#0b2e21}
+#cargando{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;box-sizing:border-box}
+#cargando img{width:96px;height:96px;border-radius:24px}
+#cargando h1{font-size:22px;margin:0}
+#cargando p{margin:0;color:#5d7166;max-width:420px;line-height:1.45}
+#cargando button{font:inherit;font-weight:800;background:linear-gradient(180deg,#0d9a55,#078047);color:#fff;border:0;border-radius:16px;padding:14px 22px;cursor:pointer}
+#instalarPwa{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:50;font:inherit;font-weight:800;background:#075e35;color:#fff;border:0;border-radius:999px;padding:12px 20px;box-shadow:0 6px 24px rgba(11,61,46,.35);cursor:pointer}
+</style></head><body>
+<div id="cargando"><img src="../app/icon.svg" alt="Logotipo"><h1>Test Celador Conductor</h1><p id="cargandoTxt">Cargando preguntas…</p></div>
+<script>
+(function(){
+  'use strict';
+  // --- Service worker: caché sin internet y actualización automática ---
+  if('serviceWorker' in navigator){
+    var habiaControlador = !!navigator.serviceWorker.controller;
+    var recargando = false;
+    navigator.serviceWorker.addEventListener('controllerchange', function(){
+      // Solo recargar si ya había una versión anterior controlando:
+      // en la primera instalación no hace falta.
+      if(habiaControlador && !recargando){ recargando = true; location.reload(); }
+    });
+    navigator.serviceWorker.register('../app/sw.js').then(function(reg){
+      document.addEventListener('visibilitychange', function(){
+        if(document.visibilityState === 'visible') reg.update().catch(function(){});
+      });
+    }).catch(function(){});
+  }
+
+  // --- Botón de instalación (Android/Chrome) ---
+  var promptInstalar = null;
+  window.addEventListener('beforeinstallprompt', function(e){
+    e.preventDefault();
+    promptInstalar = e;
+    if(localStorage.getItem('tcc-pwa-instalar-no')) return;
+    if(window.matchMedia('(display-mode: standalone)').matches) return;
+    var b = document.createElement('button');
+    b.id = 'instalarPwa';
+    b.textContent = '⬇ Instalar la app';
+    b.onclick = function(){
+      b.remove();
+      if(promptInstalar) promptInstalar.prompt();
+      localStorage.setItem('tcc-pwa-instalar-no','1');
+    };
+    document.body.appendChild(b);
+    setTimeout(function(){ if(b.parentNode) b.remove(); }, 30000);
+  });
+
+  function errorCarga(mensaje){
+    var c = document.getElementById('cargando');
+    if(!c) return;
+    c.innerHTML = '<img src="../app/icon.svg" alt="Logotipo"><h1>Test Celador Conductor</h1>'
+      + '<p>' + mensaje + '</p>'
+      + '<button onclick="location.reload()">Reintentar</button>';
+  }
+
+  // --- Cargar la app compartida de ../www/ y montarla en esta página ---
+  fetch('../www/index.html', {cache:'no-cache'}).then(function(r){
+    if(!r.ok) throw new Error('HTTP ' + r.status);
+    return r.text();
+  }).then(function(html){
+    var doc = new DOMParser().parseFromString(html, 'text/html');
+    // Estilos y título de la app (se conservan los meta PWA de esta carcasa).
+    doc.querySelectorAll('head style').forEach(function(s){
+      document.head.appendChild(document.importNode(s, true));
+    });
+    if(doc.title) document.title = doc.title;
+    // Cuerpo sin scripts: se ejecutan después, en orden.
+    var scripts = Array.prototype.slice.call(doc.querySelectorAll('body script'));
+    scripts.forEach(function(s){ s.remove(); });
+    document.body.innerHTML = doc.body.innerHTML;
+    // El logotipo no va en www del repo: usar el icono PWA.
+    var logo = document.getElementById('logo');
+    if(logo) logo.src = '../app/icon.svg';
+    // Ejecutar los scripts de la app en su orden original.
+    var cadena = Promise.resolve();
+    scripts.forEach(function(orig){
+      cadena = cadena.then(function(){
+        return new Promise(function(resolve){
+          var s = document.createElement('script');
+          if(orig.src){
+            // orig.src ya viene resuelto contra ../www/ por la base.
+            s.src = orig.getAttribute('src');
+            s.onload = resolve;
+            s.onerror = resolve;
+            document.body.appendChild(s);
+          } else {
+            s.textContent = orig.textContent;
+            document.body.appendChild(s);
+            resolve();
+          }
+        });
+      });
+    });
+    return cadena;
+  }).catch(function(e){
+    errorCarga('No se ha podido cargar la app. Si es la primera vez, necesitas internet para descargarla; después funcionará también sin conexión.');
+  });
+})();
+</script></body></html>

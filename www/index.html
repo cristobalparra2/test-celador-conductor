@@ -68,7 +68,9 @@ input[type=search]{width:100%}
 .indice button.n3{padding-left:22px;color:var(--mut)}
 .fontbar{display:flex;gap:8px;align-items:center;margin:10px 0}.fontbar button{flex:0 0 auto;font-weight:800}
 .fontbar .mut{flex:1}
-.menugrid,.bloquegrid,.examgrid,.opts{display:block}
+.menugrid,.bloquegrid,.examgrid,.opts,.grid2{display:block}
+.narrow{max-width:600px;margin:0 auto}
+.row{height:auto}
 /* Tablet vertical (600-900px) y horizontal (>900px) */
 @media (min-width:600px){
  header,main{max-width:860px}
@@ -78,9 +80,16 @@ input[type=search]{width:100%}
  .stats{gap:16px}.stats .card{padding:18px}.stat .num{font-size:36px}
  .menugrid,.bloquegrid,.examgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
  .menugrid .card,.bloquegrid .card,.examgrid .card{margin:0;height:100%}
- details{display:grid;grid-template-columns:1fr 1fr;column-gap:12px;align-items:start}
- details>summary,details>h3,details>.indice{grid-column:1/-1}
- details .row{margin:6px 0}
+ .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:stretch;margin:6px 0 10px}
+ .grid2>.row,.grid2>.card{margin:0;height:100%}
+ .grid2>label.chk{padding:10px 12px;background:var(--bg);border-radius:14px;align-items:flex-start}
+ .indice{display:grid;grid-template-columns:1fr 1fr;column-gap:28px}
+ #res,#tres{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+ #res .card,#tres .card{margin:0;height:100%}
+ .opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}
+ .opts .opt{margin:0;height:100%}
+ .lector>*{max-width:840px;margin-left:auto;margin-right:auto}
+ .lector>.twrap{max-width:100%}
  .q{font-size:21px;max-width:72ch}
  .lector{padding:28px 34px}.lector p,.lector li{max-width:74ch}
  .bottom{width:min(860px,100%)}.bottom button{font-size:11.5px;padding:7px 2px}.bottom svg{width:23px;height:23px}
@@ -93,6 +102,22 @@ input[type=search]{width:100%}
  .opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}
  .opts .opt{margin:0;height:100%}
  .bottom{width:min(1100px,100%)}
+}
+@media (min-width:1024px){
+ .menugrid,.examgrid{grid-template-columns:repeat(3,1fr)}
+}
+/* Móvil en horizontal: ancho de tablet pero poco alto */
+@media (orientation:landscape) and (max-height:500px) and (min-width:560px){
+ header{padding-top:calc(4px + env(safe-area-inset-top,0px));padding-bottom:2px}
+ .icobtn{width:38px;height:38px}header img{width:32px;height:32px}
+ main{padding-bottom:calc(78px + env(safe-area-inset-bottom,0px))}
+ .hero{font-size:27px}.sub{margin-bottom:10px;font-size:14.5px}
+ .stats{grid-template-columns:repeat(4,1fr);gap:10px}.stats .card{padding:10px 12px}.stat .num{font-size:24px}
+ .seguir{min-height:50px;padding:10px 16px;margin-top:10px}
+ .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
+ .opts .opt{margin:0;height:100%;padding:12px 14px}
+ .q{font-size:18px;margin-bottom:10px}
+ .bottom button{padding:3px 2px;font-size:10px}.bottom svg{width:19px;height:19px}
 }
 @media (min-width:901px) and (max-height:640px){
  header{padding-top:calc(6px + env(safe-area-inset-top,0px));padding-bottom:2px}
@@ -185,9 +210,9 @@ function home(){
 }
 function temaList(source,store,onTema){
  const temas=source==='prev'?[...new Set(D.prev.preguntas.map(q=>q.tema))].sort((a,b)=>a-b).map(n=>({tema:n,titulo:(D.banco.temas.find(t=>t.tema===n)||{}).titulo||('Tema '+n),preguntas:D.prev.preguntas.filter(q=>q.tema===n)})):D.banco.temas;
- const grupo=(nom,arr)=>`<details open><summary>${nom}</summary>`+arr.map(t=>{
+ const grupo=(nom,arr)=>`<details open><summary>${nom}</summary><div class="grid2">`+arr.map(t=>{
    const qs=t.preguntas.filter(q=>!q.defectuosa);const resp=qs.filter(q=>store[q.id]).length;const ok=qs.filter(q=>store[q.id]?.ok).length;
-   return `<button class="row" data-tema="${t.tema}"><span><b>${esc(t.titulo)}</b><br><span class="mut">${qs.length} preguntas · ${resp} respondidas</span></span><span class="pill">${resp?ok+'/'+resp+' · '+Math.round(ok/resp*100)+'%':'sin hacer'}</span></button>`}).join('')+'</details>';
+   return `<button class="row" data-tema="${t.tema}"><span><b>${esc(t.titulo)}</b><br><span class="mut">${qs.length} preguntas · ${resp} respondidas</span></span><span class="pill">${resp?ok+'/'+resp+' · '+Math.round(ok/resp*100)+'%':'sin hacer'}</span></button>`}).join('')+'</div></details>';
  app.innerHTML=grupo('Temario común',temas.filter(t=>t.tema<=10))+grupo('Temario específico',temas.filter(t=>t.tema>10));
  app.querySelectorAll('[data-tema]').forEach(b=>b.onclick=()=>onTema(temas.find(t=>t.tema==b.dataset.tema)));
 }
@@ -353,7 +378,7 @@ function updateProfileIcon(){
  if(auth&&auth.user&&auth.user.email){b.innerHTML='<span class="ini">'+esc(auth.user.email.trim().charAt(0).toUpperCase())+'</span><span class="dot"></span>';b.setAttribute('aria-label','Cuenta: '+auth.user.email)}
  else{b.innerHTML=ic('user');b.setAttribute('aria-label','Cuenta e inicio de sesión')}
 }
-function cuentaScreen(){app.innerHTML=cuentaHtml();bindCuenta()}
+function cuentaScreen(){app.innerHTML='<div class="narrow">'+cuentaHtml()+'</div>';bindCuenta()}
 function cuentaHtml(){
  if(!syncConfigured())return `<div class="card"><h2>Cuenta y sincronización</h2>
   <p>Falta conectar el servidor gratuito (Supabase) para compartir tu progreso entre el iPhone y el Android. Mientras tanto, todo se guarda en este dispositivo como hasta ahora.</p></div>`;
@@ -396,8 +421,8 @@ const stripHtml=h=>h.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ');
 function temarioList(){
  app.innerHTML='<p class="mut">Cargando temario…</p>';
  loadTemario().then(temas=>{
-  const grupo=(nom,arr)=>`<details open><summary>${nom}</summary>`+arr.map(t=>
-   `<button class="row" data-tem="${t.tema}"><span><b>Tema ${t.tema}. ${esc(t.titulo)}</b><br><span class="mut">${t.apartados.length} apartados</span></span><span class="chev">›</span></button>`).join('')+'</details>';
+  const grupo=(nom,arr)=>`<details open><summary>${nom}</summary><div class="grid2">`+arr.map(t=>
+   `<button class="row" data-tem="${t.tema}"><span><b>Tema ${t.tema}. ${esc(t.titulo)}</b><br><span class="mut">${t.apartados.length} apartados</span></span><span class="chev">›</span></button>`).join('')+'</div></details>';
   app.innerHTML=`<input type="search" id="tq" placeholder="Buscar en los 29 temas del temario…"><div id="tres"></div>`+
    grupo('Temario común',temas.filter(t=>t.tema<=10))+grupo('Temario específico',temas.filter(t=>t.tema>10));
   const abrir=(t,q)=>go(()=>lector(t,q),'Tema '+t.tema+' · Temario');
@@ -456,7 +481,7 @@ const routes={
  fallos:()=>{const m=byId();const f=stats().fails.map(id=>m[id]).filter(Boolean);
    if(!f.length){go(()=>{app.innerHTML='<div class="card"><h2>Sin fallos pendientes 🎉</h2><p>Todas tus últimas respuestas son correctas.</p></div>'},'Refuerzo de fallos')}
    else go(()=>quiz(f,'Repetir falladas',S.ans),'Refuerzo de fallos')},
- aleatorio:()=>go(()=>{const g=(nom,arr)=>`<details open><summary>${nom}</summary>`+arr.map(t=>`<label class="chk"><input type="checkbox" value="${t.tema}"> ${esc(t.titulo)}</label>`).join('')+'</details>';
+ aleatorio:()=>go(()=>{const g=(nom,arr)=>`<details open><summary>${nom}</summary><div class="grid2">`+arr.map(t=>`<label class="chk"><input type="checkbox" value="${t.tema}"> ${esc(t.titulo)}</label>`).join('')+'</div></details>';
    app.innerHTML=g('Temario común',D.banco.temas.filter(t=>t.tema<=10))+g('Temario específico',D.banco.temas.filter(t=>t.tema>10))+
    `<p>Número de preguntas: <select id="n"><option>10</option><option selected>25</option><option>50</option><option>75</option><option>100</option></select></p>
     <button class="primary" id="start" style="width:100%">Generar test</button>`;
@@ -466,8 +491,8 @@ const routes={
      go(()=>quiz(qs,'Test aleatorio · Temas '+sel.join(', '),S.ans),'Test aleatorio')}},'Test aleatorio a medida'),
  historial:()=>go(()=>{const st=stats();
    app.innerHTML=`<div class="card"><h2>${st.pct}% de acierto</h2><p>${st.ok} de ${st.total} preguntas dominadas · ${st.fails.length} fallos pendientes</p></div>`+
-   (S.sessions.length?S.sessions.map(s=>`<div class="card"><b>${esc(s.titulo)}</b><p>${esc(s.fecha)} · ${s.ok}/${s.total} · Nota ${esc(s.nota)}</p></div>`).join(''):'<p class="mut">Todavía no hay sesiones.</p>')+
-   `<h3>Últimas respuestas</h3>`+(Object.entries(S.ans).slice(-15).reverse().map(([id,a])=>{const q=byId()[id];return q?`<div class="card"><b>${a.ok?'✅':'❌'} Tema ${q.tema}</b><p>${esc(q.enunciado)}</p></div>`:''}).join('')||'<p class="mut">Sin respuestas todavía.</p>')+`<button id="wipe" style="width:100%">Borrar historial</button>`;
+   (S.sessions.length?'<div class="grid2">'+S.sessions.map(s=>`<div class="card"><b>${esc(s.titulo)}</b><p>${esc(s.fecha)} · ${s.ok}/${s.total} · Nota ${esc(s.nota)}</p></div>`).join('')+'</div>':'<p class="mut">Todavía no hay sesiones.</p>')+
+   `<h3>Últimas respuestas</h3>`+(Object.keys(S.ans).length?'<div class="grid2">'+Object.entries(S.ans).slice(-15).reverse().map(([id,a])=>{const q=byId()[id];return q?`<div class="card"><b>${a.ok?'✅':'❌'} Tema ${q.tema}</b><p>${esc(q.enunciado)}</p></div>`:''}).join('')+'</div>':'<p class="mut">Sin respuestas todavía.</p>')+`<button id="wipe" style="width:100%">Borrar historial</button>`;
    $('#wipe').onclick=()=>{if(confirm('¿Borrar todo tu historial y progreso?')){S={ans:{},prev:{},exam:{},sessions:[],last:null,lastTs:Date.now()};save();render()}}},'Historial')
 };
 function derogadas(){
@@ -480,10 +505,10 @@ function derogadas(){
   const grupo=(nom,arr)=>`<details open><summary>${nom} (${arr.length})</summary>`+
    [...new Set(arr.map(q=>q.tema??'—'))].sort((a,b)=>(a==='—'?99:a)-(b==='—'?99:b)).map(t=>{
      const qs=arr.filter(q=>(q.tema??'—')==t);
-     return `<h3>Tema ${t} · ${qs.length}</h3>`+qs.map(q=>`<div class="card"><div class="q" style="font-size:16px">${esc(q.enunciado)}</div>
+     return `<h3>Tema ${t} · ${qs.length}</h3><div class="grid2">`+qs.map(q=>`<div class="card"><div class="q" style="font-size:16px">${esc(q.enunciado)}</div>
       ${Object.entries(q.opciones||{}).map(([k,v])=>`<p style="${k===q.correcta?'color:var(--gr);font-weight:700':''}">${k}. ${esc(v)}</p>`).join('')}
       <p class="mut">${esc(q.origen)}</p><p><b>${tab==='der'?'Hoy ya no es así:':'Anulada:'}</b> ${esc(q.motivo2||'')}</p>
-      ${q.dato_vigente?'<p><b>Dato vigente:</b> '+esc(q.dato_vigente)+'</p>':''}</div>`).join('');}).join('')+'</details>';
+      ${q.dato_vigente?'<p><b>Dato vigente:</b> '+esc(q.dato_vigente)+'</p>':''}</div>`).join('')+'</div>';}).join('')+'</details>';
   app.innerHTML=`<div class="tabs"><button id="tder" class="${tab==='der'?'on':''}">Derogadas (${der.length})</button><button id="tanu" class="${tab==='anu'?'on':''}">Anuladas (${D.anu.anuladas.length})</button></div>
    <p class="mut">Solo consulta: no puntúan ni salen en los test.</p>`+
    grupo('Temario común',items.filter(q=>q.tema&&q.tema<=10))+grupo('Temario específico',items.filter(q=>q.tema&&q.tema>10))+

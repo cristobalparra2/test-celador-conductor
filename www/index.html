@@ -28,6 +28,11 @@ main{padding:6px calc(16px + env(safe-area-inset-right,0px)) calc(120px + env(sa
 .stat .num small{font-size:15px;color:var(--mut);font-weight:700}
 .stat .det{color:var(--mut);font-size:13.5px;line-height:1.35}
 .stat .det .ok{color:var(--gr);font-weight:800}
+.meta{margin:12px 0;padding:16px}.meta .bar{height:10px;margin:11px 0 7px}
+.metaedit{display:flex;gap:8px;align-items:center;margin-top:11px;flex-wrap:wrap}
+.metaedit label{color:var(--mut);font-weight:700;font-size:13.5px}
+.metaedit input{width:96px;padding:9px 11px;font-weight:800}
+.metaedit button{padding:9px 14px;font-weight:800;border-radius:13px}
 details{background:var(--card);border:1px solid var(--bd);border-radius:22px;margin:12px 0;padding:8px 16px;box-shadow:var(--sh)}
 summary{font-weight:900;font-size:17px;padding:13px 2px;cursor:pointer;letter-spacing:-.01em}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;margin:8px 0;border-radius:16px}
@@ -58,7 +63,7 @@ button.primary.doing{background:linear-gradient(180deg,#ffab2e,#f08c00);color:#f
 .nav{display:flex;gap:10px;margin-top:16px}.nav button{flex:1}
 .bar{height:7px;background:var(--gr2);border-radius:99px;overflow:hidden;margin:9px 0}.bar i{display:block;height:100%;background:var(--gr);border-radius:99px}
 label.chk{display:flex;gap:11px;align-items:center;padding:10px 2px}input[type=checkbox]{width:21px;height:21px;accent-color:var(--gr)}
-select,input[type=search],input[type=email],input[type=password]{font:inherit;padding:12px;border-radius:14px;background:var(--card);color:var(--tx);border:1px solid var(--bd)}
+select,input[type=search],input[type=email],input[type=password],input[type=number]{font:inherit;padding:12px;border-radius:14px;background:var(--card);color:var(--tx);border:1px solid var(--bd)}
 input[type=search]{width:100%}
 .tabs{display:flex;gap:8px}.tabs button{flex:1;font-weight:800}.tabs button.on{background:var(--gr);color:#fff;border-color:transparent}
 .bottom{position:fixed;left:50%;transform:translateX(-50%);width:min(760px,100%);bottom:0;background:var(--card);border-top:1px solid var(--bd);display:flex;z-index:6;padding:4px env(safe-area-inset-right,0px) calc(4px + env(safe-area-inset-bottom,0px)) env(safe-area-inset-left,0px)}
@@ -188,7 +193,7 @@ const $=s=>document.querySelector(s), app=$('#app');
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let D={}, stack=[];
 let S=JSON.parse(localStorage.getItem('tcc')||'{"ans":{},"prev":{},"exam":{},"sessions":[]}');
-S.fav=S.fav||{};S.notas=S.notas||{};S.cards=S.cards||{};
+S.fav=S.fav||{};S.notas=S.notas||{};S.cards=S.cards||{};S.metaSemanal=S.metaSemanal&&S.metaSemanal.n?S.metaSemanal:{n:250,ts:0};
 const save=()=>{localStorage.setItem('tcc',JSON.stringify(S));if(typeof markDirty==='function')markDirty()};
 if(localStorage.getItem('tcc-dark')==='1')document.body.classList.add('dark');
 $('#search').onclick=()=>routes.buscar();
@@ -209,6 +214,9 @@ const byId=()=>Object.fromEntries(practicables().map(q=>[q.id,q]));
 function stats(){const a=Object.values(S.ans);const ok=a.filter(x=>x.ok).length;return{total:a.length,ok,pct:a.length?Math.round(ok/a.length*100):0,fails:Object.keys(S.ans).filter(id=>!S.ans[id].ok)}}
 function racha(){const dias=new Set(S.sessions.map(x=>x.fecha.split(',')[0]));let n=0;const d=new Date();
  for(;;){const k=d.toLocaleDateString('es-ES');if(dias.has(k)){n++;d.setDate(d.getDate()-1)}else if(n===0&&k===new Date().toLocaleDateString('es-ES')){d.setDate(d.getDate()-1)}else break}return n}
+function semana(){const hoy=new Date();const lunes=new Date(hoy.getFullYear(),hoy.getMonth(),hoy.getDate()-((hoy.getDay()+6)%7));const fin=new Date(lunes);fin.setDate(fin.getDate()+7);
+ let n=0;for(const k of ['ans','prev','exam'])for(const x of Object.values(S[k]||{}))if(x&&x.ts>=lunes.getTime()&&x.ts<fin.getTime())n++;
+ return n}
 function bloqueEnCurso(){
  const cand=[];
  const revisa=(tema,qs,store,prev)=>{for(let i=0;i<qs.length;i+=25){const b=qs.slice(i,i+25);
@@ -225,7 +233,7 @@ function bloqueEnCurso(){
  return cand[0]||null;
 }
 function home(){
- const st=stats();const r=racha();const ult=S.sessions[0];
+ const st=stats();const r=racha();const ult=S.sessions[0];const sem=semana();const objetivo=Math.max(10,Math.round(S.metaSemanal.n)||250);const metaPct=Math.min(100,Math.round(sem/objetivo*100));
  const enCurso=bloqueEnCurso();
  const seg=enCurso?`Seguir: Tema ${enCurso.tema} · Bloque ${enCurso.bloque+1}`:'Empezar a estudiar';
  app.innerHTML=`<div class="eyebrow">Celador/a-Conductor/a · Servicio Andaluz de Salud · Subgrupo C2</div>
@@ -242,6 +250,11 @@ function home(){
   <button class="card stat" id="stFallos" style="text-align:left"><div class="lab">🎯 Fallos pendientes</div><div class="num">${st.fails.length}</div>
    <div class="det">Toca para repasarlos</div></button>
  </div>
+ <div class="card stat meta"><div class="lab">🎯 Objetivo semanal · 🔥 Racha de ${r} ${r===1?'día':'días'}</div>
+  <div class="num">${sem} <small>/ ${objetivo} preguntas esta semana</small></div>
+  <div class="bar"><i style="width:${metaPct}%"></i></div>
+  <div class="det">${sem>=objetivo?'<span class="ok">✓ Objetivo conseguido esta semana</span>':'Te faltan '+(objetivo-sem)+' preguntas · '+metaPct+' % del objetivo'} · semana de lunes a domingo</div>
+  <div class="metaedit"><label for="metaInput">Objetivo</label><input type="number" id="metaInput" min="10" max="5000" step="10" value="${objetivo}" inputmode="numeric"><button id="metaGuardar">Guardar</button></div></div>
  <button class="primary seguir" id="seguir">${ic('play')}<span>${seg}</span><span class="chev">›</span></button><div class="menugrid">`+
  [['temas','book','Test por temas','6.920 preguntas en bloques de 25'],
   ['temario','layers','Temario por temas','Los resúmenes completos de los 29 temas, sin conexión'],
@@ -259,6 +272,7 @@ function home(){
  .map(x=>`<button class="card menu" data-go="${x[0]}"><span class="mi">${ic(x[1])}</span><span class="mt"><h2>${x[2]}</h2><p>${x[3]}</p></span><span class="chev">›</span></button>`).join('')+'</div>';
  app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>routes[b.dataset.go]());
  $('#stAcierto').onclick=()=>routes.fallos();$('#stFallos').onclick=()=>routes.fallos();
+ $('#metaGuardar').onclick=()=>{const v=Math.round(Number($('#metaInput').value));if(!v||v<10||v>5000){$('#metaInput').value=objetivo;return}S.metaSemanal={n:v,ts:Date.now()};save();home()};
  $('#seguir').onclick=()=>{if(!enCurso){routes.temas();return}
    const L=enCurso;
    const titulo=(L.prev?'Previsibles · ':'')+'Tema '+L.tema+' · Bloque '+(L.bloque+1);
@@ -347,7 +361,7 @@ function saveAuth(){if(auth)localStorage.setItem('tcc-auth',JSON.stringify(auth)
 function markDirty(){try{localStorage.setItem('tcc-dirty','1')}catch(e){}
  if(syncConfigured()&&auth){clearTimeout(syncTimer);syncTimer=setTimeout(()=>syncNow(),2500)}}
 function mergeProgress(local,remote){
- const out={ans:{},prev:{},exam:{},sessions:[],last:null,lastTs:0,fav:{},notas:{},cards:{}};
+ const out={ans:{},prev:{},exam:{},sessions:[],last:null,lastTs:0,fav:{},notas:{},cards:{},metaSemanal:{n:250,ts:0}};
  for(const k of ['ans','prev','exam']){
   const a=(local&&local[k])||{},b=(remote&&remote[k])||{};
   for(const id of new Set([...Object.keys(a),...Object.keys(b)])){
@@ -368,6 +382,8 @@ function mergeProgress(local,remote){
   if(!seen.has(key))seen.set(key,s);
  }
  out.sessions=[...seen.values()].sort((p,q)=>(q.ts||0)-(p.ts||0));
+ const lm=(local&&local.metaSemanal)||null,rm=(remote&&remote.metaSemanal)||null;
+ out.metaSemanal=!rm?lm||out.metaSemanal:!lm?rm:((rm.ts||0)>(lm.ts||0)?rm:lm);
  const lt=(local&&local.lastTs)||0,rt=(remote&&remote.lastTs)||0;
  if(rt>lt){out.last=remote.last||null;out.lastTs=rt}else{out.last=(local&&local.last)||null;out.lastTs=lt}
  return out;

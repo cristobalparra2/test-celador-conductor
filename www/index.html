@@ -447,6 +447,13 @@ body.dark ::-webkit-scrollbar-thumb{background:#234433;border-color:var(--bg)}
 .auraq{border:1px solid var(--bd);border-radius:16px;padding:12px 14px;margin:10px 0;background:var(--bg)}
 .auraq p{margin:6px 0;line-height:1.45}
 .auraok{color:var(--grd);font-weight:800}
+.auraopts{display:grid;gap:8px;margin:10px 0}
+.auraopt{border:1px solid var(--bd);border-radius:14px;padding:10px 12px;background:var(--card)}
+.auraopt.ok{border-color:var(--gr);background:var(--gr2)}
+.auraopt p{margin:4px 0;line-height:1.45}
+.auraopt.ko b{color:var(--red)}
+details.auraexpl{margin:8px 0}
+details.auraexpl>summary{cursor:pointer;font-weight:800;color:var(--grd);padding:8px 0}
 .auraform{position:sticky;bottom:calc(90px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;align-items:flex-end;background:color-mix(in srgb,var(--card) 92%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);border:1px solid var(--bd);border-radius:20px;padding:10px;margin-top:16px;box-shadow:var(--sh2);z-index:4}
 .auraform textarea{flex:1;min-height:48px;max-height:120px}
 .auraform button.primary{padding:13px 18px;flex:0 0 auto}
@@ -538,7 +545,7 @@ function wmInvisible(){let bits='';for(const c of wmCode())bits+=parseInt(c,16).
  return '\u2060'+bits.split('').map(b=>b==='1'?'\u200c':'\u200b').join('')+'\u2060'}
 const wmText=t=>esc(t)+wmInvisible();
 const wmAttr=q=>' data-wm="'+wmCode()+'"'+(q&&q.id?' data-wmq="'+esc(q.id)+'"':'');
-const APP_VERSION='1.115';
+const APP_VERSION='1.116';
 const versionLine=()=>'<p class="mut" style="margin-top:4px">Versi\u00f3n de la app: <b>'+APP_VERSION+'</b></p>';
 const wmLine=()=>'<p class="mut" style="margin-top:10px">Marca de agua activa \u00b7\u00b7\u00b7\u00b7\u00b7'+wmCode().slice(-4)+'</p>';
 
@@ -727,7 +734,7 @@ function home(){
  ['temas','book','Test por temas','6.920 preguntas en bloques de 25'],
  ['temario','layers','Temario por temas','Los resúmenes completos de los 29 temas, sin conexión'],
  ['tarjetas','cards','Tarjetas de datos clave','858 tarjetas de artículos, plazos y cifras, por tema'],
- ['aura','spark','Aura · Pregúntale a tu temario','Busca tu duda en el temario y en los test, sin internet'],
+ ['aura','spark','Aura · Pregúntale a tu temario','Busca tu duda en el temario y en los test y te explica la correcta y las incorrectas, sin internet'],
  ['previsibles','bulb','Preguntas previsibles','1.078 inventadas al estilo oficial · no oficiales'],
  ['derogadas','ban','Derogadas y anuladas','193 derogadas y 36 anuladas, por tema · solo consulta'],
  ['buscar','search','Buscador global','Busca a la vez en preguntas y en el temario']])+
@@ -877,19 +884,118 @@ function explResaltar(frag){
  });
  return html;
 }
-function pintarExplicacion(q,sel,letraSel,letraOk){
+
+// ===== Aura explica la correcta y las incorrectas =====
+// Para cada opción dice por qué vale o no vale, anclado en el fragmento
+// literal del temario (buscarExplicacion), en el dato numérico que cambia,
+// en el ámbito que abre/cierra o en las palabras que introduce y que no
+// aparecen en el fragmento ni en la correcta. Si no hay fragmento claro,
+// lo dice y no inventa un motivo.
+const auraOptTxt=(q,k)=>String(((q.opciones||{})[k]||'')).replace(/^[a-e]\)\s*/i,'').trim();
+function auraNums(txt){return [...new Set((explNorm(txt).match(/\d+(?:[.,]\d+)?/g)||[]).map(x=>x.replace(',','.')))]}
+function auraClaves(txt){return [...new Set(explPalabras(txt).filter(w=>w.length>=4&&!/^\d+$/.test(w)))]}
+function auraClavesOriginales(txt){
+ const out=[];const vistos=new Set();
+ for(const w of (String(txt||'').match(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]{4,}/g)||[])){
+  const stem=explStem(explNorm(w));
+  if(EXPL_STOP.has(explNorm(w))||vistos.has(stem))continue;
+  vistos.add(stem);out.push({orig:w.toLowerCase(),stem});
+ }
+ return out;
+}
+function auraFraseClave(frag,txt){
+ if(!frag)return '';
+ const claves=new Set(auraClaves(txt));const nums=new Set(auraNums(txt));
+ const trozos=String(frag).split(/(?<=;)\s+|(?<=\.)\s+(?=[A-ZÁÉÍÓÚÑ])/).map(x=>x.trim()).filter(x=>x.length>=20);
+ let best='',score=-1;
+ for(const t of trozos){
+  const ws=new Set(explPalabras(t));let sc=0;
+  claves.forEach(w=>{if(ws.has(w))sc+=2});
+  nums.forEach(n=>{if(auraNums(t).includes(n))sc+=4});
+  if(sc>score){score=sc;best=t}
+ }
+ return best.length>240?best.slice(0,240).trim()+'…':best;
+}
+function auraExplicarPregunta(q,temas){
+ const main=temas?buscarExplicacion(q,temas,null):null;
+ const correctaTxt=auraOptTxt(q,q.correcta);
+ const metaOk=EXPL_META.test(explNorm(correctaTxt));
+ const fragTxt=main?main.frag:'';
+ const fragClaves=new Set(auraClaves(fragTxt));
+ const correctaClaves=new Set(auraClaves(correctaTxt));
+ const enunciadoClaves=new Set(auraClaves(q.enunciado||''));
+ const numsOk=auraNums(correctaTxt);
+ const numsFrag=auraNums(fragTxt);
+ const negativo=/\bno\b|excepto|incorrecta/i.test(q.enunciado||'');
+ const opciones=Object.keys(q.opciones||{}).map(letra=>{
+  const txt=auraOptTxt(q,letra);const ok=letra===q.correcta;
+  const meta=EXPL_META.test(explNorm(txt));
+  let porque='';
+  if(ok){
+   if(metaOk)porque='Es la correcta porque ninguna de las demás encaja con el enunciado según tu temario'+(main?' y el fragmento citado':'')+'; por eso vale «'+txt+'».';
+   else if(main){
+    const frase=auraFraseClave(fragTxt,txt+' '+(q.enunciado||''));
+    porque='Encaja con tu temario'+(frase?': «'+frase+'»':' en el fragmento citado')+'.';
+   }else porque='Es la marcada como correcta en la fuente. Aura no ha localizado un fragmento claro en tu temario que lo explique, así que no te inventa el porqué.';
+   if(negativo&&!metaOk)porque+=' Ojo: el enunciado pregunta en negativo, así que esta es la que no encaja con lo demás.';
+  }else{
+   const motivos=[];
+   const numsDistintos=auraNums(txt).filter(n=>!numsOk.includes(n));
+   if(numsDistintos.length&&numsOk.length)
+    motivos.push('cambia el dato: pone '+numsDistintos.join(', ')+' y la correcta pone '+numsOk.join(', '));
+   else if(numsDistintos.length&&main&&numsFrag.length&&numsDistintos.some(n=>!numsFrag.includes(n)))
+    motivos.push('el dato '+numsDistintos.filter(n=>!numsFrag.includes(n)).join(', ')+' no aparece en el fragmento citado de tu temario');
+   if(meta&&!metaOk)motivos.push('no vale decir «'+txt+'» porque sí hay una opción que encaja: la '+q.correcta);
+   if(metaOk&&!meta)motivos.push('suena plausible, pero no encaja con el enunciado: si encajara, la correcta no sería «'+correctaTxt+'»');
+   const absoluto=(explNorm(txt).match(/\b(todo|toda|todos|todas|siempre|nunca|unicamente|solo|cualquier|cualquiera)\b/)||[])[1];
+   if(absoluto&&main&&!explNorm(correctaTxt).includes(absoluto)&&EXPL_AMBITO.some(a=>explNorm(fragTxt).includes(explNorm(a)))&&!motivos.length)
+    motivos.push('abre o cierra el ámbito con «'+absoluto+'» y tu temario lo delimita en el fragmento citado');
+   if(!negativo&&/^\s*no\b|\bnunca\b|\bningun/.test(explNorm(txt))&&!/^\s*no\b|\bnunca\b|\bningun/.test(explNorm(correctaTxt))&&!motivos.length)
+    motivos.push('niega lo que afirma la correcta');
+   if(main&&!motivos.length&&correctaClaves.size&&[...correctaClaves].every(w=>fragClaves.has(w))&&!explNorm(fragTxt).includes(explNorm(txt.replace(/\.$/,''))))
+    motivos.push('tu temario cita «'+correctaTxt.replace(/\.$/,'')+'» para este dato, no «'+txt.replace(/\.$/,'')+'»');
+   const ausentes=auraClavesOriginales(txt).filter(x=>!fragClaves.has(x.stem)&&!correctaClaves.has(x.stem)&&!enunciadoClaves.has(x.stem));
+   if(ausentes.length&&main&&motivos.length<2)
+    motivos.push('introduce «'+ausentes.slice(0,3).map(x=>x.orig).join('», «')+'», que no aparece en el fragmento citado ni en la correcta');
+   else if(ausentes.length&&!main&&motivos.length<2)
+    motivos.push('no coincide con la correcta: introduce «'+ausentes.slice(0,3).map(x=>x.orig).join('», «')+'»');
+   if(motivos.length)porque='No es la correcta porque '+motivos.join('; y ')+'.';
+   else if(main)porque='No encaja con el fragmento citado de tu temario; la que coincide con ese dato es la '+q.correcta+', «'+correctaTxt+'». Compáralas palabra a palabra: ahí está la diferencia.';
+   else porque='Aura no ha localizado en tu temario un fragmento que respalde esta opción; la marcada como correcta es la '+q.correcta+', «'+correctaTxt+'», y no te inventa un motivo más concreto.';
+  }
+  return {letra,txt,ok,porque};
+ });
+ return {main,opciones,metaOk};
+}
+function auraOpcionesHtml(q,expl,orden,letraDe){
+ const keys=orden&&orden.length?orden:Object.keys(q.opciones||{});
+ return '<div class="auraopts">'+keys.map(k=>{
+  const o=expl.opciones.find(x=>x.letra===k);if(!o)return '';
+  const L=letraDe?letraDe(k):k;
+  return `<div class="auraopt ${o.ok?'ok':'ko'}"><p><b>${o.ok?'✓':'✗'} ${esc(L)}. ${esc(o.txt)}</b></p><p>${esc(o.porque)}</p></div>`;
+ }).join('')+'</div>';
+}
+function auraExplicacionHtml(q,expl,orden,letraDe,abierto){
+ const r=expl&&expl.main;
+ let h=`<details class="auraexpl"${abierto?' open':''}><summary>✨ Aura explica la correcta y las incorrectas</summary>`;
+ if(r)h+=`<p class="mut">Resumen de tu Tema ${r.tema}. ${esc(r.titulo.replace(/^Tema \d+\.\s*/,''))}${r.apartado?' · '+esc(r.apartado):''} (contenido integrado en tu temario)</p><blockquote>${explResaltar(r.frag)}</blockquote>`;
+ else h+=`<p>Aura no ha localizado un fragmento claro en tu temario para esta pregunta, así que te explica cada opción desde la correcta marcada en la fuente, sin inventar.</p>`;
+ h+=auraOpcionesHtml(q,expl,orden,letraDe);
+ h+=`<p class="ainote">Generada a partir de tu temario: compruébala con la respuesta correcta y la fuente.</p></details>`;
+ return h;
+}
+
+function pintarExplicacion(q,sel,letraSel,letraOk,orden,letraDe){
  const zona=$('#explZona');if(!zona)return;
- zona.innerHTML='<div class="expl"><h3>📖 Por qué: buscando en tu temario…</h3></div>';
+ zona.innerHTML='<div class="expl"><h3>✨ Aura: buscando en tu temario…</h3></div>';
  loadTemario().then(temas=>{
  const z=$('#explZona');if(!z)return;
- const r=buscarExplicacion(q,temas,sel);
- if(!r){z.innerHTML='<div class="expl"><span class="ailab">✨ Respuesta generada con IA</span><h3>📖 Por qué</h3><p>No he localizado un fragmento claro en el resumen de '+
-  (typeof q.tema==='number'?'tu Tema '+q.tema:'los temas')+' que explique este dato, así que no te invento la explicación: quédate con la respuesta correcta y su fuente de arriba.</p></div>';return}
- z.innerHTML=`<div class="expl"><span class="ailab">✨ Respuesta generada con IA</span><h3>📖 Por qué</h3>
+ const expl=auraExplicarPregunta(q,temas);const r=expl.main;
+ if(!r){z.innerHTML='<div class="expl"><span class="ailab">✨ Respuesta generada con IA</span><h3>✨ Aura explica la correcta y las incorrectas</h3><p>No he localizado un fragmento claro en el resumen de '+
+  (typeof q.tema==='number'?'tu Tema '+q.tema:'los temas')+' que explique este dato, así que no te invento la explicación: quédate con la respuesta correcta y su fuente de arriba.</p>'+auraOpcionesHtml(q,expl,orden,letraDe)+'</div>';return}
+ z.innerHTML=`<div class="expl"><span class="ailab">✨ Respuesta generada con IA</span><h3>✨ Aura explica la correcta y las incorrectas</h3>
   <p>${explRedaccion(q,r,sel,letraSel,letraOk)}</p>
-  <p class="mut">Resumen de tu Tema ${r.tema}. ${esc(r.titulo.replace(/^Tema \d+\.\s*/,''))}${r.apartado?' · '+esc(r.apartado):''} (contenido integrado en tu temario)</p>
-  <blockquote>${explResaltar(r.frag)}</blockquote>
-  <p class="ainote">Generada a partir de tu temario: compruébala con la respuesta correcta y la fuente de arriba.</p>
+  ${auraExplicacionHtml(q,expl,orden,letraDe,sel!==q.correcta)}
   <div class="nav"><button id="explVer">Ver en el temario</button></div></div>`;
  const btn=$('#explVer');
  if(btn)btn.onclick=()=>{
@@ -899,7 +1005,7 @@ function pintarExplicacion(q,sel,letraSel,letraOk){
    if(el)el.scrollIntoView({block:'start'})},90)},'Tema '+t.tema+' · Temario','temario')};
  }).catch(()=>{
  const z=$('#explZona');
- if(z)z.innerHTML='<div class="expl"><span class="ailab">✨ Respuesta generada con IA</span><h3>📖 Por qué</h3><p>No se pudo cargar el temario para buscar la explicación; quédate con la respuesta correcta y su fuente de arriba.</p></div>'});
+ if(z)z.innerHTML='<div class="expl"><span class="ailab">✨ Respuesta generada con IA</span><h3>✨ Aura</h3><p>No se pudo cargar el temario para buscar la explicación; quédate con la respuesta correcta y su fuente de arriba.</p></div>'});
 }
 
 function clavePosicion(items,opts){
@@ -973,7 +1079,7 @@ function quiz(items,title,store,opts={}){if(opts.seguir){S.last=opts.seguir;S.la
   ${q.explicacion?'<br><br>'+esc(q.explicacion):''}${q.referencia?'<br><span class="mut">'+esc(q.referencia)+'</span>':''}
   ${q.fuente?'<br><span class="mut">Fuente: '+esc(q.fuente)+'</span>':''}
   ${q.aviso_actualidad?'<br><br><b>Hoy ya no es así:</b> '+esc(q.aviso_actualidad):''}</div>
-  ${s!==q.correcta&&!q.explicacion?'<div id="explZona"></div>':''}
+  ${'<div id="explZona"></div>'}
   ${s!==q.correcta?'<button class="primary" id="retry" style="width:100%">Reintentar pregunta mal contestada</button>':''}`:'')+
  `<div class="nav"><button id="prev" ${idx?'':'disabled'}>← Anterior</button>${examen?'<button id="entregar">Entregar</button>':''}<button id="next">${idx<total-1?'Siguiente →':examen?'Entregar examen':'Terminar'}</button></div>`;
  if(opts.simulacro){const upd=()=>{const e=$('#tm');if(!e)return;const s2=Math.floor((Date.now()-t0)/1000);e.textContent=String(Math.floor(s2/60)).padStart(2,'0')+':'+String(s2%60).padStart(2,'0')};upd();clearInterval(window._tm);window._tm=setInterval(upd,1000)}
@@ -999,7 +1105,7 @@ function quiz(items,title,store,opts={}){if(opts.seguir){S.last=opts.seguir;S.la
  bindOrden(draw);
  $('#favBtn').onclick=()=>{toggleFav(q);draw()};
  $('#notaBtn').onclick=()=>editorNota($('#notaZona'),'q:'+q.id,{tema:q.tema,enunciado:q.enunciado},draw);
- if(answered&&!examen&&s!==q.correcta&&!q.explicacion)pintarExplicacion(q,s,letraDe(s),letraDe(q.correcta));
+ if(answered&&!examen)pintarExplicacion(q,s,letraDe(s),letraDe(q.correcta),orden,letraDe);
  const r=$('#retry');if(r)r.onclick=()=>{delete sel[q.id];draw()};
  $('#prev').onclick=()=>{if(idx>0){idx--;draw()}};
  const entregar=()=>{const resp=Object.keys(sel).length;
@@ -2062,7 +2168,7 @@ function queMirarteScreen(){
 // y responde con frases literales de tu temario/tarjetas + preguntas
 // relacionadas. Si no encuentra nada claro, lo dice y no inventa.
 let auraChat=[];let auraQIndex=null;let auraTIndex=null;let auraUltima=null;
-const AURA_STOP=new Set(('aura dime explicame explica explicamelo quiero saber busca buscame donde pone que dice sobre tema test pregunta preguntas examen oposicion cada cuanto cuanta cuantos cuantas pasa pasan pasar tiempo veces forma manera tipo tipos parte cosa cosas cual cuales cuando quien quienes como para por con sin una uno unos unas los las del es se en el la de al lo su sus este esta estos estas entre segun siguiente hay son ser tiene tienen puede pueden debe deben me te le les nos ya muy mas menos tambien ademas entonces eso esto ello ahi aqui alli mismo misma otro otra otros otras todo toda todos todas algun alguna ningun ninguna hace hacer hecho va van ir ser sido estar esta estan estoy eres somos favor gracias hola buenas vale ok tengo tienes pillan quitan corresponden corresponde han caido caen si no y o u e ni pero porque pues como cuando donde quien que cual').split(' '));
+const AURA_STOP=new Set(('aura dime explicame explica explicamelo correcta correctas incorrecta incorrectas opcion opciones quiero saber busca buscame donde pone que dice sobre tema test pregunta preguntas examen oposicion cada cuanto cuanta cuantos cuantas pasa pasan pasar tiempo veces forma manera tipo tipos parte cosa cosas cual cuales cuando quien quienes como para por con sin una uno unos unas los las del es se en el la de al lo su sus este esta estos estas entre segun siguiente hay son ser tiene tienen puede pueden debe deben me te le les nos ya muy mas menos tambien ademas entonces eso esto ello ahi aqui alli mismo misma otro otra otros otras todo toda todos todas algun alguna ningun ninguna hace hacer hecho va van ir ser sido estar esta estan estoy eres somos favor gracias hola buenas vale ok tengo tienes pillan quitan corresponden corresponde han caido caen si no y o u e ni pero porque pues como cuando donde quien que cual').split(' '));
 function auraStem(w){
  if(/^\d/.test(w))return w.replace(',','.');
  w=w.replace(/ciones$/,'cion').replace(/siones$/,'sion').replace(/mente$/,'')
@@ -2328,8 +2434,10 @@ function auraBuscarUna(consulta,temas,tarjetas,contexto){
  const confianza=sinDato?'baja':!mejor&&!selT.length?'ninguna':
   (mejor&&mejor.score>=26&&mejor.cobertura>=0.5)||(selT[0]&&selT[0].score>=16)?'alta':
   (mejor&&mejor.score>=16)||selT.length?'media':'baja';
+ const preguntasSel=qs.slice(0,a.intenciones.includes('preguntas')?8:5);
+ preguntasSel.forEach(x=>{try{x.expl=auraExplicarPregunta(x.q,temas)}catch(e){x.expl=null}});
  return {a,kw:a.kw,frags:selF,tarjetas:selT.slice(0,3),
-  preguntas:qs.slice(0,a.intenciones.includes('preguntas')?8:5),confianza};
+  preguntas:preguntasSel,confianza};
 }
 function auraPartir(consulta){
  const norm=explNorm(consulta);
@@ -2356,7 +2464,8 @@ function auraBuscar(consulta,temas,tarjetas){
   r:auraBuscarUna(p.txt,temas,tarjetas,i===0?auraUltima:null)}));
  const ultimo=resultados[resultados.length-1].r;
  if(ultimo.kw.length)auraUltima={kw:ultimo.kw,ent:ultimo.a.ent,consulta};
- return {partes:resultados,kw:ultimo.kw};
+ const pideOpciones=/correcta|incorrecta|opciones|explica.*pregunta|por que.*(esa|esta|la [a-d])\b/.test(explNorm(consulta));
+ return {partes:resultados,kw:ultimo.kw,pideOpciones};
 }
 function auraResaltar(txt,a){
  return String(txt).split(/(\s+)/).map(tok=>{
@@ -2394,7 +2503,7 @@ function auraFrag(f,a){
  }
  return auraResaltar(frag,a);
 }
-function auraUnaHtml(consulta,r,etiqueta){
+function auraUnaHtml(consulta,r,etiqueta,pideOpciones){
  const a=r.a;
  if(!r.kw.length&&!a.ent.art)return `<p>Pregúntame con alguna palabra clave de tu temario, por ejemplo: «¿cada cuánto se pasa la ITV de una ambulancia?».</p>`;
  if(!r.frags.length&&!r.tarjetas.length&&!r.preguntas.length)
@@ -2418,24 +2527,24 @@ function auraUnaHtml(consulta,r,etiqueta){
   h+=`<p>No he localizado un fragmento claro en tu temario, pero sí preguntas de tus test sobre eso:</p>`;
  }
  if(r.preguntas.length){
-  h+=`<h3 style="margin-top:16px">❓ Preguntas relacionadas de tus test</h3>`+r.preguntas.map(x=>{
+  h+=`<h3 style="margin-top:16px">❓ Preguntas relacionadas de tus test</h3>`+r.preguntas.map((x,i)=>{
    const q=x.q;const ok=((q.opciones||{})[q.correcta]||'').replace(/^[a-e]\)\s*/i,'');
-   return `<div class="auraq"><div class="tag">Tema ${q.tema}</div><p${wmAttr(q)}>${wmText(q.enunciado)}</p><p class="auraok">✓ Correcta ${esc(q.correcta)}: ${esc(ok)}</p>${q.fuente?'<p class="mut">'+esc(q.fuente)+'</p>':''}<div class="nav"><button data-aura-q="${esc(q.id)}">Hacer esta pregunta</button></div></div>`;
+   return `<div class="auraq"><div class="tag">Tema ${q.tema}</div><p${wmAttr(q)}>${wmText(q.enunciado)}</p><p class="auraok">✓ Correcta ${esc(q.correcta)}: ${esc(ok)}</p>${x.expl?auraExplicacionHtml(q,x.expl,null,null,!!pideOpciones||i===0):''}${q.fuente?'<p class="mut">'+esc(q.fuente)+'</p>':''}<div class="nav"><button data-aura-q="${esc(q.id)}">Hacer esta pregunta</button></div></div>`;
   }).join('');
  }
  return h;
 }
 function auraRespuestaHtml(consulta,r){
  let h=`<div class="expl auraans"><span class="ailab">✨ Respuesta generada con IA</span><h3>✨ Aura</h3>`;
- h+=r.partes.map(p=>auraUnaHtml(p.etiqueta||consulta,p.r,p.etiqueta)).join('');
- h+=`<div class="aurachips"><button data-aura-ej="¿Y qué preguntas han caído sobre eso?">¿Qué preguntas han caído sobre eso?</button><button data-aura-ej="Dame un ejemplo de eso">Dame un ejemplo</button></div>`;
+ h+=r.partes.map(p=>auraUnaHtml(p.etiqueta||consulta,p.r,p.etiqueta,r.pideOpciones)).join('');
+ h+=`<div class="aurachips"><button data-aura-ej="Explícame las correctas e incorrectas de esas preguntas">Explícame las correctas e incorrectas</button><button data-aura-ej="¿Y qué preguntas han caído sobre eso?">¿Qué preguntas han caído sobre eso?</button><button data-aura-ej="Dame un ejemplo de eso">Dame un ejemplo</button></div>`;
  h+=`<p class="ainote">Aura busca solo dentro de la app, en tu temario, tus tarjetas y tus test, sin internet. La respuesta corta cita frases literales: comprueba siempre el fragmento.</p></div>`;
  return h;
 }
 function auraScreen(){
  app.innerHTML=`<div class="card qmhero aurahead"><span class="ailab">✨ Respuesta generada con IA</span>
  <h2>✨ Aura</h2>
- <p>Pregúntame lo que quieras, como se lo preguntarías a una persona: entiendo plazos, artículos, cifras, siglas y hasta dos o tres preguntas a la vez, y recuerdo de qué estábamos hablando. Busco en tu temario, tus tarjetas y tus test, aquí dentro y sin internet, y te cito el fragmento tal cual. Si no lo encuentro, te lo digo: no me lo invento.</p>
+ <p>Pregúntame lo que quieras, como se lo preguntarías a una persona: entiendo plazos, artículos, cifras, siglas y hasta dos o tres preguntas a la vez, y recuerdo de qué estábamos hablando. Busco en tu temario, tus tarjetas y tus test, aquí dentro y sin internet, y te cito el fragmento tal cual. En las preguntas relacionadas te explico por qué la correcta lo es y por qué las incorrectas no. Si no lo encuentro, te lo digo: no me lo invento.</p>
  <div class="aurachips">${['¿Qué dice el artículo 43 de la Constitución?','¿Cada cuánto se pasa la ITV de una ambulancia?','¿Qué funciones tiene el celador conductor?','Diferencia entre excedencia voluntaria y forzosa'].map(e=>`<button data-aura-ej="${esc(e)}">${esc(e)}</button>`).join('')}</div></div>
  <div id="auraChat"></div>
  <form id="auraForm" class="auraform"><textarea id="auraIn" rows="2" placeholder="Pregúntale a Aura… (ej.: plazo para recurrir, tacógrafo, RCP)" aria-label="Pregunta para Aura"></textarea><button class="primary" id="auraSend" type="submit">Preguntar</button></form>`;

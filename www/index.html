@@ -229,6 +229,29 @@ textarea{font:inherit;width:100%;padding:12px;border-radius:14px;background:var(
 <script>
 const $=s=>document.querySelector(s), app=$('#app');
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// ===== Marca de agua invisible ligada a la cuenta =====
+// Cada pregunta mostrada lleva un codigo derivado de la cuenta Supabase con sesion
+// iniciada o, sin sesion, de un identificador de dispositivo guardado en local.
+// El codigo va como atributo no visible en el DOM (data-wm) y codificado con
+// caracteres de ancho cero al final del enunciado y de cada opcion: no se ve,
+// no cambia el texto visible ni la correccion, y viaja si alguien copia el texto.
+// Es reversible: los bits entre los dos caracteres U+2060 (U+200B=0, U+200C=1)
+// forman el codigo, que se compara con el hash de la cuenta/dispositivo de origen.
+function wmId(){try{const a=JSON.parse(localStorage.getItem('tcc-auth')||'null');
+  if(a&&a.user&&(a.user.id||a.user.email))return 'u:'+(a.user.id||a.user.email)}catch(e){}
+ let d=null;try{d=localStorage.getItem('tcc-device')}catch(e){}
+ if(!d){d=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10)+Math.random().toString(36).slice(2,10);
+  try{localStorage.setItem('tcc-device',d)}catch(e){}}
+ return 'd:'+d}
+function wmHash(t,seed){let h=seed>>>0;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}
+ return (h>>>0).toString(16).padStart(8,'0')}
+function wmCode(){const id=wmId();return wmHash(id,2166136261)+wmHash(id.split('').reverse().join(''),42424242)}
+function wmInvisible(){let bits='';for(const c of wmCode())bits+=parseInt(c,16).toString(2).padStart(4,'0');
+ return '\u2060'+bits.split('').map(b=>b==='1'?'\u200c':'\u200b').join('')+'\u2060'}
+const wmText=t=>esc(t)+wmInvisible();
+const wmAttr=q=>' data-wm="'+wmCode()+'"'+(q&&q.id?' data-wmq="'+esc(q.id)+'"':'');
+const wmLine=()=>'<p class="mut" style="margin-top:10px">Marca de agua activa \u00b7\u00b7\u00b7\u00b7\u00b7'+wmCode().slice(-4)+'</p>';
+
 let D={}, stack=[];
 let S=JSON.parse(localStorage.getItem('tcc')||'{"ans":{},"prev":{},"exam":{},"sessions":[]}');
 S.fav=S.fav||{};S.notas=S.notas||{};S.cards=S.cards||{};S.metaSemanal=S.metaSemanal&&S.metaSemanal.n?S.metaSemanal:{n:250,ts:0};
@@ -348,15 +371,15 @@ function quiz(items,title,store,opts={}){if(opts.seguir){S.last=opts.seguir;S.la
   const q=items[idx];const s=sel[q.id];const answered=s!==undefined;
   app.innerHTML=`<div class="tag">${esc(q.tag||title)} · Pregunta ${idx+1} de ${total}${opts.simulacro?' · ⏱️ <span id="tm">00:00</span>':''}</div>
   <div class="bar"><i style="width:${(idx+1)/total*100}%"></i></div>
-  ${q.contexto?`<div class="ctx">${esc(q.contexto)}</div>`:''}
+  ${q.contexto?`<div class="ctx"${wmAttr(q)}>${wmText(q.contexto)}</div>`:''}
   ${q.anulada?'<div class="panel warn"><b>Pregunta anulada</b> en su examen: no puntúa.</div>':''}
-  <div class="q">${esc(q.enunciado)}</div>
+  <div class="q"${wmAttr(q)}>${wmText(q.enunciado)}</div>
   <div class="favbar"><button class="star ${esFav(q.id)?'on':''}" id="favBtn">${ic('star')}${esFav(q.id)?'Favorita':'Marcar favorita'}</button>
   <button id="notaBtn">${ic('note')}${notaDe('q:'+q.id)?'Editar mi nota':'Añadir nota'}</button></div>
   <div id="notaZona">${notaDe('q:'+q.id)?'<div class="notashow"><b>Mi nota:</b> '+esc(notaDe('q:'+q.id))+'</div>':''}</div>
   <div class="opts">`+
-  Object.entries(q.opciones).map(([k,v])=>`<button class="opt ${answered&&k===q.correcta?'ok':answered&&k===s?'bad':''}" data-k="${k}"><b>${k}</b><span>${esc(v)}</span></button>`).join('')+'</div>'+
-  (answered?`<div class="panel">${s===q.correcta?'<b>✅ Correcta.</b>':'<b>❌ Incorrecta.</b> La correcta es la '+q.correcta+': '+esc(q.opciones[q.correcta])}
+  Object.entries(q.opciones).map(([k,v])=>`<button class="opt ${answered&&k===q.correcta?'ok':answered&&k===s?'bad':''}" data-k="${k}"${wmAttr(q)}><b>${k}</b><span>${wmText(v)}</span></button>`).join('')+'</div>'+
+  (answered?`<div class="panel">${s===q.correcta?'<b>✅ Correcta.</b>':'<b>❌ Incorrecta.</b> La correcta es la '+q.correcta+': '+wmText(q.opciones[q.correcta])}
    ${q.explicacion?'<br><br>'+esc(q.explicacion):''}${q.referencia?'<br><span class="mut">'+esc(q.referencia)+'</span>':''}
    ${q.fuente?'<br><span class="mut">Fuente: '+esc(q.fuente)+'</span>':''}
    ${q.aviso_actualidad?'<br><br><b>Hoy ya no es así:</b> '+esc(q.aviso_actualidad):''}</div>
@@ -510,18 +533,18 @@ function updateProfileIcon(){
 function cuentaScreen(){app.innerHTML='<div class="narrow">'+cuentaHtml()+'</div>';bindCuenta()}
 function cuentaHtml(){
  if(!syncConfigured())return `<div class="card"><h2>Cuenta y sincronización</h2>
-  <p>Falta conectar el servidor gratuito (Supabase) para compartir tu progreso entre el iPhone y el Android. Mientras tanto, todo se guarda en este dispositivo como hasta ahora.</p></div>`;
+  <p>Falta conectar el servidor gratuito (Supabase) para compartir tu progreso entre el iPhone y el Android. Mientras tanto, todo se guarda en este dispositivo como hasta ahora.</p>${wmLine()}</div>`;
  if(auth)return `<div class="card"><h2>Cuenta y sincronización</h2>
   <p>Sesión iniciada como <b>${esc(auth.user.email||'')}</b>. Tu progreso se sincroniza solo, también al volver internet si estudias sin conexión.</p>
   <p class="mut" id="syncStatus">${esc(syncStatus)}</p>
-  <div class="nav"><button id="accSync">Sincronizar ahora</button><button id="accOut">Cerrar sesión</button></div></div>`;
+  <div class="nav"><button id="accSync">Sincronizar ahora</button><button id="accOut">Cerrar sesión</button></div>${wmLine()}</div>`;
  return `<div class="card"><h2>Cuenta y sincronización</h2>
   <p>Entra con tu correo y contraseña para que tu progreso sea el mismo en el iPhone y en el Android. Si es tu primera vez, crea la cuenta con el mismo correo en los dos.</p>
   <p style="margin-top:10px"><input type="email" id="accEmail" placeholder="Tu correo" autocomplete="email" style="width:100%"></p>
   <p style="margin-top:8px"><input type="password" id="accPass" placeholder="Tu contraseña" autocomplete="current-password" style="width:100%"></p>
   <p class="mut" id="accMsg"></p>
   <div class="nav"><button class="primary" id="accIn">Entrar</button><button id="accUp">Crear cuenta</button></div>
-  <p style="margin-top:12px;text-align:center"><button id="accRec" style="background:none;border:none;color:var(--grd);font-weight:700;cursor:pointer;text-decoration:underline">He olvidado mi contraseña</button></p></div>`;
+  <p style="margin-top:12px;text-align:center"><button id="accRec" style="background:none;border:none;color:var(--grd);font-weight:700;cursor:pointer;text-decoration:underline">He olvidado mi contraseña</button></p>${wmLine()}</div>`;
 }
 function bindCuenta(){
  const i=$('#accIn'),u=$('#accUp'),o=$('#accOut'),s=$('#accSync'),r=$('#accRec');
@@ -644,7 +667,7 @@ function favoritosScreen(){
   (favs.length?'<div class="grid2">'+favs.map(([id,v])=>{
     const r=resolverPregunta(id);
     return `<div class="card"><div class="tag">${esc(r?r.origen:('Tema '+(v.tema||'—')))}</div>
-     <p style="color:var(--tx)">${esc(v.enunciado||(r&&r.q.enunciado)||id)}</p>
+     <p style="color:var(--tx)" data-wm="${wmCode()}" data-wmq="${esc(id)}">${wmText(v.enunciado||(r&&r.q.enunciado)||id)}</p>
      ${notaDe('q:'+id)?'<div class="notashow"><b>Mi nota:</b> '+esc(notaDe('q:'+id))+'</div>':''}
      <div class="nav"><button data-open="${esc(id)}" ${r?'':'disabled'}>Abrir pregunta</button>
      <button data-unfav="${esc(id)}">Quitar ★</button></div></div>`}).join('')+'</div>'
@@ -978,7 +1001,7 @@ function buscarScreen(){
   const shownQ=hitsQ.slice(0,30);
   res.innerHTML=`<h3>❓ Preguntas del banco (${hitsQ.length})</h3>`+
    (shownQ.length?'<div class="grid2">'+shownQ.map(q=>`<button class="card" data-id="${q.id}">
-     <div class="tag">Tema ${q.tema}</div><p style="color:var(--tx)">${esc(q.enunciado)}</p></button>`).join('')+'</div>'+
+     <div class="tag">Tema ${q.tema}</div><p style="color:var(--tx)"${wmAttr(q)}>${wmText(q.enunciado)}</p></button>`).join('')+'</div>'+
      (hitsQ.length>30?'<p class="mut">Mostrando las 30 primeras; afina la búsqueda para ver menos.</p>':'')
     :'<p class="mut">Ninguna pregunta con «'+esc(v)+'».</p>')+
    `<h3>📖 Temario</h3><div id="resTem"><p class="mut">Buscando en los 29 temas…</p></div>`;
@@ -1047,8 +1070,8 @@ function derogadas(){
   const grupo=(nom,arr)=>`<details open><summary>${nom} (${arr.length})</summary>`+
    [...new Set(arr.map(q=>q.tema??'—'))].sort((a,b)=>(a==='—'?99:a)-(b==='—'?99:b)).map(t=>{
      const qs=arr.filter(q=>(q.tema??'—')==t);
-     return `<h3>Tema ${t} · ${qs.length}</h3><div class="grid2">`+qs.map(q=>`<div class="card"><div class="q" style="font-size:16px">${esc(q.enunciado)}</div>
-      ${Object.entries(q.opciones||{}).map(([k,v])=>`<p style="${k===q.correcta?'color:var(--gr);font-weight:700':''}">${k}. ${esc(v)}</p>`).join('')}
+     return `<h3>Tema ${t} · ${qs.length}</h3><div class="grid2">`+qs.map(q=>`<div class="card"${wmAttr(q)}><div class="q" style="font-size:16px">${wmText(q.enunciado)}</div>
+      ${Object.entries(q.opciones||{}).map(([k,v])=>`<p style="${k===q.correcta?'color:var(--gr);font-weight:700':''}"${wmAttr(q)}>${k}. ${wmText(v)}</p>`).join('')}
       <p class="mut">${esc(q.origen)}</p><p><b>${tab==='der'?'Hoy ya no es así:':'Anulada:'}</b> ${esc(q.motivo2||'')}</p>
       ${q.dato_vigente?'<p><b>Dato vigente:</b> '+esc(q.dato_vigente)+'</p>':''}</div>`).join('')+'</div>';}).join('')+'</details>';
   app.innerHTML=`<div class="tabs"><button id="tder" class="${tab==='der'?'on':''}">Derogadas (${der.length})</button><button id="tanu" class="${tab==='anu'?'on':''}">Anuladas (${D.anu.anuladas.length})</button></div>

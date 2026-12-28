@@ -41,3 +41,4 @@ con la misma web app y datos en `ios/App/App/public`. Para obtener el IPA:
 4. Conectar el iPhone y pulsar Run, o Product > Archive para generar el .ipa.
 
 <!-- Relanzamiento de la compilación del IPA: 2026-12-28 -->
+<!-- Relanzamiento de la compilación del IPA (2): 2026-12-28 -->

@@ -1,5 +1,5 @@
 {
- "total": 17,
+ "total": 36,
  "anuladas": [
   {
    "examen": "2025-libre-teorico-practico-celador-conductor",
@@ -18,6 +18,139 @@
    }
   },
   {
+   "examen": "banco-por-temas",
+   "anio": "",
+   "convocatoria": "Banco por temas",
+   "turno": "señalada",
+   "numero": "T03-10",
+   "tema": 3,
+   "parte": "",
+   "enunciado": "¿Según el artículo 49 de la Ley General de Sanidad las Comunidades Autónomas deberán organizar sus Servicios de Salud de acuerdo a los principios básicos de?:",
+   "opciones": {
+    "A": "Ley 44/2003 de Ordenación de las Profesiones Sanitarias.",
+    "B": "Ley 16/2003 de Cohesión y Calidad del Sistema Nacional de Salud.",
+    "C": "Ley 8/1986 del Servicio Andaluz de Salud.",
+    "D": "Ley 2/1998 General de Sanidad. Calle Trajano, 1 7ª Planta 41002 Sevilla Tlf.: 954 507 002 www.sanidad.ccoo.es/andalucia Afiliada a la confederación europea de sindicatos (CES) y a la confederación sindical internacional (CSI)"
+   },
+   "correcta": "D",
+   "motivo": "Anulada: el art. 49 LGS remite a los principios básicos de la propia Ley 14/1986, que no figura entre las opciones; sin única respuesta.",
+   "fuente": "recop. oficial común 2007 · apariciones oficiales/sindicales: 1 (también en oficial comun 2007)"
+  },
+  {
+   "examen": "banco-por-temas",
+   "anio": "",
+   "convocatoria": "Banco por temas",
+   "turno": "señalada",
+   "numero": "T03-268",
+   "tema": 3,
+   "parte": "",
+   "enunciado": "¿Cuál es la definición de Salud Pública, según la Ley 16/2011, de 23 de diciembre, de Salud Pública de Andalucía?",
+   "opciones": {
+    "A": "Todo fenómeno de potencial riesgo para la salud de la población y/o de trascendencia social, frente al que sea necesario desarrollar actuaciones de salud pública urgentes y eficaces.",
+    "B": "Todo fenómeno de potencial riesgo para la salud de la población frente al que sea necesario desarrollar actuaciones sanitarias programadas y eficaces.",
+    "C": "Declaración o directriz oficial, dentro de las instituciones públicas, que define las prioridades y los parámetros de actuación como respuesta a las necesidades de salud, a los recursos disponibles y a otras presiones políticas",
+    "D": "Conjunto de actuaciones basadas en el análisis de riesgos y encaminadas a asegurar que las etapas de la producción, transformación y distribución de alimentos se desarrollen utilizando procedimientos que garanticen, a la luz de los conocimientos científicos disponibles, un nivel elevado de protección de la salud de la población consumidora."
+   },
+   "correcta": "A",
+   "motivo": "Anulada: ninguna opción define «salud pública» (la A define la alerta sanitaria); la definición legal no está entre las opciones.",
+   "fuente": "oficial SAS 2025, epidemiólogo/a de atención primaria promoción interna"
+  },
+  {
+   "examen": "banco-por-temas",
+   "anio": "",
+   "convocatoria": "Banco por temas",
+   "turno": "señalada",
+   "numero": "T03-353",
+   "tema": 3,
+   "parte": "",
+   "enunciado": "¿Cuál de los siguientes no es un derecho de los ciudadanos recogido en la Ley de Salud de Andalucía?",
+   "opciones": {
+    "A": "Al respeto a su personalidad, dignidad humana e intimidad, sin que puedan ser discriminados por razón alguna.",
+    "B": "A disponer de información sobre el coste económico de las prestaciones y servicios recibidos.",
+    "C": "Al acceso a su historial clínico.",
+    "D": "A la información sobre los factores de riesgo de salud pública. OEP 2021 · TURNO LIBRE · PRUEBA APLAZADA · PREGUNTA OFICIAL 5 ADVERTENCIA JURÍDICA Nota de vigencia: ADVERTENCIA JURÍDICA: la plantilla dio D por la atribución municipal del artículo 42.3.a). No significa que las comunidades autónomas carezcan de toda competencia sobre salud ambiental."
+   },
+   "correcta": "D",
+   "motivo": "Anulada: las cuatro opciones son derechos del art. 6.1 de la Ley 2/1998; no hay una sola opción «no es un derecho».",
+   "fuente": "CSIF · apariciones oficiales/sindicales: 1 (también en CSIF comun 2022)"
+  },
+  {
+   "examen": "banco-por-temas",
+   "anio": "",
+   "convocatoria": "Banco por temas",
+   "turno": "señalada",
+   "numero": "T03-497",
+   "tema": 3,
+   "parte": "",
+   "enunciado": "¿Cuál de los siguientes es un deber de los ciudadanos recogido en la Ley 2/98 de Salud de Andalucía?: (5)",
+   "opciones": {
+    "A": "Cuidar las instalaciones y colaborar en el mantenimiento de la habitabilidad de los centros.",
+    "B": "Firmar el documento de alta voluntaria en los casos de no aceptación del tratamiento.",
+    "C": "Cumplir las prescripciones generales de naturaleza sanitaria comunes a toda la población.",
+    "D": "Cumplir las prescripciones generales de naturaleza sanitaria comunes a toda la población, así como las específicas determinadas por el médico responsable."
+   },
+   "correcta": "A",
+   "motivo": "Anulada: más de una opción es un deber del art. 8 de la Ley 2/1998; sin única respuesta.",
+   "fuente": "recop. oficial común 2007 · apariciones oficiales/sindicales: 1 (también en oficial comun 2007)"
+  },
+  {
+   "examen": "banco-por-temas",
+   "anio": "",
+   "convocatoria": "Banco por temas",
+   "turno": "señalada",
+   "numero": "T03-57",
+   "tema": 3,
+   "parte": "",
+   "enunciado": "SEÑALAR CUÁL DE LAS OBLIGACIONES DE LOS CIUDADANOS CON LAS INSTITUCIONES Y ORGANISMOS DEL SISTEMA SANITARIO NO ES CORRECTA:",
+   "opciones": {
+    "A": "Cuidar las instalaciones y colaborar en el mantenimiento de la habitabilidad de las instituciones sanitarias",
+    "B": "Responsabilizarse del uso adecuado de las prestaciones ofrecidas por el sistema sanitario",
+    "C": "El uso adecuado en lo que se refiere a la utilización de servicios",
+    "D": "Utilizar las vías de reclamaciones y de propuesta de sugerencia en los plazos previstos"
+   },
+   "correcta": "D",
+   "motivo": "Anulada: las cuatro opciones recogen obligaciones del art. 11 LGS; no hay una sola opción «no es correcta».",
+   "fuente": "oficial ceco 2009 · apariciones oficiales/sindicales: 2 (también en oficial celador-conductor 2009)"
+  },
+  {
+   "examen": "banco-por-temas",
+   "anio": "",
+   "convocatoria": "Banco por temas",
+   "turno": "señalada",
+   "numero": "T04-236",
+   "tema": 4,
+   "parte": "",
+   "enunciado": "Serán funciones del Trabajador Social todas excepto una: Orientar y asesorar a los miembros del EBAP y especialmente a los directores de programas sobre aspectos sociales individuales y comunitarios de las actividades de los mismos. Promover el trabajo en equipo con los Trabajadores Sociales de otras Instituciones públicas y privadas para conseguir una mejor utilización de los recursos y servicios sociales.",
+   "opciones": {
+    "A": "Ofertar asistencia social sanitaria en consulta o demanda de los miembros del EBAP y de la población.",
+    "B": "Todas son funciones de los trabajadores sociales.",
+    "C": "e 080",
+    "D": "e 0se"
+   },
+   "correcta": "D",
+   "motivo": "Anulada: opciones C y D ilegibles y referida a los EBAP; la excepción no puede reconstruirse sin inventarla.",
+   "fuente": "CCOO · apariciones oficiales/sindicales: 1 (también en CCOO comun None)"
+  },
+  {
+   "examen": "banco-por-temas",
+   "anio": "",
+   "convocatoria": "Banco por temas",
+   "turno": "señalada",
+   "numero": "T04-238",
+   "tema": 4,
+   "parte": "",
+   "enunciado": "Los Hospitales Generales Básicos son aquellos:",
+   "opciones": {
+    "A": "Ubicados preferentemente en el medio rural, pero pueden tener su equivalencia en el medio urbano.",
+    "B": "Destinados preferentemente a una o varias especialidades médicas, quirúrgicas o médico-quirúrgicas.",
+    "C": "Tendrán la consideración de Hospitales de referencia para la asistencia especializada que requiera abarcar más de un Área Hospitalaria.",
+    "D": "Todas son falsas"
+   },
+   "correcta": "A",
+   "motivo": "Anulada: ninguna opción recoge la definición vigente del Hospital General Básico (ámbito del área hospitalaria adscrita); sin única respuesta clara.",
+   "fuente": "CCOO · apariciones oficiales/sindicales: 1 (también en CCOO comun None)"
+  },
+  {
    "examen": "2022-libre-teorico-practico-celador-conductor",
    "anio": 2022,
    "convocatoria": "OEP 2018-2021, convocatoria 2021",
@@ -34,6 +167,122 @@
    }
   },
   {
+   "examen": "banco-por-temas",
+   "anio": "",
+   "convocatoria": "Banco por temas",
+   "turno": "señalada",
+   "numero": "T08-150",
+   "tema": 8,
+   "parte": "",
+   "enunciado": "Entre los denominados “derechos individuales” reconocidos en el mismo Estatuto Marco (artículo 17) no se encuentra:",
+   "opciones": {
+    "A": "El descanso necesario",
+    "B": "La promoción interna",
+    "C": "La movilidad voluntaria",
+    "D": "Las vacaciones anuales reglamentarias"
+   },
+   "correcta": "D",
+   "motivo": "Anulada: las cuatro opciones están en el art. 17 del Estatuto Marco (descanso y vacaciones en la letra g; movilidad y promoción interna en la e); no hay opción ausente.",
+   "fuente": "oficial SAS OEP 2013-2015 parte común"
+  },
+  {
+   "examen": "banco-por-temas",
+   "anio": "",
+   "convocatoria": "Banco por temas",
+   "turno": "señalada",
+   "numero": "T08-430",
+   "tema": 8,
+   "parte": "",
+   "enunciado": "Tendrá consideración de falta muy grave El abandono del servicio.",
+   "opciones": {
+    "A": "La grave desconsideración con los superiores, compañeros, subordinados o usuarios.",
+    "B": "El abuso de autoridad en el ejercicio de sus funciones.",
+    "C": "La falta de obediencia debida a los superiores.",
+    "D": "El incumplimiento injustificado de la jornada de trabajo que, acumulado, suponga más de 20 horas al mes.",
+    "E": "eS."
+   },
+   "correcta": "A",
+   "motivo": "Anulada: texto deteriorado, opciones legibles todas faltas graves y una opción ilegible; sin única respuesta garantizable.",
+   "fuente": "CCOO · apariciones oficiales/sindicales: 2 (también en CCOO comun None)"
+  },
+  {
+   "examen": "banco-por-temas",
+   "anio": "",
+   "convocatoria": "Banco por temas",
+   "turno": "señalada",
+   "numero": "T08-431",
+   "tema": 8,
+   "parte": "",
+   "enunciado": "Tendrá consideración de falta grave La exigencia de cualquier tipo de compensación por los servicios prestados a los usuarios.",
+   "opciones": {
+    "A": "La negativa expresa a hacer uso de los medios de protección disponibles y seguir las recomendaciones establecidas para la prevención de riesgos laborales.",
+    "B": "La inducción directa, a otro u otros, a la comisión de una falta muy grave.",
+    "C": "La utilización de los locales, instalaciones o equipamiento de las instituciones, centros o servicios de salud para la realización de actividades o funciones ajenas a dichos servicios.",
+    "D": "Los daños o el deterioro en las instalaciones, equipamiento, instrumental o documentación, cuando se produzcan por negligencia inexcusable.",
+    "E": "O eS YO"
+   },
+   "correcta": "E",
+   "motivo": "Anulada: texto deteriorado con opción ilegible y clave en esa opción; sin única respuesta garantizable.",
+   "fuente": "CCOO · apariciones oficiales/sindicales: 1 (también en CCOO comun None)"
+  },
+  {
+   "examen": "banco-por-temas",
+   "anio": "",
+   "convocatoria": "Banco por temas",
+   "turno": "señalada",
+   "numero": "T09-102",
+   "tema": 9,
+   "parte": "",
+   "enunciado": "Según establece el artículo 15 de la Ley 41/2002, indique de entre las siguientes opciones, cuál NO constituye contenido mínimo de la historia clínica de un paciente atendido en cualquier centro del sistema sanitario:",
+   "opciones": {
+    "A": "El informe clínico de alta.",
+    "B": "La evolución.",
+    "C": "Las órdenes médicas.",
+    "D": "La hoja de interconsulta."
+   },
+   "correcta": "A",
+   "motivo": "Anulada: las cuatro opciones forman parte del contenido mínimo de la historia clínica del art. 15.2 de la Ley 41/2002.",
+   "fuente": "oficial SAS OEP 2021-22 (OEP 2018+2019+2020+2021), Fisioterapeuta promoción interna"
+  },
+  {
+   "examen": "banco-por-temas",
+   "anio": "",
+   "convocatoria": "Banco por temas",
+   "turno": "señalada",
+   "numero": "T09-358",
+   "tema": 9,
+   "parte": "",
+   "enunciado": "En la ley 41/2002 se establecen los principios básicos que deben orientar la actividad de los profesionales, señala los correctos Decidir lo que le hace falta al paciente y aplicarlo. Todo profesional que interviene en la actividad asistencial esta obligado a la correcta prestación de sus técnicas así como mantener el respeto a las decisiones adoptadas libre y voluntariamente por el paciente.",
+   "opciones": {
+    "A": "No informar a los familiares, solo al paciente.",
+    "B": "Informar con terminología clinica, independientemente de el estado mental del paciente.",
+    "C": "90",
+    "D": "90"
+   },
+   "correcta": "B",
+   "motivo": "Anulada: texto deteriorado, opciones legibles falsas y dos ilegibles; no queda opción correcta legible.",
+   "fuente": "CCOO · apariciones oficiales/sindicales: 1 (también en CCOO comun None)"
+  },
+  {
+   "examen": "banco-por-temas",
+   "anio": "",
+   "convocatoria": "Banco por temas",
+   "turno": "señalada",
+   "numero": "T09-360",
+   "tema": 9,
+   "parte": "",
+   "enunciado": "En el ámbito de la ley 41/2002 cuales son los requisitos que establece para una correcta información sanitaria al paciente o usuario Se estable que la información clinica debe ser verdadera, comprensible, y adecuada a las necesidades del paciente a fin de que le ayude a tomar decisiones con su propia y libre voluntad.",
+   "opciones": {
+    "A": "Se informará siempre a la familia.",
+    "B": "Dependiendo de la patología y en función de lo que establezca la familia, se podrá informar al paciente o no.",
+    "C": "Exclusivamente informará al paciente el medico responsable.",
+    "D": "0 es"
+   },
+   "correcta": "A",
+   "motivo": "Anulada: texto deteriorado, opciones legibles falsas y una ilegible; no queda opción correcta legible.",
+   "fuente": "CCOO · apariciones oficiales/sindicales: 1 (también en CCOO comun None)"
+  },
+  {
    "examen": "2023-libre-teorico-practico-celador-conductor",
    "anio": 2023,
    "convocatoria": "Estabilización extraordinaria (Decreto-ley 12/2022)",
@@ -47,22 +296,6 @@
     "B": "El orden del edificio, dando cuenta de los desperfectos o alteraciones que encuentre.",
     "C": "Colaborar en las funciones de carácter administrativo-sanitario, normalmente consideradas de trámite y colaboración, asignadas al personal Administrativo y Auxiliar Administrativo.",
     "D": "Conjuntamente las funciones que, en el Estatuto de Personal no Sanitario al Servicio de las Instituciones Sanitarias de la Seguridad Social, tienen asignadas el Celador y el Conductor."
-   }
-  },
-  {
-   "examen": "2018-libre-teorico-practico-celador-conductor",
-   "anio": 2018,
-   "convocatoria": "OEP 2016 y estabilización",
-   "turno": "libre",
-   "numero": 5,
-   "tema": 12,
-   "parte": "teorico",
-   "enunciado": "Excepcionalmente se asignará un crédito inicial de ocho puntos en los siguientes casos:",
-   "opciones": {
-    "A": "Titular de un permiso o licencia de conducción con una antigüedad no superior a tres años.",
-    "B": "Titular de un permiso o licencia de conducción, que tras perder su asignación total de puntos, ha obtenido nuevamente el permio o licencia de conducción.",
-    "C": "Titular de un permiso o licencia de conducción con una antigüedad no superior a un año.",
-    "D": "1 y 2 son correctas."
    }
   },
   {
@@ -82,6 +315,22 @@
    }
   },
   {
+   "examen": "2018-libre-teorico-practico-celador-conductor",
+   "anio": 2018,
+   "convocatoria": "OEP 2016 y estabilización",
+   "turno": "libre",
+   "numero": 5,
+   "tema": 12,
+   "parte": "teorico",
+   "enunciado": "Excepcionalmente se asignará un crédito inicial de ocho puntos en los siguientes casos:",
+   "opciones": {
+    "A": "Titular de un permiso o licencia de conducción con una antigüedad no superior a tres años.",
+    "B": "Titular de un permiso o licencia de conducción, que tras perder su asignación total de puntos, ha obtenido nuevamente el permio o licencia de conducción.",
+    "C": "Titular de un permiso o licencia de conducción con una antigüedad no superior a un año.",
+    "D": "1 y 2 son correctas."
+   }
+  },
+  {
    "examen": "2022-promocion-interna-teorico-practico-celador-conductor",
    "anio": 2022,
    "convocatoria": "OEP 2018-2021, convocatoria 2021",
@@ -95,38 +344,6 @@
     "B": "El vehículo de tracción animal.",
     "C": "El turismo.",
     "D": "El que llegue primero."
-   }
-  },
-  {
-   "examen": "2015-libre-teorico-practico-celador-conductor",
-   "anio": 2016,
-   "convocatoria": "OEP 2013-2015",
-   "turno": "libre",
-   "numero": 63,
-   "tema": 15,
-   "parte": "teorico",
-   "enunciado": "Las partes principales de la biela son:",
-   "opciones": {
-    "A": "Bulón, cabeza y segmento.",
-    "B": "Bulón fijo y biela.",
-    "C": "Bulón, cuerpo y pistón.",
-    "D": "Pie, cabeza, cuerpo y bulón."
-   }
-  },
-  {
-   "examen": "2015-promocion-interna-teorico-practico-celador-conductor",
-   "anio": 2016,
-   "convocatoria": "OEP 2013-2015",
-   "turno": "promoción interna",
-   "numero": 57,
-   "tema": 15,
-   "parte": "teorico",
-   "enunciado": "Las partes principales de la biela son:",
-   "opciones": {
-    "A": "Bulón, cabeza y segmento",
-    "B": "Bulón fijo y biela",
-    "C": "Bulón, cuerpo y pistón",
-    "D": "Pie, cabeza, cuerpo y bulón"
    }
   },
   {
@@ -159,6 +376,38 @@
     "B": "El cigüeñal.",
     "C": "Las válvulas.",
     "D": "Los cilindros."
+   }
+  },
+  {
+   "examen": "2015-promocion-interna-teorico-practico-celador-conductor",
+   "anio": 2016,
+   "convocatoria": "OEP 2013-2015",
+   "turno": "promoción interna",
+   "numero": 57,
+   "tema": 15,
+   "parte": "teorico",
+   "enunciado": "Las partes principales de la biela son:",
+   "opciones": {
+    "A": "Bulón, cabeza y segmento",
+    "B": "Bulón fijo y biela",
+    "C": "Bulón, cuerpo y pistón",
+    "D": "Pie, cabeza, cuerpo y bulón"
+   }
+  },
+  {
+   "examen": "2015-libre-teorico-practico-celador-conductor",
+   "anio": 2016,
+   "convocatoria": "OEP 2013-2015",
+   "turno": "libre",
+   "numero": 63,
+   "tema": 15,
+   "parte": "teorico",
+   "enunciado": "Las partes principales de la biela son:",
+   "opciones": {
+    "A": "Bulón, cabeza y segmento.",
+    "B": "Bulón fijo y biela.",
+    "C": "Bulón, cuerpo y pistón.",
+    "D": "Pie, cabeza, cuerpo y bulón."
    }
   },
   {
@@ -210,6 +459,44 @@
    }
   },
   {
+   "examen": "banco-por-temas",
+   "anio": "",
+   "convocatoria": "Banco por temas",
+   "turno": "señalada",
+   "numero": "T24-75",
+   "tema": 24,
+   "parte": "",
+   "enunciado": "Con relación a la Higiene de Manos (HM) en la atención sanitaria son ciertas las siguientes afirmaciones excepto:",
+   "opciones": {
+    "A": "La supervivencia de los microorganismos en las manos de los trabajadores sanitarios, según indican algunos estudios, se encuentra entre 2 minutos y 60 minutos.",
+    "B": "El tiempo necesario para realizar un lavado de manos correcto con agua y jabón, es de 40 a 60 segundos.",
+    "C": "El lavado con agua y jabón es necesario después de atender pacientes con Cl. difficile.",
+    "D": "Cuando las manos están contaminadas es mejor realizar HM con agua y jabón."
+   },
+   "correcta": "D",
+   "motivo": "Anulada: la opción D es ambigua sin el matiz de contaminación visible; no hay única opción «excepto» inequívoca.",
+   "fuente": "oficial SAS OEP 2021-22 (OEP 2018+2019+2020+2021), FEA Medicina Preventiva y Salud Pública libre"
+  },
+  {
+   "examen": "banco-por-temas",
+   "anio": "",
+   "convocatoria": "Banco por temas",
+   "turno": "señalada",
+   "numero": "T25-34",
+   "tema": 25,
+   "parte": "",
+   "enunciado": "¿Cuánto tiempo debe tardarse en realizar la higiene de manos aproximadamente, según la recomendación de la Organización Mundial de la Salud, con agua y jabón?",
+   "opciones": {
+    "A": "15 segundos aproximadamente, más el tiempo necesario para el enjuagado y posterior secado.",
+    "B": "30 segundos aproximadamente, más el tiempo necesario para el enjuagado y posterior secado.",
+    "C": "60 segundos aproximadamente, más el tiempo necesario para el enjuagado y posterior secado.",
+    "D": "Las respuestas A), B) y C) son incorrectas."
+   },
+   "correcta": "A",
+   "motivo": "Anulada: las fuentes oficiales dan dos marcos (procedimiento completo 40-60 s y frotación 15 s + enjuagado/secado) y el enunciado no distingue; sin única respuesta.",
+   "fuente": "oficial ceco 2022 · apariciones oficiales/sindicales: 1 (también en oficial celador-conductor 2022)"
+  },
+  {
    "examen": "2018-libre-teorico-practico-celador-conductor",
    "anio": 2018,
    "convocatoria": "OEP 2016 y estabilización",
@@ -242,6 +529,25 @@
    }
   },
   {
+   "examen": "banco-por-temas",
+   "anio": "",
+   "convocatoria": "Banco por temas",
+   "turno": "señalada",
+   "numero": "T27-232",
+   "tema": 27,
+   "parte": "",
+   "enunciado": "D. Vicente, celador conductor, oye en el desayuno decir a un compañero que se está preparando las oposiciones para el Servicio Andaluz de Salud, que NO es un derecho recogido en la Carta de Servicios del Servicio Andaluz de Salud:",
+   "opciones": {
+    "A": "Recibir información adecuada y en términos comprensibles sobre su proceso de salud, servicios y prestaciones sanitarias, programas de prevención y promoción de la salud y enfermedades más prevalentes en su comunidad.",
+    "B": "Conocer el nombre y función de los profesionales que le atienden.",
+    "C": "La confidencialidad de toda la información de carácter personal que se custodie en los centros sanitarios.",
+    "D": "Que quede constancia, por escrito o en soporte tecnológico, de la información obtenida en todo el proceso asistencial y en acceder al contenido de la misma."
+   },
+   "correcta": "A",
+   "motivo": "Anulada: las cuatro opciones están sustantivamente recogidas en la Carta de Servicios del SAS; marcar la A como «no es un derecho» exige un literalismo sin respuesta oficial clara.",
+   "fuente": "oficial ceco 2016 · apariciones oficiales/sindicales: 2 (también en oficial celador-conductor 2016, oficial celador-conductor 2018)"
+  },
+  {
    "examen": "2018-promocion-interna-teorico-practico-celador-conductor",
    "anio": 2018,
    "convocatoria": "OEP 2016 y estabilización",
@@ -272,6 +578,63 @@
     "C": "Podremos utilizar un editor o un procesador de texto.",
     "D": "Utilizaremos un procesador de textos."
    }
+  },
+  {
+   "examen": "banco-por-temas",
+   "anio": "",
+   "convocatoria": "Banco por temas",
+   "turno": "señalada",
+   "numero": "T29-313",
+   "tema": 29,
+   "parte": "",
+   "enunciado": "Según la Guía técnica de aplicación del Reglamento de Seguridad contra Incendios en los Establecimientos industriales, los Sistemas de comunicación de alarma, son:",
+   "opciones": {
+    "A": "Sistemas que permiten emitir señales acústicas y/o visuales a los ocupantes de un edificio. Deben estar integrados junto con el sistema automático de detección de incendios en un mismo sistema.",
+    "B": "Sistemas que permiten emitir señales acústicas y/o visuales a los ocupantes de un edificio. No pueden estar integrados junto con el sistema automático de detección de incendios en un mismo sistema.",
+    "C": "Sistemas que permiten emitir señales acústicas a los ocupantes de un edificio. No pueden estar integrados junto con el sistema automático de detección de incendios en un mismo sistema.",
+    "D": "Sistemas que permiten emitir señales acústicas a los ocupantes de un edificio. Pueden estar integrados junto con el sistema automático de detección de incendios en un mismo sistema."
+   },
+   "correcta": "B",
+   "motivo": "Anulada: ninguna opción es plenamente correcta (emiten señales acústicas y/o visuales y pueden integrarse con la detección; la combinación correcta no está entre las opciones).",
+   "fuente": "oficial estabilización SAS 2023 Centros SAS Telefonista aplazada"
+  },
+  {
+   "examen": "banco-por-temas",
+   "anio": "",
+   "convocatoria": "Banco por temas",
+   "turno": "señalada",
+   "numero": "T29-68",
+   "tema": 29,
+   "parte": "",
+   "enunciado": "PREGUNTA ANULADA POR EL TRIBUNAL. En la manipulación manual de cargas, señala la respuesta incorrecta:",
+   "opciones": {
+    "A": "No se debe girar el tronco ni adoptar posturas forzadas",
+    "B": "Doblar las rodillas sin flexionar la espalda para levantar la carga",
+    "C": "Mantener la carga cerca del cuerpo",
+    "D": "Si la carga es demasiado alta, dificulta la visibilidad"
+   },
+   "correcta": "B",
+   "motivo": "Anulada: las cuatro afirmaciones son correctas y se pedía la incorrecta; fue anulada por el tribunal.",
+   "fuente": "oficial celador 2016 · apariciones oficiales/sindicales: 1"
+  },
+  {
+   "examen": "banco-por-temas",
+   "anio": "",
+   "convocatoria": "Banco por temas",
+   "turno": "señalada",
+   "numero": "T29-95",
+   "tema": 29,
+   "parte": "",
+   "enunciado": "De las siguientes normas de prevención de incendios, indicar cual es falsa:",
+   "opciones": {
+    "A": "Mantener el orden y la limpieza.",
+    "B": "Evitar sobrecargar las instalaciones eléctricas.",
+    "C": "Evitar sobrecargar las estanterías.",
+    "D": "Respetar la prohibición de fumar en todas las dependencias del centro sanitario."
+   },
+   "correcta": "C",
+   "motivo": "Anulada: las cuatro normas de prevención de incendios son verdaderas; no hay opción falsa.",
+   "fuente": "oficial ceco 2018 · apariciones oficiales/sindicales: 1 (también en oficial celador-conductor 2018)"
   }
  ]
 }

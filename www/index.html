@@ -165,6 +165,23 @@ textarea{font:inherit;width:100%;padding:12px;border-radius:14px;background:var(
  .estduo{grid-template-columns:1fr}
  .esthero .notaBig{font-size:56px}
 }
+
+
+.expl{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:16px;margin:12px 0;line-height:1.5;box-shadow:var(--sh)}
+.expl h3{margin:0 0 8px;font-size:16px}
+.expl blockquote{margin:10px 0;padding:12px 14px;background:var(--gr2);border-radius:14px}
+.expl .nav{margin-top:10px}
+/* Qué mirarte: análisis fallos x peso histórico */
+.qmhero{text-align:center;padding:24px 20px}
+.qmhero .lab{color:var(--mut);font-weight:900;letter-spacing:.06em;font-size:13px}
+.qmhero h2{font-size:28px;margin:6px 0}
+.qmcard .nav{flex-wrap:wrap}
+.qmcard .nav button{flex:1 1 140px}
+.qmmeta{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.qmmeta span{background:var(--gr2);color:var(--grd);border-radius:999px;padding:5px 11px;font-weight:800;font-size:13px}
+.qmmeta span.malo{background:var(--redbg);color:var(--red)}
+.qmmeta span.medio{background:var(--amberbg);color:var(--amber)}
+.qmprio{font-size:30px;font-weight:900;color:var(--grd);line-height:1}
 /* Tablet vertical (600-900px) y horizontal (>900px) */
 @media (min-width:600px){
  header,main{max-width:860px}
@@ -328,6 +345,7 @@ function home(){
   ['tarjetas','cards','Tarjetas de datos clave','858 tarjetas de artículos, plazos y cifras, por tema'],
   ['buscar','search','Buscador global','Busca a la vez en preguntas y en el temario'],
   ['estadisticas','chart','Estadísticas y calculadora OPE','Tu nota estimada, calculadora de examen y acierto por tema'],
+  ['quemirarte','bulb','Qué mirarte','Tus fallos cruzados con lo que más ha caído en las OPE'],
   ['favoritos','star','Favoritos y notas','Tus preguntas marcadas y tus notas personales']
  ]
  .map(x=>`<button class="card menu" data-go="${x[0]}"><span class="mi">${ic(x[1])}</span><span class="mt"><h2>${x[2]}</h2><p>${x[3]}</p></span><span class="chev">›</span></button>`).join('')+'</div>';
@@ -364,6 +382,75 @@ function bloques(t,store,tituloTema){
  app.querySelectorAll('[data-bl]').forEach(b=>b.onclick=()=>quiz(bl[+b.dataset.bl],tituloTema+' · Bloque '+(+b.dataset.bl+1),store,{seguir:{tema:t.tema,bloque:+b.dataset.bl,prev:store===S.prev}}));
  app.querySelectorAll('[data-score]').forEach(b=>b.onclick=()=>{const f=bl[+b.dataset.score].filter(q=>store[q.id]&&!store[q.id].ok);if(f.length)quiz(f,'Repetir falladas',store)});
 }
+
+// ===== Explicación del fallo desde el temario interno =====
+// Al fallar, busca en el resumen de su tema (el que ya va dentro de la app)
+// el fragmento que trata el dato de la respuesta correcta y lo muestra tal
+// cual, con salto a ese apartado. No inventa: si no hay fragmento claro,
+// lo dice y quedan la correcta y la fuente.
+const EXPL_STOP=new Set('cual cuales cuando donde quien quienes como para por con sin una uno unos unas los las del que es se en el la de al lo su sus este esta estos estas entre sobre segun siguiente siguientes respuesta correcta incorrecta verdadero falsa todas ninguna ningun ser son ha han sido tiene tienen puede pueden debe deben articulo ley'.split(' '));
+const explNorm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function explPalabras(texto){
+ return (explNorm(texto).match(/[a-z0-9]+/g)||[]).filter(w=>(w.length>=4||/^\d+$/.test(w))&&!EXPL_STOP.has(w));
+}
+let explCache={};
+function explBloques(t){
+ if(explCache[t.tema])return explCache[t.tema];
+ const doc=new DOMParser().parseFromString(t.html,'text/html');
+ const out=[];let apartado='',apartadoId='';
+ doc.body.querySelectorAll('h2,h3,p,li,tr,blockquote').forEach(el=>{
+  const txt=(el.textContent||'').replace(/\s+/g,' ').trim();
+  if(el.tagName==='H2'||el.tagName==='H3'){apartado=txt;apartadoId=el.id||'';return}
+  if(txt.length>=30&&txt.length<=700)out.push({apartado,apartadoId,txt,ws:new Set(explPalabras(txt))});
+ });
+ explCache[t.tema]=out;return out;
+}
+function buscarExplicacion(q,temas){
+ const kw={};
+ explPalabras(q.enunciado).forEach(w=>{kw[w]=Math.max(kw[w]||0,1)});
+ explPalabras((q.opciones||{})[q.correcta]||'').forEach(w=>{kw[w]=Math.max(kw[w]||0,3)});
+ const candidatos=(typeof q.tema==='number'&&temas.some(t=>t.tema===q.tema))
+  ?temas.filter(t=>t.tema===q.tema):temas;
+ let best=null;
+ for(const t of candidatos)for(const b of explBloques(t)){
+  let score=0,n=0;
+  for(const w in kw)if(b.ws.has(w)){score+=kw[w];n++}
+  if(!best||score>best.score)best={score,n,tema:t.tema,titulo:t.titulo,apartado:b.apartado,apartadoId:b.apartadoId,txt:b.txt};
+ }
+ // Fragmento claro: varias palabras del enunciado/correcta coinciden en el mismo bloque.
+ if(!best||best.score<7||best.n<3)return null;
+ let frag=best.txt;
+ if(frag.length>460){
+  const nf=explNorm(frag);let pos=-1;
+  for(const w in kw){const i=nf.indexOf(w);if(i>=0&&(pos<0||i<pos))pos=i}
+  const ini=Math.max(0,(pos<0?0:pos)-140);
+  frag=(ini?'…':'')+frag.slice(ini,ini+460).trim()+'…';
+ }
+ best.frag=frag;return best;
+}
+function pintarExplicacion(q){
+ const zona=$('#explZona');if(!zona)return;
+ zona.innerHTML='<div class="expl"><h3>📖 Por qué: buscando en tu temario…</h3></div>';
+ loadTemario().then(temas=>{
+  const z=$('#explZona');if(!z)return;
+  const r=buscarExplicacion(q,temas);
+  if(!r){z.innerHTML='<div class="expl"><h3>📖 Por qué</h3><p>No he localizado un fragmento claro en el resumen de '+
+    (typeof q.tema==='number'?'tu Tema '+q.tema:'los temas')+' que explique este dato, así que no te invento la explicación: quédate con la respuesta correcta y su fuente de arriba.</p></div>';return}
+  z.innerHTML=`<div class="expl"><h3>📖 Por qué: esto dice tu temario</h3>
+   <p class="mut">Tema ${r.tema}. ${esc(r.titulo)}${r.apartado?' · '+esc(r.apartado):''}</p>
+   <blockquote>${esc(r.frag)}</blockquote>
+   <div class="nav"><button id="explVer">Ver en el temario</button></div></div>`;
+  const btn=$('#explVer');
+  if(btn)btn.onclick=()=>{
+   const t=temas.find(x=>x.tema===r.tema);if(!t)return;
+   go(()=>{lector(t);setTimeout(()=>{
+     const el=r.apartadoId&&document.getElementById(r.apartadoId);
+     if(el)el.scrollIntoView({block:'start'})},90)},'Tema '+t.tema+' · Temario')};
+ }).catch(()=>{
+  const z=$('#explZona');
+  if(z)z.innerHTML='<div class="expl"><h3>📖 Por qué</h3><p>No se pudo cargar el temario para buscar la explicación; quédate con la respuesta correcta y su fuente de arriba.</p></div>'});
+}
+
 function quiz(items,title,store,opts={}){if(opts.seguir){S.last=opts.seguir;S.lastTs=Date.now();save()}
  let idx=Math.min(Math.max(opts.startIdx||0,0),Math.max(items.length-1,0));const t0=Date.now();const sel={};items.forEach(q=>{if(store[q.id])sel[q.id]=store[q.id].sel});
  const total=items.length;
@@ -383,12 +470,14 @@ function quiz(items,title,store,opts={}){if(opts.seguir){S.last=opts.seguir;S.la
    ${q.explicacion?'<br><br>'+esc(q.explicacion):''}${q.referencia?'<br><span class="mut">'+esc(q.referencia)+'</span>':''}
    ${q.fuente?'<br><span class="mut">Fuente: '+esc(q.fuente)+'</span>':''}
    ${q.aviso_actualidad?'<br><br><b>Hoy ya no es así:</b> '+esc(q.aviso_actualidad):''}</div>
+   ${s!==q.correcta&&!q.explicacion?'<div id="explZona"></div>':''}
    ${s!==q.correcta?'<button class="primary" id="retry" style="width:100%">Reintentar pregunta mal contestada</button>':''}`:'')+
   `<div class="nav"><button id="prev" ${idx?'':'disabled'}>← Anterior</button><button id="next">${idx<total-1?'Siguiente →':'Terminar'}</button></div>`;
   if(opts.simulacro){const upd=()=>{const e=$('#tm');if(!e)return;const s2=Math.floor((Date.now()-t0)/1000);e.textContent=String(Math.floor(s2/60)).padStart(2,'0')+':'+String(s2%60).padStart(2,'0')};upd();clearInterval(window._tm);window._tm=setInterval(upd,1000)}
   app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{sel[q.id]=b.dataset.k;store[q.id]={sel:b.dataset.k,ok:b.dataset.k===q.correcta,ts:Date.now()};save();draw()});
   $('#favBtn').onclick=()=>{toggleFav(q);draw()};
   $('#notaBtn').onclick=()=>editorNota($('#notaZona'),'q:'+q.id,{tema:q.tema,enunciado:q.enunciado},draw);
+  if(answered&&s!==q.correcta&&!q.explicacion)pintarExplicacion(q);
   const r=$('#retry');if(r)r.onclick=()=>{delete sel[q.id];draw()};
   $('#prev').onclick=()=>{if(idx>0){idx--;draw()}};
   $('#next').onclick=()=>{if(idx<total-1){idx++;draw()}else finish()};
@@ -1029,6 +1118,104 @@ function buscarScreen(){
 }
 /*TARJETAS-END*/
 
+// ===== Qué mirarte: tus fallos cruzados con el peso histórico =====
+// Sin IA externa ni internet: análisis local. Peso histórico de cada tema =
+// preguntas de ese tema en los 13 exámenes oficiales por año (1.648) +
+// apariciones/repeticiones de sus preguntas en el banco (campo fuente).
+// Prioridad = peso histórico x lo que fallas (con suavizado si hay pocos datos).
+function pesoHistorico(){
+ const examPorTema={};
+ for(const e of (D.ex&&D.ex.examenes||[]))for(const q of e.preguntas)
+  if(typeof q.tema==='number')examPorTema[q.tema]=(examPorTema[q.tema]||0)+1;
+ const totalExam=Object.values(examPorTema).reduce((a,b)=>a+b,0)||1;
+ let totalAp=0;const apPorTema={};
+ for(const t of D.banco.temas){let n=0;
+  for(const q of t.preguntas){const m=String(q.fuente||'').match(/apariciones[^:]*:\s*(\d+)/);n+=m?+m[1]:1}
+  apPorTema[t.tema]=n;totalAp+=n}
+ const out={};
+ for(const t of D.banco.temas)
+  out[t.tema]={exam:examPorTema[t.tema]||0,apariciones:apPorTema[t.tema],
+   peso:((examPorTema[t.tema]||0)/totalExam*0.6+(apPorTema[t.tema]/totalAp)*0.4)*100};
+ return out;
+}
+function apartadoCaliente(tema){
+ const c={};
+ for(const q of (D.prev&&D.prev.preguntas||[]))if(q.tema===tema&&q.apartado)c[q.apartado]=(c[q.apartado]||0)+1;
+ const top=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];
+ return top?top[0]:'';
+}
+function queMirarteScreen(){
+ const pesos=pesoHistorico();
+ const datos=D.banco.temas.map(t=>{
+  const qs=t.preguntas.filter(q=>!q.defectuosa);
+  const respQs=qs.filter(q=>S.ans[q.id]);
+  const ok=respQs.filter(q=>S.ans[q.id].ok).length;
+  const bad=respQs.length-ok;
+  // acierto suavizado: con 0-4 respuestas no se castiga como si fuera definitivo
+  const pctSuave=(ok+2)/(respQs.length+4);
+  const peso=pesos[t.tema].peso;
+  return {tema:t.tema,titulo:t.titulo,total:qs.length,resp:respQs.length,ok,bad,
+   pct:respQs.length?Math.round(ok/respQs.length*100):null,
+   peso,exam:pesos[t.tema].exam,apariciones:pesos[t.tema].apariciones,
+   falladas:qs.filter(q=>S.ans[q.id]&&!S.ans[q.id].ok),
+   prioridad:peso*(1-pctSuave)*(respQs.length?1:0.55)};
+ });
+ const totalResp=datos.reduce((a,t)=>a+t.resp,0);
+ const totalBad=datos.reduce((a,t)=>a+t.bad,0);
+ const maxPeso=Math.max(...datos.map(t=>t.peso),1);
+ const nivelPeso=p=>p>=maxPeso*0.65?'Caen mucho':p>=maxPeso*0.35?'Caen bastante':'Caen poco';
+ const prioridad=[...datos].sort((a,b)=>b.prioridad-a.prioridad).slice(0,6);
+ const previsibles=[...datos].sort((a,b)=>b.peso-a.peso).slice(0,8);
+ const tarjeta=(t,i,modo)=>{
+  const acierto=t.pct==null?'Sin hacer todavía':t.pct+' % de acierto';
+  const claseAcierto=t.pct==null?'':t.pct>=80?'':t.pct>=50?'medio':'malo';
+  const ap=apartadoCaliente(t.tema);
+  return `<div class="card qmcard">
+   <div class="cardhead"><h2>${i+1}. ${esc(t.titulo)}</h2>
+    ${modo==='prio'?`<span class="qmprio" title="Prioridad">#${i+1}</span>`:`<span class="estado ${t.peso>=maxPeso*0.65?'doing':'todo'}">${nivelPeso(t.peso)}</span>`}</div>
+   <div class="qmmeta">
+    <span class="${claseAcierto}">${acierto}</span>
+    <span>${t.bad} fallos de ${t.resp} respondidas</span>
+    <span>Peso histórico ${t.peso.toFixed(1).replace('.',',')} %</span>
+    <span>${t.exam} en exámenes oficiales</span>
+   </div>
+   <div class="bar"><i class="${t.pct!=null&&t.pct<50?'malo':t.pct!=null&&t.pct<80?'medio':'bueno'}" style="width:${Math.round(t.peso/maxPeso*100)}%"></i></div>
+   <p>${modo==='prio'
+     ?(t.resp===0?'Todavía no lo has practicado y es de los que más caen: míratelo antes de que te pille en el examen.'
+       :t.bad===0?'Lo llevas bien de momento, pero cae tanto que conviene no dejarlo enfriar.'
+       :'Aquí fallas y además es de lo que más preguntan: cada fallo de este tema cuesta más que en otros.')
+     :(ap?'Apartado que más se repite en las previsibles: <b>'+esc(ap)+'</b>.':'De los temas más preguntados en convocatorias anteriores.')}</p>
+   <div class="nav">
+    <button class="primary" data-qm-test="${t.tema}">Hacer test</button>
+    <button data-qm-temario="${t.tema}">Leer resumen</button>
+    ${t.falladas.length?`<button data-qm-fallos="${t.tema}">Repetir ${t.falladas.length} falladas</button>`:''}
+   </div></div>`};
+ app.innerHTML=
+  `<div class="card qmhero"><div class="lab">ANÁLISIS CON TUS DATOS · SIN INTERNET</div>
+   <h2>Qué mirarte mejor</h2>
+   <p>${totalResp<50
+     ?'Aún tienes pocos datos ('+totalResp+' preguntas respondidas), así que de momento manda el peso histórico: lo que más ha caído en las OPE anteriores. Según respondas, esto se irá ajustando a tus fallos reales.'
+     :'Cruzo tus '+totalResp+' respuestas ('+totalBad+' fallos pendientes) con lo que más ha caído en los exámenes oficiales anteriores. Arriba, donde fallar sale más caro.'}</p></div>
+  <h3>🎯 Mírate esto primero</h3>
+  <p class="mut">Ordenado por prioridad: temas donde fallas y que además caen mucho. El peso histórico sale de los 13 exámenes oficiales por año y de las repeticiones de cada pregunta en tu banco.</p>
+  <div class="grid2">${prioridad.map((t,i)=>tarjeta(t,i,'prio')).join('')}</div>
+  <h3>🔮 Lo más previsible que caiga</h3>
+  <p class="mut">Los temas más preguntados históricamente, lleves como los lleves. Nadie tiene el banco del tribunal: esto es lo que dice el histórico, no una garantía.</p>
+  <div class="grid2">${previsibles.map((t,i)=>tarjeta(t,i,'prev')).join('')}</div>`;
+ app.querySelectorAll('[data-qm-test]').forEach(b=>b.onclick=()=>{
+  const t=D.banco.temas.find(x=>x.tema==b.dataset.qmTest);
+  go(()=>bloques(t,S.ans,'Tema '+t.tema),'Tema '+t.tema)});
+ app.querySelectorAll('[data-qm-fallos]').forEach(b=>b.onclick=()=>{
+  const t=datos.find(x=>x.tema==b.dataset.qmFallos);
+  if(t&&t.falladas.length)go(()=>quiz(t.falladas,'Repetir falladas · Tema '+t.tema,S.ans),'Repetir falladas')});
+ app.querySelectorAll('[data-qm-temario]').forEach(b=>b.onclick=()=>{
+  const n=+b.dataset.qmTemario;
+  loadTemario().then(temas=>{const t=temas.find(x=>x.tema===n);
+   if(t)go(()=>lector(t),'Tema '+t.tema+' · Temario')})
+  .catch(()=>{app.innerHTML='<div class="card"><h2>Error cargando el temario</h2></div>'})});
+}
+
+
 const routes={
  cuenta:()=>go(cuentaScreen,'Cuenta y sincronización'),
  buscar:()=>go(buscarScreen,'Buscador global'),
@@ -1058,6 +1245,7 @@ const routes={
      const qs=practicables().filter(q=>sel.includes(q.tema)).sort(()=>Math.random()-.5).slice(0,+$('#n').value);
      go(()=>quiz(qs,'Test aleatorio · Temas '+sel.join(', '),S.ans),'Test aleatorio')}},'Test aleatorio a medida'),
  estadisticas:()=>go(estadisticasScreen,'Estadísticas y calculadora OPE'),
+ quemirarte:()=>go(queMirarteScreen,'Qué mirarte'),
  favoritos:()=>go(favoritosScreen,'Favoritos y notas')
 };
 function derogadas(){

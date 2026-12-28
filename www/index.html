@@ -517,6 +517,57 @@ body.dark .notabar .marca82 span{color:#ffcf6b}
  .notacard .notaBig{font-size:38px}
  main{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
 }
+
+/* ===== Autoajuste sin scroll 1.117 (capturas de Cristobal) =====
+   Cada pregunta con sus opciones, la corrección y Aura se ajusta a la
+   pantalla: primero se compactan letra y espaciados por niveles
+   (.fit1-.fit4, según el alto disponible) y, si aún sobra, el bloque
+   entero se escala con transform hasta caber entre la cabecera y la
+   barra inferior. Vale para móvil y tablet, vertical y horizontal. */
+body.quizfit main{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+.qfitwrap{transform-origin:top left}
+.qfitwrap #notaZona:empty{display:none}
+.qfitwrap .q{font-size:clamp(15px,2.45vh,25px)}
+.qfitwrap .opt{font-size:clamp(13.5px,2.05vh,18.5px)}
+.qfitwrap .panel,.qfitwrap .expl{font-size:clamp(13px,1.95vh,16.5px)}
+.qfitwrap.fit1 .tag{margin-top:4px}
+.qfitwrap.fit1 .bar{margin:4px 0}
+.qfitwrap.fit1 .q{margin:5px 2px 7px;line-height:1.3}
+.qfitwrap.fit1 .ctx{padding:10px 12px;margin:5px 0;line-height:1.38}
+.qfitwrap.fit1 .favbar button{padding:5px 10px;font-size:12.5px}
+.qfitwrap.fit1 .ordbar{margin:6px 0 1px}
+.qfitwrap.fit1 .ordtabs button{padding:5px 8px;font-size:13px}
+.qfitwrap.fit1 .opts{gap:8px;margin:6px 0}
+.qfitwrap.fit1 .opt{margin:5px 0;padding:10px 12px;gap:9px;line-height:1.32}
+.qfitwrap.fit1 .panel,.qfitwrap.fit1 .expl{padding:11px 13px;margin:7px 0;line-height:1.4}
+.qfitwrap.fit1 .nav{gap:8px;margin-top:9px}
+.qfitwrap.fit1 .nav button{padding:10px}
+.qfitwrap.fit2 .q{font-size:clamp(14.5px,2.25vh,21px)}
+.qfitwrap.fit2 .opt{font-size:clamp(13px,1.9vh,16px);padding:8px 11px}
+.qfitwrap.fit2 .opt b{flex-basis:24px;height:24px;font-size:12.5px}
+.qfitwrap.fit2 .panel,.qfitwrap.fit2 .expl{font-size:clamp(12.5px,1.8vh,15px);line-height:1.36}
+.qfitwrap.fit2 .expl h3{margin-bottom:4px;font-size:14.5px}
+.qfitwrap.fit2 .ailab{margin-bottom:4px;padding:2px 9px;font-size:12px}
+.qfitwrap.fit2 details.auraexpl{margin:4px 0;padding:2px 12px}
+.qfitwrap.fit2 details.auraexpl>summary{padding:6px 0;font-size:14px}
+.qfitwrap.fit2 .expl .nav{margin-top:6px}
+.qfitwrap.fit2 .expl .nav button{padding:7px}
+.qfitwrap.fit3 .favbar,.qfitwrap.fit3 .ordbar{display:none}
+.qfitwrap.fit3 .q{font-size:clamp(14px,2.1vh,19px)}
+.qfitwrap.fit3 .ctx{font-size:13.5px;padding:8px 11px}
+.qfitwrap.fit3 .opt{font-size:clamp(12.5px,1.8vh,15px);padding:7px 10px;border-radius:13px}
+.qfitwrap.fit3 .panel,.qfitwrap.fit3 .expl{font-size:clamp(12px,1.7vh,14px);padding:9px 11px}
+.qfitwrap.fit4 .opts{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.qfitwrap.fit4 .opts .opt{margin:0;height:100%;align-items:center}
+.qfitwrap.fit4 .q{font-size:clamp(13.5px,2vh,17px)}
+.qfitwrap.fit4 .opt{font-size:clamp(12px,1.7vh,14px)}
+.qfitwrap.fit4 .panel,.qfitwrap.fit4 .expl{font-size:clamp(11.5px,1.6vh,13px)}
+.qfitwrap.fit4 .nav button{padding:8px;font-size:14px}
+@media (orientation:landscape) and (max-height:560px){
+ body.quizfit main{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}
+ .qfitwrap .opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ .qfitwrap .opts .opt{margin:0;height:100%}
+}
 </style></head><body>
 <header><img id="logo" src="logo.png" alt="Logotipo"><button id="back" style="display:none">← Atrás</button><h1 id="ttl">Test Celador Conductor</h1><button class="icobtn" id="search" aria-label="Buscar"></button><button class="icobtn" id="dark" aria-label="Modo oscuro"></button><span id="syncBadge" class="syncbadge" role="status" aria-live="polite"><span class="sdot"></span><span class="stxt"></span></span><button class="icobtn" id="profile" aria-label="Cuenta e inicio de sesión"></button></header>
 <main id="app">Cargando preguntas…</main><nav class="bottom" id="bottom"></nav>
@@ -545,7 +596,7 @@ function wmInvisible(){let bits='';for(const c of wmCode())bits+=parseInt(c,16).
  return '\u2060'+bits.split('').map(b=>b==='1'?'\u200c':'\u200b').join('')+'\u2060'}
 const wmText=t=>esc(t)+wmInvisible();
 const wmAttr=q=>' data-wm="'+wmCode()+'"'+(q&&q.id?' data-wmq="'+esc(q.id)+'"':'');
-const APP_VERSION='1.116';
+const APP_VERSION='1.117';
 const versionLine=()=>'<p class="mut" style="margin-top:4px">Versi\u00f3n de la app: <b>'+APP_VERSION+'</b></p>';
 const wmLine=()=>'<p class="mut" style="margin-top:10px">Marca de agua activa \u00b7\u00b7\u00b7\u00b7\u00b7'+wmCode().slice(-4)+'</p>';
 
@@ -583,7 +634,7 @@ $('#search').innerHTML=ic('search');$('#dark').innerHTML=ic('moon');$('#profile'
 const NAV=[['inicio','home','Inicio'],['temas','book','Temas'],['temario','layers','Temario'],['examenes','doc','Exámenes'],['aura','spark','Aura']];
 function bottomNav(activa){$('#bottom').innerHTML=NAV.map(n=>`<button data-nav="${n[0]}" class="${n[0]===activa?'on':''}"${n[0]===activa?' aria-current="page"':''}>${ic(n[1])}${n[2]}</button>`).join('');
  $('#bottom').querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{const k=b.dataset.nav;if(k==='inicio'){stack=[stack[0]];history.pushState({},'');render()}else routes[k]()})}
-function render(){const cur=stack[stack.length-1];bottomNav(cur.nav);$('#ttl').textContent=cur.title;const home1=stack.length===1;$('#ttl').style.display=home1?'none':'';$('#logo').style.display=home1?'none':'';$('#back').style.display=stack.length>1?'':'none';app.innerHTML='';if(typeof pararAudio==='function')pararAudio();cur.fn();if(typeof updateProfileIcon==='function')updateProfileIcon();if(typeof updateSyncBadge==='function')updateSyncBadge();window.scrollTo(0,0)}
+function render(){const cur=stack[stack.length-1];bottomNav(cur.nav);$('#ttl').textContent=cur.title;const home1=stack.length===1;$('#ttl').style.display=home1?'none':'';$('#logo').style.display=home1?'none':'';$('#back').style.display=stack.length>1?'':'none';app.innerHTML='';document.body.classList.remove('quizfit');app.style.minHeight='';if(typeof pararAudio==='function')pararAudio();cur.fn();if(typeof updateProfileIcon==='function')updateProfileIcon();if(typeof updateSyncBadge==='function')updateSyncBadge();window.scrollTo(0,0)}
 $('#back').onclick=()=>history.back();
 window.onpopstate=()=>{if(stack.length>1){stack.pop();render()}};
 // Gesto atrás: deslizar desde el borde izquierdo hacia la derecha (iPhone,
@@ -865,10 +916,12 @@ function explRedaccion(q,r,sel,letraSel,letraOk){
  if(/\bno\b|excepto|incorrecta/i.test(q.enunciado||''))
  partes.push('Ojo: el enunciado pregunta en negativo, así que hay que buscar la opción que <b>no</b> encaja.');
  if(r.meta){
- partes.push('La clave está en cómo lo delimita tu temario en el fragmento de abajo. Compáralo con el enunciado: las demás opciones suenan bien, pero no encajan con ese ámbito o esa condición, y por eso la correcta es «'+esc(correctaTxt)+'».');
+ partes.push((sel&&sel===q.correcta?'Has acertado. ':'')+'La clave está en cómo lo delimita tu temario en el fragmento de abajo. Compáralo con el enunciado: las demás opciones suenan bien, pero no encajan con ese ámbito o esa condición, y por eso la correcta es «'+esc(correctaTxt)+'».');
  const nf=explNorm(r.frag);const ambito=EXPL_AMBITO.find(a=>nf.includes(explNorm(a)));
  if(ambito&&/\btodas?\b|\btodos\b|\bcualquier\b/i.test(q.enunciado||''))
   partes.push('Fíjate en el ámbito: tu temario habla de «'+esc(ambito)+'» y el enunciado lo abre a todo. Ahí está la trampa.');
+ }else if(sel&&sel===q.correcta){
+ partes.push('Has acertado: tu respuesta, la '+esc(letraOk||q.correcta)+', «'+esc(correctaTxt)+'», encaja con lo que dice tu temario en el fragmento de abajo. Fíjate en el dato concreto del fragmento.');
  }else if(selTxt){
  partes.push('Tu respuesta, «'+esc(selTxt)+'», no encaja con lo que dice tu temario en el fragmento de abajo; la que encaja es la '+esc(letraOk||q.correcta)+', «'+esc(correctaTxt)+'». Fíjate en el dato concreto del fragmento.');
  }else{
@@ -992,11 +1045,12 @@ function pintarExplicacion(q,sel,letraSel,letraOk,orden,letraDe){
  const z=$('#explZona');if(!z)return;
  const expl=auraExplicarPregunta(q,temas);const r=expl.main;
  if(!r){z.innerHTML='<div class="expl"><span class="ailab">✨ Respuesta generada con IA</span><h3>✨ Aura explica la correcta y las incorrectas</h3><p>No he localizado un fragmento claro en el resumen de '+
-  (typeof q.tema==='number'?'tu Tema '+q.tema:'los temas')+' que explique este dato, así que no te invento la explicación: quédate con la respuesta correcta y su fuente de arriba.</p>'+auraOpcionesHtml(q,expl,orden,letraDe)+'</div>';return}
+  (typeof q.tema==='number'?'tu Tema '+q.tema:'los temas')+' que explique este dato, así que no te invento la explicación: quédate con la respuesta correcta y su fuente de arriba.</p>'+auraOpcionesHtml(q,expl,orden,letraDe)+'</div>';enlazarAjuste(z);return}
  z.innerHTML=`<div class="expl"><span class="ailab">✨ Respuesta generada con IA</span><h3>✨ Aura explica la correcta y las incorrectas</h3>
   <p>${explRedaccion(q,r,sel,letraSel,letraOk)}</p>
   ${auraExplicacionHtml(q,expl,orden,letraDe,sel!==q.correcta)}
   <div class="nav"><button id="explVer">Ver en el temario</button></div></div>`;
+ enlazarAjuste(z);
  const btn=$('#explVer');
  if(btn)btn.onclick=()=>{
   const t=temas.find(x=>x.tema===r.tema);if(!t)return;
@@ -1005,7 +1059,57 @@ function pintarExplicacion(q,sel,letraSel,letraOk,orden,letraDe){
    if(el)el.scrollIntoView({block:'start'})},90)},'Tema '+t.tema+' · Temario','temario')};
  }).catch(()=>{
  const z=$('#explZona');
- if(z)z.innerHTML='<div class="expl"><span class="ailab">✨ Respuesta generada con IA</span><h3>✨ Aura</h3><p>No se pudo cargar el temario para buscar la explicación; quédate con la respuesta correcta y su fuente de arriba.</p></div>'});
+ if(z){z.innerHTML='<div class="expl"><span class="ailab">✨ Respuesta generada con IA</span><h3>✨ Aura</h3><p>No se pudo cargar el temario para buscar la explicación; quédate con la respuesta correcta y su fuente de arriba.</p></div>';programarAjuste()}});
+}
+
+
+// ===== Autoajuste de la pregunta a la pantalla, sin scroll =====
+// Compacta por niveles y, si aún no cabe, escala el bloque entero.
+// Se recalcula al pintar la pregunta, al llegar la explicación de Aura,
+// al abrir/cerrar su desplegable y al girar o cambiar el tamaño.
+let qfitRaf=0;
+function ajustarPregunta(){
+ const wrap=document.querySelector('.qfitwrap');if(!wrap)return;
+ wrap.className='qfitwrap';wrap.style.transform='';wrap.style.width='';wrap.style.height='';
+ const header=document.querySelector('header');
+ const cs=getComputedStyle(app);
+ const padT=parseFloat(cs.paddingTop)||0,padB=parseFloat(cs.paddingBottom)||0;
+ app.style.minHeight=Math.max(0,window.innerHeight-(header?header.offsetHeight:0))+'px';
+ const disp=window.innerHeight-(header?header.offsetHeight:0)-padT-padB;
+ if(disp<160)return;
+ let natural=wrap.scrollHeight;
+ for(let nivel=1;nivel<=4&&natural>disp;nivel++){
+  wrap.classList.add('fit'+nivel);
+  natural=wrap.scrollHeight;
+ }
+ if(natural<=disp)return;
+ // Escalar ensanchando a la vez: al dar más ancho, el texto ocupa menos
+ // líneas y la escala necesaria es menor; se itera hasta converger.
+ let esc2=disp/natural;
+ for(let i=0;i<5;i++){
+  wrap.style.width=(100/esc2)+'%';
+  const h=wrap.scrollHeight;
+  const nueva=Math.min(1,disp/h);
+  if(Math.abs(nueva-esc2)<0.008){esc2=nueva;break}
+  esc2=nueva;
+ }
+ wrap.style.width=(100/esc2)+'%';
+ const alto=wrap.scrollHeight;
+ if(alto*esc2>disp)esc2=disp/alto;
+ wrap.style.transform='scale('+esc2+')';
+ wrap.style.height=Math.ceil(alto*esc2)+'px';
+}
+function programarAjuste(){
+ if(!document.querySelector('.qfitwrap'))return;
+ cancelAnimationFrame(qfitRaf);
+ qfitRaf=requestAnimationFrame(()=>requestAnimationFrame(ajustarPregunta));
+}
+window.addEventListener('resize',programarAjuste);
+window.addEventListener('orientationchange',()=>setTimeout(programarAjuste,80));
+function enlazarAjuste(zona){
+ if(!zona)return;
+ zona.querySelectorAll('details').forEach(d=>d.addEventListener('toggle',programarAjuste));
+ programarAjuste();
 }
 
 function clavePosicion(items,opts){
@@ -1064,7 +1168,8 @@ function quiz(items,title,store,opts={}){if(opts.seguir){S.last=opts.seguir;S.la
  function draw(){
  if(posKey&&items[idx]){S.pos=S.pos||{};S.pos[posKey]={idx,qid:items[idx].id,total:items.length,ts:Date.now()};save()}
  const q=items[idx];const s=sel[q.id];const answered=s!==undefined;const orden=ordenDe(q);const letraDe=k=>'ABCDE'[orden.indexOf(k)]||k;
- app.innerHTML=`<div class="tag">${esc(q.tag||title)} · Pregunta ${idx+1} de ${total}${opts.simulacro?' · ⏱️ <span id="tm">00:00</span>':''}${examen?' · Modo examen · '+Object.keys(sel).length+'/'+total+' respondidas':''}</div>
+ document.body.classList.add('quizfit');
+ app.innerHTML=`<div class="qfitwrap"><div class="tag">${esc(q.tag||title)} · Pregunta ${idx+1} de ${total}${opts.simulacro?' · ⏱️ <span id="tm">00:00</span>':''}${examen?' · Modo examen · '+Object.keys(sel).length+'/'+total+' respondidas':''}</div>
  <div class="bar"><i style="width:${(idx+1)/total*100}%"></i></div>
  ${q.contexto?`<div class="ctx"${wmAttr(q)}>${wmText(q.contexto)}</div>`:''}
  ${q.anulada?'<div class="panel warn"><b>Pregunta anulada</b> en su examen: no puntúa.</div>':''}
@@ -1081,7 +1186,7 @@ function quiz(items,title,store,opts={}){if(opts.seguir){S.last=opts.seguir;S.la
   ${q.aviso_actualidad?'<br><br><b>Hoy ya no es así:</b> '+esc(q.aviso_actualidad):''}</div>
   ${'<div id="explZona"></div>'}
   ${s!==q.correcta?'<button class="primary" id="retry" style="width:100%">Reintentar pregunta mal contestada</button>':''}`:'')+
- `<div class="nav"><button id="prev" ${idx?'':'disabled'}>← Anterior</button>${examen?'<button id="entregar">Entregar</button>':''}<button id="next">${idx<total-1?'Siguiente →':examen?'Entregar examen':'Terminar'}</button></div>`;
+ `<div class="nav"><button id="prev" ${idx?'':'disabled'}>← Anterior</button>${examen?'<button id="entregar">Entregar</button>':''}<button id="next">${idx<total-1?'Siguiente →':examen?'Entregar examen':'Terminar'}</button></div></div>`;
  if(opts.simulacro){const upd=()=>{const e=$('#tm');if(!e)return;const s2=Math.floor((Date.now()-t0)/1000);e.textContent=String(Math.floor(s2/60)).padStart(2,'0')+':'+String(s2%60).padStart(2,'0')};upd();clearInterval(window._tm);window._tm=setInterval(upd,1000)}
  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
   if(examen){ // sin corrección: solo marcar/cambiar/dejar en blanco
@@ -1104,16 +1209,17 @@ function quiz(items,title,store,opts={}){if(opts.seguir){S.last=opts.seguir;S.la
   save();draw()});
  bindOrden(draw);
  $('#favBtn').onclick=()=>{toggleFav(q);draw()};
- $('#notaBtn').onclick=()=>editorNota($('#notaZona'),'q:'+q.id,{tema:q.tema,enunciado:q.enunciado},draw);
+ $('#notaBtn').onclick=()=>{editorNota($('#notaZona'),'q:'+q.id,{tema:q.tema,enunciado:q.enunciado},draw);programarAjuste()};
  if(answered&&!examen)pintarExplicacion(q,s,letraDe(s),letraDe(q.correcta),orden,letraDe);
  const r=$('#retry');if(r)r.onclick=()=>{delete sel[q.id];draw()};
  $('#prev').onclick=()=>{if(idx>0){idx--;draw()}};
  const entregar=()=>{const resp=Object.keys(sel).length;
   if(confirm('¿Entregar el examen? Llevas '+resp+' respondidas y '+(total-resp)+' en blanco. Al entregar verás la corrección y la nota.'))finish()};
  const eb=$('#entregar');if(eb)eb.onclick=entregar;
+ programarAjuste();
  $('#next').onclick=()=>{if(idx<total-1){idx++;draw()}else if(examen)entregar();else finish()};
  }
- function finish(){clearInterval(window._tm);const mins=Math.floor((Date.now()-t0)/60000),segs=Math.floor((Date.now()-t0)/1000)%60;
+ function finish(){document.body.classList.remove('quizfit');app.style.minHeight='';clearInterval(window._tm);const mins=Math.floor((Date.now()-t0)/60000),segs=Math.floor((Date.now()-t0)/1000)%60;
  if(examen){const ahora=Date.now();items.forEach(q=>{if(sel[q.id])store[q.id]={sel:sel[q.id],ok:sel[q.id]===q.correcta,ts:ahora}})}
  const punt=items.filter(q=>!q.anulada);const ok=punt.filter(q=>sel[q.id]===q.correcta).length;
  const bad=punt.filter(q=>sel[q.id]&&sel[q.id]!==q.correcta);const blank=punt.filter(q=>!sel[q.id]);

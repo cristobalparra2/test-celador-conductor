@@ -538,7 +538,7 @@ function wmInvisible(){let bits='';for(const c of wmCode())bits+=parseInt(c,16).
  return '\u2060'+bits.split('').map(b=>b==='1'?'\u200c':'\u200b').join('')+'\u2060'}
 const wmText=t=>esc(t)+wmInvisible();
 const wmAttr=q=>' data-wm="'+wmCode()+'"'+(q&&q.id?' data-wmq="'+esc(q.id)+'"':'');
-const APP_VERSION='1.113';
+const APP_VERSION='1.114';
 const versionLine=()=>'<p class="mut" style="margin-top:4px">Versi\u00f3n de la app: <b>'+APP_VERSION+'</b></p>';
 const wmLine=()=>'<p class="mut" style="margin-top:10px">Marca de agua activa \u00b7\u00b7\u00b7\u00b7\u00b7'+wmCode().slice(-4)+'</p>';
 
@@ -2038,91 +2038,366 @@ function queMirarteScreen(){
 
 
 // ===== Aura: pregúntale a tu temario y a tus test =====
-// Pestaña inferior junto a Exámenes. Busca dentro de la app (temario +
-// banco de preguntas), sin internet ni IA externa: cita el fragmento
-// literal con tema/apartado y preguntas relacionadas con su correcta.
-// Si no encuentra nada claro, lo dice y no inventa.
-let auraChat=[];let auraQIndex=null;
-function auraPalabras(consulta){
- const extra=new Set('aura dime explicame explica quiero saber busca buscame donde pone que dice sobre tema test pregunta preguntas examen oposicion cada cuanto cuanta cuantos cuantas pasa pasan pasar tiempo veces forma manera tipo tipos parte cosa cosas'.split(' '));
- const kw=explPalabras(consulta).filter(w=>!extra.has(w));
- // Sinónimos y siglas frecuentes: la consulta puede decir ITV y el
- // temario «inspección técnica», o multa y el temario «sanción».
- const norm=explNorm(consulta);
- const sinon={itv:['inspeccion','tecnica','vehiculo'],rcp:['reanimacion','cardiopulmonar'],dea:['desfibrilador'],epi:['equipo','proteccion','individual'],multa:['sancion'],recurrir:['recurso'],recurrirla:['recurso']};
- const expansion=new Set();
- for(const k in sinon)if(new RegExp('\\b'+k+'\\b').test(norm)||kw.includes(k))sinon[k].forEach(w=>{if(!kw.includes(w)){kw.push(w);expansion.add(w)}});
- const out=[...new Set(kw)];out.expansion=expansion;return out;
+// Pestaña inferior junto a Exámenes. Motor local, sin internet ni IA
+// externa: entiende la pregunta completa (intención, artículos, plazos,
+// cifras, siglas, sinónimos, varias preguntas a la vez y seguimientos
+// tipo «¿y eso cuánto es?»), ordena por relevancia BM25 con diversidad,
+// y responde con frases literales de tu temario/tarjetas + preguntas
+// relacionadas. Si no encuentra nada claro, lo dice y no inventa.
+let auraChat=[];let auraQIndex=null;let auraTIndex=null;let auraUltima=null;
+const AURA_STOP=new Set(('aura dime explicame explica explicamelo quiero saber busca buscame donde pone que dice sobre tema test pregunta preguntas examen oposicion cada cuanto cuanta cuantos cuantas pasa pasan pasar tiempo veces forma manera tipo tipos parte cosa cosas cual cuales cuando quien quienes como para por con sin una uno unos unas los las del es se en el la de al lo su sus este esta estos estas entre segun siguiente hay son ser tiene tienen puede pueden debe deben me te le les nos ya muy mas menos tambien ademas entonces eso esto ello ahi aqui alli mismo misma otro otra otros otras todo toda todos todas algun alguna ningun ninguna hace hacer hecho va van ir ser sido estar esta estan estoy eres somos favor gracias hola buenas vale ok tengo tienes pillan quitan corresponden corresponde han caido caen si no y o u e ni pero porque pues como cuando donde quien que cual').split(' '));
+function auraStem(w){
+ if(/^\d/.test(w))return w.replace(',','.');
+ w=w.replace(/ciones$/,'cion').replace(/siones$/,'sion').replace(/mente$/,'')
+    .replace(/(ando|iendo|ado|ada|ados|adas|ido|ida|idos|idas)$/,'')
+    .replace(/(ar|er|ir)$/,m=>w.length>7?'':m);
+ if(w.length>6&&w.endsWith('es'))w=w.slice(0,-2);
+ else if(w.length>4&&w.endsWith('s'))w=w.slice(0,-1);
+ if(w.length>6&&/(o|a|e)$/.test(w))w=w.slice(0,-1);
+ return w.length>=3?w:arguments[0];
 }
-function auraSiglas(consulta){
- return [...new Set((String(consulta).match(/\b[A-ZÁÉÍÓÚÑ]{2,6}\b/g)||[]).map(x=>explNorm(x)))];
+function auraTokens(texto){
+ return (explNorm(texto).match(/[a-z0-9]+(?:[.,][0-9]+)?/g)||[])
+  .filter(w=>(w.length>=3||/^\d/.test(w))&&!AURA_STOP.has(w)).map(auraStem);
+}
+// Grupos de sinónimos: si preguntas con una palabra, Aura busca también
+// con las demás (con menos peso). Incluye siglas y lenguaje coloquial.
+const AURA_SIN=[
+ ['itv','inspeccion','tecnica','vehiculo'],['rcp','reanimacion','cardiopulmonar'],
+ ['dea','desfibrilador'],['epi','equipo','proteccion','individual'],
+ ['sas','servicio','andaluz','salud'],['boja','boletin','oficial','junta','andalucia'],
+ ['multa','sancion'],['recurso','recurrir','impugnar','alzada','reposicion'],
+ ['coche','vehiculo','automovil','turismo'],['conducir','conduccion','conductor'],
+ ['rueda','neumatico'],['freno','frenada','frenado'],['velocidad','km'],
+ ['accidente','siniestro','colision'],['urgencia','emergencia','urgente'],
+ ['paciente','enfermo','usuario'],['hospital','centro','sanitario'],
+ ['funcionario','empleado','publico','estatutario','personal'],
+ ['oposicion','proceso','selectivo','concurso','convocatoria'],
+ ['examen','prueba','cuestionario'],['plaza','puesto','destino'],
+ ['sueldo','retribucion','salario','nomina'],['vacaciones','descanso','permiso'],
+ ['baja','incapacidad','temporal','enfermedad'],['jubilacion','retiro','pension'],
+ ['traslado','movilidad','comision','servicio'],['antiguedad','trienio'],
+ ['horario','jornada','turno'],['incendio','fuego','extintor'],
+ ['riesgo','peligro','prevencion'],['ordenador','informatica','equipo'],
+ ['documento','archivo','registro','expediente'],['derecho','deber','obligacion'],
+ ['prohibido','prohibicion','vedado'],['requisito','condicion','exigencia'],
+ ['ley','norma','normativa','precepto'],['articulo','precepto'],
+ ['constitucion','carta','magna'],['salud','sanitario','asistencia'],
+ ['consentimiento','informado'],['historia','clinica','documentacion'],
+ ['confidencialidad','secreto','privacidad','datos'],['igualdad','discriminacion'],
+ ['discapacidad','minusvalia'],['menor','edad'],['tacografo','descanso','conduccion'],
+ ['plazo','periodo','duracion','termino'],['solicitud','instancia','peticion'],
+ ['nombramiento','designacion'],['cese','destitucion'],['permiso','licencia','autorizacion'],
+ ['excedencia','suspension'],['reingreso','incorporacion'],['baremo','meritos','puntos'],
+ ['categoria','grupo','subgrupo'],['funciones','tareas','cometido','colaborar'],
+ ['ambulancia','transporte','sanitario'],['camilla','traslado','paciente'],
+ ['oxigeno','botella'],['chaleco','reflectante'],['cinturon','seguridad','retencion'],
+ ['casco','proteccion'],['adelantar','adelantamiento','rebasar'],['aparcar','estacionar','estacionamiento'],
+ ['matricula','placa'],['carnet','permiso','conduccion'],['puntos','saldo'],
+ ['alcohol','alcoholemia','tasa'],['droga','estupefaciente'],['movil','telefono','detraccion'],['puntos','detraccion','perdida'],
+ ['peaton','vulnerable'],['bicicleta','ciclista'],['moto','motocicleta','ciclomotor'],
+ ['autopista','autovia'],['glorieta','rotonda'],['semaforo','senal'],
+ ['prioridad','preferencia','ceder'],['distancia','seguridad','separacion'],
+ ['carga','mercancia','peso'],['motor','mecanica'],['aceite','lubricante'],
+ ['bateria','arranque'],['embrague','cambio','marcha'],['direccion','volante'],
+ ['suspension','amortiguador'],['escape','emisiones'],['combustible','gasolina','diesel'],
+ ['primeros','auxilios','socorro'],['hemorragia','sangrado'],['quemadura','quemado'],
+ ['fractura','hueso','roto'],['atragantamiento','obstruccion','via','aerea'],
+ ['infarto','corazon','cardiaco'],['ictus','cerebral'],['diabetes','glucosa','azucar'],
+ ['higiene','limpieza','desinfeccion','esterilizacion'],['residuo','basura','desecho'],
+ ['lenceria','ropa','sabana'],['mortuorio','cadaver','fallecido','exitus'],
+ ['celador','conductor'],['quirófano','quirofano'],['urgencias','emergencias'],
+ ['farmacia','medicamento','farmaco'],['radiologia','rayos'],['laboratorio','analisis'],
+ ['cita','consulta'],['ingreso','hospitalizacion'],['alta','informe'],
+ ['trasplante','organo'],['donacion','sangre'],['vacuna','vacunacion'],
+ ['embarazo','gestacion','maternidad'],['lactancia','amamantar'],['paternidad','maternidad'],
+ ['huelga','paro'],['sindicato','sindical','representante'],['comite','junta','personal'],
+ ['acoso','hostigamiento'],['violencia','genero','maltrato'],['proteccion','datos','rgpd'],
+ ['firma','electronica','certificado'],['sede','electronica'],['notificacion','comunicacion'],
+ ['silencio','administrativo'],['prescripcion','caducidad'],['responsabilidad','patrimonial'],
+ ['contrato','contratacion'],['presupuesto','gasto'],['subvencion','ayuda'],
+ ['tasa','precio','publico'],['impuesto','tributo'],['empadronamiento','padron'],
+];
+function auraExpansion(kw){
+ const peso={};kw.forEach(w=>peso[w]=1);
+ const presentes=new Set(kw);
+ for(const grupo of AURA_SIN){
+  const stems=grupo.map(auraStem);
+  if(stems.some(w=>presentes.has(w)))
+   stems.forEach(w=>{if(!(w in peso)&&!AURA_STOP.has(w))peso[w]=0.42});
+ }
+ return peso;
+}
+function auraIntencion(norm){
+ const i=[];
+ if(/plazo|cuando|cuanto tiempo|cada cuanto|durante|antes de|despues de|dias|meses|anos|horas|semanas|antelacion|vigencia|caduca|vence/.test(norm))i.push('plazo');
+ if(/cuanto|cuanta|cuantos|cuantas|cantidad|porcentaje|importe|precio|cuesta|distancia|velocidad|peso|edad minima|edad maxima/.test(norm))i.push('cantidad');
+ if(/articulo|art\.|ley|decreto|orden|norma|estatuto|constitucion|reglamento/.test(norm))i.push('norma');
+ if(/quien|que organo|responsable|competente|encargado|aprueba|nombra|designa/.test(norm))i.push('quien');
+ if(/donde|lugar|sitio|centro/.test(norm))i.push('donde');
+ if(/funcion|tarea|cometido|que hace|para que sirve|colabora/.test(norm))i.push('funciones');
+ if(/requisito|necesito|necesario|condicion|exige|piden|documentacion/.test(norm))i.push('requisitos');
+ if(/diferencia|distinto|frente a|versus| vs |mejor que|peor que/.test(norm))i.push('diferencia');
+ if(/como se|procedimiento|tramite|solicitar|pedir|presentar|pasos|reclamar|recurrir/.test(norm))i.push('procedimiento');
+ if(/prohib|no se puede|no puedo|puedo|permitido|obligatorio|obligado|debo|hay que/.test(norm))i.push('obligacion');
+ if(/que es|definicion|significa|consiste|concepto/.test(norm))i.push('definicion');
+ if(/lista|enumera|cuales son|tipos de|clases de/.test(norm))i.push('lista');
+ if(/ejemplo|ejemplos|caso practico/.test(norm))i.push('ejemplo');
+ if(/preguntas|ha caido|han caido|examen|test/.test(norm))i.push('preguntas');
+ return i;
+}
+function auraEntidades(consulta){
+ const norm=explNorm(consulta);
+ const art=(norm.match(/art(?:iculo|\.)?\s*(\d+(?:\.\d+)?)/)||[])[1]||null;
+ const tema=+(norm.match(/\btema\s*(\d{1,2})\b/)||[])[1]||null;
+ const numeros=[...new Set((norm.match(/\d+(?:[.,]\d+)?\s*(?:%|km\/h|km|dias|dia|meses|mes|anos|ano|horas|hora|minutos|euros?|puntos?|kg|metros?|m\b)?/g)||[]).map(x=>x.trim()).filter(x=>x&&x!==String(tema)))];
+ const siglas=[...new Set((String(consulta).match(/\b[A-ZÁÉÍÓÚÑ]{2,7}\b/g)||[]).map(x=>explNorm(x)))];
+ const comillas=(consulta.match(/«([^»]+)»|"([^"]+)"/)||[]).slice(1).find(Boolean)||null;
+ return {art,tema,numeros,siglas,comillas,norm};
+}
+function auraAnalizar(consulta,contexto){
+ const ent=auraEntidades(consulta);
+ let kw=auraTokens(consulta);
+ // Fuera el número de tema/artículo como palabra suelta: va como entidad.
+ if(ent.tema)kw=kw.filter(w=>w!==String(ent.tema));
+ const seguimiento=/^(y|e|pero|entonces|vale|ok)\b|eso|esto|ello|ese|esa|esos|esas|el mismo|la misma|ahi|alli|mas sencillo|mas simple|ejemplo|preguntas/.test(ent.norm.trim())||kw.length<=2;
+ if(seguimiento)kw=kw.filter(w=>!['pregunta','ejempl','caido','sencill','simple','eso','esto'].includes(w));
+ let peso=auraExpansion(kw);
+ let usadoContexto=false;
+ if(contexto&&seguimiento&&contexto.kw&&contexto.kw.length){
+  usadoContexto=true;
+  for(const w of contexto.kw)if(!(w in peso))peso[w]=0.85;
+  if(!ent.art&&contexto.ent&&contexto.ent.art)ent.art=contexto.ent.art;
+  if(!ent.tema&&contexto.ent&&contexto.ent.tema)ent.tema=contexto.ent.tema;
+ }
+ const ws=auraTokens(consulta);
+ const big=new Set();for(let i=0;i+1<ws.length;i++)big.add(ws[i]+' '+ws[i+1]);
+ return {consulta,kw:Object.keys(peso).filter(w=>peso[w]===1),peso,big,ent,
+  intenciones:auraIntencion(ent.norm),seguimiento:usadoContexto};
+}
+function auraIndiceTemario(temas){
+ const clave=temas.length+'|'+(temas[0]&&temas[0].tema);
+ if(auraTIndex&&auraTIndex.clave===clave)return auraTIndex;
+ const bloques=[],df={};
+ for(const t of temas){
+  const {bloques:bs}=explBloques(t);
+  for(const b of bs){
+   if(/lo que ha caído|corpus primario|detalle de banco|peso en exámenes|ampliación: todos los test/i.test(b.apartado+' '+b.txt.slice(0,60)))continue;
+   const toks=auraTokens(b.txt);const tf={};
+   toks.forEach(w=>tf[w]=(tf[w]||0)+1);
+   Object.keys(tf).forEach(w=>df[w]=(df[w]||0)+1);
+   bloques.push({tema:t.tema,titulo:t.titulo,apartado:b.apartado,apartadoId:b.apartadoId,
+    txt:b.txt,norm:explNorm(b.txt),tf,len:toks.length||1,
+    apToks:new Set(auraTokens(b.apartado+' '+t.titulo)),bg:b.bg});
+  }
+ }
+ const avg=bloques.reduce((s,b)=>s+b.len,0)/(bloques.length||1);
+ auraTIndex={clave,bloques,df,avg,N:bloques.length};
+ return auraTIndex;
+}
+const AURA_INT_SENAL={
+ plazo:/\b\d+\s*(dias|meses|anos|horas|semanas|minutos)\b|plazo|periodo|vigencia|antelacion/,
+ cantidad:/\d|%|euros|km|puntos|kg/,
+ quien:/consejo|direccion|gerencia|organo|titular|responsable|comision|junta|ministerio|consejeria/,
+ donde:/centro|hospital|unidad|servicio|planta|consulta/,
+ funciones:/funcion|colabor|realiz|encarg|tarea|cometido|traslad|vigil/,
+ requisitos:/requisito|debera|acreditar|necesari|exig|documentacion|titulo/,
+ diferencia:/frente|mientras|en cambio|no confundir|distint|a diferencia/,
+ procedimiento:/solicitud|tramite|presentar|instancia|formulario|registro|plazo/,
+ obligacion:/prohib|obligatori|debera|no podra|permitid|excepto|salvo/,
+ definicion:/es el|es la|se entiende|consiste|se define|conjunto/,
+ lista:/:|;|incluye|comprende|siguientes/,
+ ejemplo:/ejemplo|por ejemplo|caso/,
+};
+function auraPuntuarBloque(b,a,idx){
+ let score=0,cubiertas=0,originales=0;
+ for(const w in a.peso){
+  const tf=b.tf[w];if(!tf)continue;
+  const idf=Math.log(1+(idx.N-(idx.df[w]||0)+0.5)/((idx.df[w]||0)+0.5));
+  score+=a.peso[w]*idf*(tf*2.2)/(tf+1.2*(0.25+0.75*b.len/idx.avg));
+  cubiertas++;if(a.peso[w]===1)originales++;
+  if(b.apToks.has(w))score+=a.peso[w]*2.4;
+ }
+ if(!cubiertas)return null;
+ const cobertura=a.kw.length?originales/a.kw.length:0;
+ score+=cobertura*7;
+ let nb=0;a.big.forEach(g=>{if(b.bg&&b.bg.has(g))nb++});
+ score+=nb*3.2;
+ if(a.ent.comillas&&b.norm.includes(explNorm(a.ent.comillas)))score+=10;
+ if(a.ent.art){
+  const re=new RegExp('art(?:iculo|\\.)?\\s*'+a.ent.art.replace('.','\\.')+'\\b');
+  if(re.test(b.norm))score+=13;else if(a.intenciones.includes('norma'))score-=2;
+ }
+ for(const n of a.ent.numeros){
+  const num=n.replace(/\s+/g,' ');
+  if(b.norm.includes(num))score+=4;
+  else if(b.norm.includes(num.split(' ')[0]))score+=1.5;
+ }
+ for(const sg of a.ent.siglas)
+  if(new RegExp('\\b'+sg+'\\b').test(b.norm))score+=5;
+ for(const inten of a.intenciones){
+  const re=AURA_INT_SENAL[inten];
+  if(re&&re.test(b.norm))score+=inten==='plazo'||inten==='cantidad'?4.5:2.6;
+ }
+ if(a.ent.tema&&b.tema===a.ent.tema)score+=6;
+ if(a.intenciones.includes('funciones')&&/funcion/.test(explNorm(b.apartado)))score+=6;
+ if(a.kw.length>=2&&a.kw.every(w=>b.apToks.has(w)))score+=8;
+ if(/registros primarios|preguntas de examen|lo que ha caido|primarias|ceco|academia ap/.test(b.norm)&&!a.intenciones.includes('preguntas'))score-=9;
+ return {score,cubiertas,originales,cobertura,nb,tema:b.tema,titulo:b.titulo,
+  apartado:b.apartado,apartadoId:b.apartadoId,txt:b.txt,norm:b.norm};
 }
 function auraIndicePreguntas(){
  if(auraQIndex)return auraQIndex;
- auraQIndex=practicables().map(q=>({q,
-  en:new Set(explPalabras(q.enunciado)),
-  op:new Set(explPalabras(Object.values(q.opciones||{}).join(' '))),
-  ok:new Set(explPalabras((q.opciones||{})[q.correcta]||''))}));
+ auraQIndex=practicables().map(q=>({
+  q,en:new Set(auraTokens(q.enunciado)),
+  op:new Set(auraTokens(Object.values(q.opciones||{}).join(' '))),
+  ok:new Set(auraTokens((q.opciones||{})[q.correcta]||'')),
+  norm:explNorm(q.enunciado+' '+((q.opciones||{})[q.correcta]||''))}));
  return auraQIndex;
 }
-function auraBuscar(consulta,temas){
- const kw=auraPalabras(consulta);
- const big=new Set();const ws=explPalabras(consulta);
- for(let i=0;i+1<ws.length;i++)big.add(ws[i]+' '+ws[i+1]);
- const siglas=auraSiglas(consulta);
- const frags=[];
- for(const t of temas){
-  const {bloques,df}=explBloques(t);const N=bloques.length||1;
-  for(const b of bloques){
-   // Fuera los fragmentos meta sobre el banco/exámenes: no responden dudas.
-   if(/lo que ha caído|corpus primario|detalle de banco|peso en exámenes|ampliación: todos los test/i.test(b.apartado+' '+b.txt.slice(0,60)))continue;
-   let score=0,n=0;
-   for(const w of kw)if(b.ws.has(w)){score+=(kw.expansion&&kw.expansion.has(w)?0.4:1)*(0.5+Math.log(1+N/((df[w]||0)+1)));n++}
-   let nb=0;big.forEach(g=>{if(b.bg.has(g))nb++});
-   score+=nb*3;
-   let sigla=false;
-   if(siglas.length){const nt=explNorm(b.txt);for(const sg of siglas)if(new RegExp('\\b'+sg+'\\b').test(nt)){score+=4;n++;sigla=true}}
-   if(n)frags.push({score,n,nb,sigla,tema:t.tema,titulo:t.titulo,apartado:b.apartado,apartadoId:b.apartadoId,txt:b.txt});
+function auraBuscarUna(consulta,temas,tarjetas,contexto){
+ const a=auraAnalizar(consulta,contexto);
+ const idx=auraIndiceTemario(temas);
+ const cands=[];
+ for(const b of idx.bloques){
+  if(a.ent.tema&&b.tema!==a.ent.tema&&!a.seguimiento)continue;
+  const r=auraPuntuarBloque(b,a,idx);if(r)cands.push(r);
+ }
+ cands.sort((x,y)=>y.score-x.score);
+ // Selección con diversidad: no repetir apartado ni casi el mismo texto.
+ const selF=[];
+ for(const f of cands){
+  if(selF.length>=4)break;
+  const solapa=selF.some(s=>s.tema===f.tema&&s.apartado===f.apartado);
+  const casiIgual=selF.some(s=>s.norm.slice(0,90)===f.norm.slice(0,90));
+  const penaliza=solapa||casiIgual?0.55:1;
+  if(f.score*penaliza<(a.seguimiento?7:selF.length?9:11))continue;
+  if(f.originales<Math.min(2,a.kw.length)&&!a.ent.art&&!a.ent.siglas.length)continue;
+  selF.push(f);
+ }
+ // Tarjetas de datos clave: respuesta corta y directa si encajan.
+ const selT=[];
+ for(const t of (tarjetas||[])){
+  if(a.ent.tema&&t.tema!==a.ent.tema)continue;
+  const toks=new Set(auraTokens(t.frente+' '+t.dorso+' '+t.titulo));
+  let score=0,orig=0;
+  for(const w in a.peso)if(toks.has(w)){score+=a.peso[w]*3;if(a.peso[w]===1)orig++}
+  if(a.ent.art&&new RegExp('art(?:iculo|\\.)?\\s*'+a.ent.art.replace('.','\\.')+'\\b').test(explNorm(t.frente+' '+t.dorso)))score+=12;
+  for(const inten of a.intenciones){const re=AURA_INT_SENAL[inten];if(re&&re.test(explNorm(t.frente+' '+t.dorso)))score+=2}
+  if(score>=8&&orig>=Math.min(2,a.kw.length))selT.push({t,score,orig});
+ }
+ selT.sort((x,y)=>y.score-x.score);
+ // Preguntas relacionadas, sin duplicados de enunciado.
+ const qs=[],vistosQ=new Set();
+ for(const x of auraIndicePreguntas()){
+  if(a.ent.tema&&x.q.tema!==a.ent.tema)continue;
+  let score=0,orig=0;
+  for(const w in a.peso){
+   let sc=0;if(x.en.has(w))sc+=3.4;if(x.ok.has(w))sc+=2.2;else if(x.op.has(w))sc+=0.9;
+   if(sc){score+=sc*a.peso[w];if(a.peso[w]===1)orig++}
+  }
+  if(a.ent.art&&new RegExp('art(?:iculo|\\.)?\\s*'+a.ent.art.replace('.','\\.')+'\\b').test(x.norm))score+=9;
+  for(const sg of a.ent.siglas)if(new RegExp('\\b'+sg+'\\b').test(x.norm))score+=4;
+  if(a.kw.length)score+= (orig/a.kw.length)*5;
+  const claveQ=x.norm.slice(0,110);
+  if(score>=(a.seguimiento?6:a.intenciones.includes('preguntas')?8:11)&&orig>=Math.min(2,a.kw.length)&&!vistosQ.has(claveQ)){
+   vistosQ.add(claveQ);qs.push({q:x.q,score,orig});
   }
  }
- frags.sort((a,b)=>b.score-a.score);
- const minN=kw.length<=1?1:2;
- const buenos=frags.filter(f=>(f.n>=Math.min(3,kw.length)&&f.score>=4)||(f.n>=2&&f.score>=9)||(f.sigla&&f.n>=2&&f.score>=6));
- const selF=[];const vistos=new Set();
- for(const f of buenos){const k=f.tema+'|'+f.apartado;if(vistos.has(k))continue;vistos.add(k);selF.push(f);if(selF.length>=3)break}
- const qs=[];
- for(const x of auraIndicePreguntas()){
-  let score=0,n=0;
-  for(const w of kw){let sc=0;if(x.en.has(w))sc+=3;if(x.ok.has(w))sc+=2;else if(x.op.has(w))sc+=1;if(sc){score+=sc*(kw.expansion&&kw.expansion.has(w)?0.4:1);n++}}
-  if(n>=minN&&score>=(kw.length<=1?3:5))qs.push({q:x.q,score,n});
- }
- qs.sort((a,b)=>b.score-a.score||b.n-a.n);
- return {kw,frags:selF,preguntas:qs.slice(0,5)};
+ qs.sort((x,y)=>y.score-x.score);
+ const mejor=selF[0];
+ const sinDato=(a.intenciones.includes('plazo')&&mejor&&!/\b\d+\s*(dias|meses|anos|horas|semanas|minutos)\b|plazo/.test(mejor.norm))
+  ||(a.intenciones.includes('cantidad')&&mejor&&!/\d/.test(mejor.norm)&&!selT.length);
+ const confianza=sinDato?'baja':!mejor&&!selT.length?'ninguna':
+  (mejor&&mejor.score>=26&&mejor.cobertura>=0.5)||(selT[0]&&selT[0].score>=16)?'alta':
+  (mejor&&mejor.score>=16)||selT.length?'media':'baja';
+ return {a,kw:a.kw,frags:selF,tarjetas:selT.slice(0,3),
+  preguntas:qs.slice(0,a.intenciones.includes('preguntas')?8:5),confianza};
 }
-function auraFrag(f,kw){
- let frag=f.txt;
- if(frag.length>520){
-  const nf=explNorm(frag);let pos=-1;
-  for(const w of kw){const i=nf.indexOf(w);if(i>=0&&(pos<0||i<pos))pos=i}
-  const ini=Math.max(0,(pos<0?0:pos)-160);
-  frag=(ini?'…':'')+frag.slice(ini,ini+520).trim()+'…';
+function auraPartir(consulta){
+ const norm=explNorm(consulta);
+ // Comparación «diferencia entre X e Y»: una búsqueda por lado.
+ const dif=consulta.match(/diferencia(?:s)?\s+entre\s+(.+?)\s+(?:y|e)\s+(.+?)\??$/i);
+ if(dif){
+  const cabeza=dif[1].trim().split(/\s+/)[0];
+  const seg=auraTokens(dif[2]).length<2?cabeza+' '+dif[2]:dif[2];
+  return [{txt:dif[1],etiqueta:dif[1]},{txt:seg,etiqueta:seg}];
  }
- return frag.split(/(\s+)/).map(tok=>{
-  const limpio=tok.replace(/[^a-záéíóúüñ0-9]/gi,'');
-  const stem=limpio?explStem(explNorm(limpio)):'';
-  return kw.includes(stem)?'<mark>'+esc(tok)+'</mark>':esc(tok);
+ let partes=consulta.split(/\?+/).map(x=>x.trim()).filter(x=>x.length>3);
+ if(partes.length<2){
+  const m=consulta.split(/\s+(?:y ademas|ademas|tambien|y tambien)\s+/i).map(x=>x.trim()).filter(Boolean);
+  if(m.length>=2&&m.every(x=>auraTokens(x).length>=2))partes=m;
+ }
+ if(partes.length>=2&&partes.length<=3&&partes.every(x=>auraTokens(x).length>=2))
+  return partes.map(x=>({txt:x,etiqueta:x}));
+ return [{txt:consulta,etiqueta:null}];
+}
+function auraBuscar(consulta,temas,tarjetas){
+ const partes=auraPartir(consulta);
+ const resultados=partes.map((p,i)=>({
+  etiqueta:p.etiqueta,
+  r:auraBuscarUna(p.txt,temas,tarjetas,i===0?auraUltima:null)}));
+ const ultimo=resultados[resultados.length-1].r;
+ if(ultimo.kw.length)auraUltima={kw:ultimo.kw,ent:ultimo.a.ent,consulta};
+ return {partes:resultados,kw:ultimo.kw};
+}
+function auraResaltar(txt,a){
+ return String(txt).split(/(\s+)/).map(tok=>{
+  const limpio=tok.replace(/[^a-záéíóúüñ0-9.,%]/gi,'');
+  const stem=limpio?auraStem(explNorm(limpio)):'';
+  const esDato=/\d/.test(tok)&&(a.intenciones.includes('plazo')||a.intenciones.includes('cantidad')||a.ent.art);
+  return (a.peso[stem]===1||esDato)?'<mark>'+esc(tok)+'</mark>':esc(tok);
  }).join('');
 }
-function auraRespuestaHtml(consulta,r){
- if(!r.kw.length)return `<div class="expl auraans"><span class="ailab">✨ Respuesta generada con IA</span><h3>✨ Aura</h3><p>Pregúntame con alguna palabra clave de tu temario, por ejemplo: «¿cada cuánto se pasa la ITV de una ambulancia?».</p></div>`;
- if(!r.frags.length&&!r.preguntas.length)return `<div class="expl auraans"><span class="ailab">✨ Respuesta generada con IA</span><h3>✨ Aura</h3><p>No he encontrado nada claro en tu temario ni en tus test sobre «${esc(consulta)}», así que no te invento la respuesta. Prueba con otras palabras clave o más concretas (un artículo, un plazo, un órgano…).</p></div>`;
- let h=`<div class="expl auraans"><span class="ailab">✨ Respuesta generada con IA</span><h3>✨ Aura</h3>`;
+function auraFrases(f,a){
+ // Frases/cláusulas literales del fragmento, ordenadas por relevancia.
+ const trozos=f.txt.split(/(?<=[.;:])\s+|\s+—\s+/).map(x=>x.trim()).filter(x=>x.length>=25);
+ const punt=trozos.map(txt=>{
+  const toks=new Set(auraTokens(txt));let score=0;
+  for(const w in a.peso)if(toks.has(w))score+=a.peso[w]*3;
+  if(a.ent.art&&new RegExp('art(?:iculo|\\.)?\\s*'+a.ent.art.replace('.','\\.')+'\\b').test(explNorm(txt)))score+=10;
+  for(const inten of a.intenciones){const re=AURA_INT_SENAL[inten];if(re&&re.test(explNorm(txt)))score+=3}
+  if(txt.length>340)score-=2;
+  return {txt,score};
+ }).filter(x=>x.score>0).sort((x,y)=>y.score-x.score);
+ const sel=[];
+ for(const p of punt){
+  if(sel.some(s=>s.txt.slice(0,60)===p.txt.slice(0,60)))continue;
+  sel.push(p);if(sel.length>=2)break;
+ }
+ return sel.map(x=>x.txt);
+}
+function auraFrag(f,a){
+ let frag=f.txt;
+ if(frag.length>560){
+  const nf=explNorm(frag);let pos=-1;
+  for(const w in a.peso){if(a.peso[w]<1)continue;const i=nf.indexOf(w);if(i>=0&&(pos<0||i<pos))pos=i}
+  const ini=Math.max(0,(pos<0?0:pos)-170);
+  frag=(ini?'…':'')+frag.slice(ini,ini+560).trim()+'…';
+ }
+ return auraResaltar(frag,a);
+}
+function auraUnaHtml(consulta,r,etiqueta){
+ const a=r.a;
+ if(!r.kw.length&&!a.ent.art)return `<p>Pregúntame con alguna palabra clave de tu temario, por ejemplo: «¿cada cuánto se pasa la ITV de una ambulancia?».</p>`;
+ if(!r.frags.length&&!r.tarjetas.length&&!r.preguntas.length)
+  return `<p>No he encontrado nada claro en tu temario ni en tus test sobre «${esc(consulta)}», así que no te invento la respuesta. Prueba con otras palabras clave o más concretas (un artículo, un plazo, un órgano…).</p>`;
+ let h='';
+ if(etiqueta)h+=`<h3 style="margin-top:14px">🔎 ${esc(etiqueta)}</h3>`;
+ if(a.seguimiento)h+=`<p class="mut">Lo busco teniendo en cuenta tu pregunta anterior.</p>`;
+ // Respuesta corta: frases literales, sin redactar datos nuevos.
+ const frases=r.frags.length?auraFrases(r.frags[0],a):[];
+ if(frases.length||r.tarjetas.length){
+  h+=`<p><b>Respuesta corta</b>${r.confianza==='baja'?' <span class="mut">(lo más cercano que he encontrado; compruébalo en el fragmento)</span>':''}:</p>`;
+  if(frases.length)h+=`<blockquote>${frases.map(x=>auraResaltar(x,a)).join(' ')}</blockquote>`;
+  if(r.tarjetas.length)h+=r.tarjetas.map(x=>`<div class="auraq"><div class="tag">Dato clave · Tema ${x.t.tema}</div><p><b>${esc(x.t.frente)}:</b> ${auraResaltar(x.t.dorso,a)}</p></div>`).join('');
+ }
  if(r.frags.length){
-  h+=`<p>Esto es lo que dice tu temario sobre eso:</p>`;
+  h+=`<p>Esto dice tu temario, tal cual:</p>`;
   r.frags.forEach((f,i)=>{
-   h+=`<p class="mut">${i?'También relacionado · ':''}Tema ${f.tema}. ${esc(f.titulo.replace(/^Tema \d+\.\s*/,''))}${f.apartado?' · '+esc(f.apartado):''}</p><blockquote>${auraFrag(f,r.kw)}</blockquote><div class="nav"><button data-aura-tem="${f.tema}" data-aura-ap="${esc(f.apartadoId||'')}">Ver en el temario</button></div>`;
+   h+=`<p class="mut">${i?'También relacionado · ':''}Tema ${f.tema}. ${esc(f.titulo.replace(/^Tema \d+\.\s*/,''))}${f.apartado?' · '+esc(f.apartado):''}</p><blockquote>${auraFrag(f,a)}</blockquote><div class="nav"><button data-aura-tem="${f.tema}" data-aura-ap="${esc(f.apartadoId||'')}">Ver en el temario</button></div>`;
   });
- }else{
+ }else if(!r.tarjetas.length){
   h+=`<p>No he localizado un fragmento claro en tu temario, pero sí preguntas de tus test sobre eso:</p>`;
  }
  if(r.preguntas.length){
@@ -2131,14 +2406,20 @@ function auraRespuestaHtml(consulta,r){
    return `<div class="auraq"><div class="tag">Tema ${q.tema}</div><p${wmAttr(q)}>${wmText(q.enunciado)}</p><p class="auraok">✓ Correcta ${esc(q.correcta)}: ${esc(ok)}</p>${q.fuente?'<p class="mut">'+esc(q.fuente)+'</p>':''}<div class="nav"><button data-aura-q="${esc(q.id)}">Hacer esta pregunta</button></div></div>`;
   }).join('');
  }
- h+=`<p class="ainote">Aura busca solo dentro de la app, en tu temario y en tus test, sin internet. Comprueba siempre el fragmento citado.</p></div>`;
+ return h;
+}
+function auraRespuestaHtml(consulta,r){
+ let h=`<div class="expl auraans"><span class="ailab">✨ Respuesta generada con IA</span><h3>✨ Aura</h3>`;
+ h+=r.partes.map(p=>auraUnaHtml(p.etiqueta||consulta,p.r,p.etiqueta)).join('');
+ h+=`<div class="aurachips"><button data-aura-ej="¿Y qué preguntas han caído sobre eso?">¿Qué preguntas han caído sobre eso?</button><button data-aura-ej="Dame un ejemplo de eso">Dame un ejemplo</button></div>`;
+ h+=`<p class="ainote">Aura busca solo dentro de la app, en tu temario, tus tarjetas y tus test, sin internet. La respuesta corta cita frases literales: comprueba siempre el fragmento.</p></div>`;
  return h;
 }
 function auraScreen(){
  app.innerHTML=`<div class="card qmhero aurahead"><span class="ailab">✨ Respuesta generada con IA</span>
  <h2>✨ Aura</h2>
- <p>Pregúntame lo que quieras y lo busco en tu temario y en tus test, aquí dentro de la app y sin internet. Te cito el fragmento tal cual, con su tema y apartado, y las preguntas relacionadas. Si no lo encuentro, te lo digo: no me lo invento.</p>
- <div class="aurachips">${['¿Qué dice el artículo 43 de la Constitución?','¿Cada cuánto se pasa la ITV de una ambulancia?','¿Qué funciones tiene el celador conductor?'].map(e=>`<button data-aura-ej="${esc(e)}">${esc(e)}</button>`).join('')}</div></div>
+ <p>Pregúntame lo que quieras, como se lo preguntarías a una persona: entiendo plazos, artículos, cifras, siglas y hasta dos o tres preguntas a la vez, y recuerdo de qué estábamos hablando. Busco en tu temario, tus tarjetas y tus test, aquí dentro y sin internet, y te cito el fragmento tal cual. Si no lo encuentro, te lo digo: no me lo invento.</p>
+ <div class="aurachips">${['¿Qué dice el artículo 43 de la Constitución?','¿Cada cuánto se pasa la ITV de una ambulancia?','¿Qué funciones tiene el celador conductor?','Diferencia entre excedencia voluntaria y forzosa'].map(e=>`<button data-aura-ej="${esc(e)}">${esc(e)}</button>`).join('')}</div></div>
  <div id="auraChat"></div>
  <form id="auraForm" class="auraform"><textarea id="auraIn" rows="2" placeholder="Pregúntale a Aura… (ej.: plazo para recurrir, tacógrafo, RCP)" aria-label="Pregunta para Aura"></textarea><button class="primary" id="auraSend" type="submit">Preguntar</button></form>`;
  const chat=$('#auraChat'),inp=$('#auraIn');
@@ -2151,16 +2432,16 @@ function auraScreen(){
     go(()=>{lector(t);setTimeout(()=>{const el=b.dataset.auraAp&&document.getElementById(b.dataset.auraAp);if(el)el.scrollIntoView({block:'start'})},90)},'Tema '+t.tema+' · Temario','temario')})});
   chat.querySelectorAll('[data-aura-q]').forEach(b=>b.onclick=()=>{
    const q=byId()[b.dataset.auraQ];if(q)go(()=>quiz([q],'Tema '+q.tema,S.ans),'Pregunta','temas')});
+  chat.querySelectorAll('[data-aura-ej]').forEach(b=>b.onclick=()=>preguntar(b.dataset.auraEj));
  };
- pintar();
  const preguntar=consulta=>{
   consulta=String(consulta||'').trim();if(!consulta)return;
   auraChat.push({de:'yo',txt:consulta});
-  auraChat.push({de:'aura',html:'<div class="expl auraans"><h3>✨ Aura</h3><p>Buscando en tu temario y en tus test…</p></div>'});
+  auraChat.push({de:'aura',html:'<div class="expl auraans"><h3>✨ Aura</h3><p>Buscando en tu temario, tus tarjetas y tus test…</p></div>'});
   pintar();window.scrollTo(0,document.body.scrollHeight);
   const idx=auraChat.length-1;
-  loadTemario().then(temas=>{
-   const r=auraBuscar(consulta,temas);
+  Promise.all([loadTemario(),loadTarjetas().catch(()=>[])]).then(([temas,tarjetas])=>{
+   const r=auraBuscar(consulta,temas,tarjetas);
    auraChat[idx]={de:'aura',html:auraRespuestaHtml(consulta,r)};
    pintar();
    const els=chat.querySelectorAll('.auramsg');const ult=els[els.length-1];
@@ -2170,6 +2451,7 @@ function auraScreen(){
    pintar();
   });
  };
+ pintar();
  $('#auraForm').onsubmit=e=>{e.preventDefault();const v=inp.value;inp.value='';preguntar(v)};
  inp.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#auraForm').requestSubmit()}};
  app.querySelectorAll('[data-aura-ej]').forEach(b=>b.onclick=()=>preguntar(b.dataset.auraEj));

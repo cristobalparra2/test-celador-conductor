@@ -366,7 +366,7 @@ function wmInvisible(){let bits='';for(const c of wmCode())bits+=parseInt(c,16).
  return '\u2060'+bits.split('').map(b=>b==='1'?'\u200c':'\u200b').join('')+'\u2060'}
 const wmText=t=>esc(t)+wmInvisible();
 const wmAttr=q=>' data-wm="'+wmCode()+'"'+(q&&q.id?' data-wmq="'+esc(q.id)+'"':'');
-const APP_VERSION='1.103';
+const APP_VERSION='1.104';
 const versionLine=()=>'<p class="mut" style="margin-top:4px">Versi\u00f3n de la app: <b>'+APP_VERSION+'</b></p>';
 const wmLine=()=>'<p class="mut" style="margin-top:10px">Marca de agua activa \u00b7\u00b7\u00b7\u00b7\u00b7'+wmCode().slice(-4)+'</p>';
 
@@ -1216,7 +1216,7 @@ function estadisticasScreen(){
 //   arrancar se avisa en pantalla en vez de quedarse mudo.
 // - La primera frase se habla dentro del propio toque (gesto del usuario),
 //   requisito de Safari/iOS; las voces se precargan al abrir y en voiceschanged.
-let audio={chunks:[],i:0,playing:false,paused:false,rate:1,gen:0,token:0,utt:null,voz:null,errores:0,keepAlive:null,watchdog:null,_decir:null};
+let audio={chunks:[],i:0,playing:false,paused:false,rate:1,gen:0,token:0,utt:null,voz:null,errores:0,keepAlive:null,watchdog:null,_decir:null,nativo:false,_ttsId:null,_ttsArrancada:0};
 let vocesCache=[];
 function cargarVoces(){
  if(!('speechSynthesis' in window))return[];
@@ -1263,7 +1263,98 @@ function limpiarTemporizadoresAudio(){
  if(audio.keepAlive){clearInterval(audio.keepAlive);audio.keepAlive=null}
  if(audio.watchdog){clearTimeout(audio.watchdog);audio.watchdog=null}
 }
+
+// ===== Audio nativo en el APK Android (puente AndroidTTS) =====
+// En el APK no se usa speechSynthesis del WebView (se quedaba mudo):
+// habla el motor nativo TextToSpeech de Android y avisa por
+// window.__ttsEvento(id,'start'|'done'|'error',error). En web/PWA/iOS
+// no existe el puente y se sigue con speechSynthesis como hasta ahora.
+function puenteTTS(){
+ try{return (window.AndroidTTS&&typeof window.AndroidTTS.hablar==='function')?window.AndroidTTS:null}catch(e){return null}
+}
+function infoTTS(p){try{return JSON.parse(p.info())}catch(e){return{}}}
+function avisoSinMotorTTS(){
+ audio.playing=false;audio.paused=false;audio.nativo=false;
+ limpiarTemporizadoresAudio();actualizarBotonesAudio();
+ const msg='Este móvil no tiene un motor de texto a voz funcionando. Instala o activa «Servicios de voz de Google» y el español en Ajustes > Accesibilidad > Texto a voz, y vuelve a dar a Escuchar.';
+ estadoAudio(msg);alert(msg);
+}
+window.__ttsEvento=function(id,tipo,err){
+ if(!audio.nativo||!audio.playing||audio.paused)return;
+ if(id!==audio._ttsId)return;
+ if(tipo==='start'){audio.errores=0;audio._ttsArrancada=audio.token;return}
+ if(tipo==='done'){audio.i++;if(audio._decir)audio._decir();return}
+ if(tipo==='error'){
+  if(err==='sin-motor'){avisoSinMotorTTS();return}
+  audio.errores++;
+  if(audio.errores>=3){
+   audio.playing=false;audio.paused=false;limpiarTemporizadoresAudio();actualizarBotonesAudio();
+   estadoAudio('La voz del móvil ha fallado varias veces. Revisa el volumen multimedia y el motor de texto a voz en Ajustes > Accesibilidad > Texto a voz.');
+   return;
+  }
+  audio.i++;if(audio._decir)audio._decir();
+ }
+};
+function hablarNativo(p,texto){
+ const gen=++audio.gen;audio.token++;
+ limpiarTemporizadoresAudio();
+ try{p.parar()}catch(e){}
+ audio.chunks=trocear(texto);audio.i=0;audio.errores=0;audio.nativo=true;
+ if(!audio.chunks.length){audio.nativo=false;estadoAudio('No hay texto que leer en esta pantalla.');return}
+ const info=infoTTS(p);
+ if(info.fallo){avisoSinMotorTTS();return}
+ if(info.listo&&info.espanol)estadoAudio('Voz del móvil'+(info.voz?': '+info.voz:'')+' (español)');
+ else if(info.listo)estadoAudio('Este móvil no tiene voz en español instalada: lo leo con la voz por defecto. Puedes instalar el español en Ajustes > Accesibilidad > Texto a voz.');
+ else estadoAudio('Preparando la voz del móvil…');
+ audio.playing=true;audio.paused=false;
+ actualizarBotonesAudio();
+ const decir=()=>{
+  if(gen!==audio.gen||audio.paused||!audio.playing)return;
+  if(audio.i>=audio.chunks.length){
+   audio.playing=false;audio.paused=false;audio.nativo=false;audio._ttsId=null;
+   limpiarTemporizadoresAudio();estadoAudio('');actualizarBotonesAudio();return;
+  }
+  const miToken=++audio.token;
+  const id=gen+'-'+miToken;
+  audio._ttsId=id;audio._ttsArrancada=0;
+  let r;
+  try{r=p.hablar(audio.chunks[audio.i],audio.rate,id)}catch(e){r='error:puente'}
+  if(r==='error:sin-motor'){avisoSinMotorTTS();return}
+  if(r&&r.indexOf('error:')===0){
+   audio.errores++;
+   if(audio.errores>=3){
+    audio.playing=false;audio.paused=false;limpiarTemporizadoresAudio();actualizarBotonesAudio();
+    estadoAudio('La voz del móvil no ha arrancado. Revisa el volumen multimedia y el motor de texto a voz en Ajustes > Accesibilidad > Texto a voz.');
+    return;
+   }
+   audio.i++;decir();return;
+  }
+  // Vigilancia: si el motor no avisa ni suena, reintento y aviso claro.
+  let esperas=0,reintentado=false;
+  const vigilar=()=>{
+   if(audio.watchdog)clearTimeout(audio.watchdog);
+   audio.watchdog=setTimeout(()=>{
+    if(gen!==audio.gen||miToken!==audio.token||audio.paused||!audio.playing)return;
+    let sonando=false;try{sonando=!!p.hablando()}catch(e){}
+    if(sonando){vigilar();return} // sigue hablando: espera al aviso de fin
+    if(audio._ttsArrancada===miToken){audio.i++;decir();return} // acabó sin avisar
+    const inf=infoTTS(p);
+    if(inf.fallo){avisoSinMotorTTS();return}
+    if(!inf.listo&&esperas<6){esperas++;vigilar();return} // motor arrancando
+    if(!reintentado){reintentado=true;try{p.parar()}catch(e){}decir();return}
+    audio.playing=false;audio.paused=false;limpiarTemporizadoresAudio();actualizarBotonesAudio();
+    estadoAudio('No he conseguido que suene la voz de este móvil. Revisa el volumen multimedia y que haya un motor de texto a voz con español en Ajustes > Accesibilidad > Texto a voz.');
+   },5000);
+  };
+  vigilar();
+ };
+ audio._decir=decir;
+ decir(); // dentro del toque, como en web
+}
 function hablar(texto){
+ const puente=puenteTTS();
+ if(puente){hablarNativo(puente,texto);return}
+ audio.nativo=false;
  if(!('speechSynthesis' in window)){
   estadoAudio('Este dispositivo no tiene síntesis de voz disponible.');
   alert('Este dispositivo no tiene síntesis de voz disponible.');return;
@@ -1340,20 +1431,23 @@ function hablar(texto){
  decir(); // dentro del toque: Safari/iOS exige gesto del usuario
 }
 function pausarAudio(){
- if(!('speechSynthesis' in window)||!audio.playing)return;
+ if(!audio.playing)return;
+ if(!audio.nativo&&!('speechSynthesis' in window))return;
  if(audio.paused){ // continuar: relee el trozo actual (resume() no es fiable en Android)
   audio.paused=false;actualizarBotonesAudio();
   if(audio._decir)audio._decir();
  }else{
   audio.paused=true;audio.token++; // invalida los avisos de la frase cancelada
-  try{speechSynthesis.cancel()}catch(e){}
+  if(audio.nativo){const p=puenteTTS();if(p)try{p.parar()}catch(e){}}
+  else try{speechSynthesis.cancel()}catch(e){}
   actualizarBotonesAudio();
  }
 }
 function pararAudio(){
  audio.gen++;audio.token++;
- audio.playing=false;audio.paused=false;audio.chunks=[];audio.i=0;audio.utt=null;
+ audio.playing=false;audio.paused=false;audio.chunks=[];audio.i=0;audio.utt=null;audio._ttsId=null;
  limpiarTemporizadoresAudio();
+ if(audio.nativo){const p=puenteTTS();if(p)try{p.parar()}catch(e){}audio.nativo=false}
  if('speechSynthesis' in window)try{speechSynthesis.cancel()}catch(e){}
  estadoAudio('');actualizarBotonesAudio();
 }
@@ -1361,7 +1455,8 @@ function cambiarVelocidadAudio(v){
  audio.rate=v||1;
  if(audio.playing&&!audio.paused&&audio._decir){ // se nota al momento, no en la frase siguiente
   audio.token++;
-  try{speechSynthesis.cancel()}catch(e){}
+  if(audio.nativo){const p=puenteTTS();if(p)try{p.parar()}catch(e){}}
+  else try{speechSynthesis.cancel()}catch(e){}
   audio._decir();
  }
 }

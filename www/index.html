@@ -241,8 +241,17 @@ textarea{font:inherit;width:100%;padding:12px;border-radius:14px;background:var(
  .seguir{min-height:56px;padding:12px 18px}
  .bottom button{padding:4px 2px}.bottom svg{width:20px;height:20px}
 }
+/* Indicador discreto de sincronización en cabecera */
+header h1{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.syncbadge{display:none;align-items:center;gap:6px;background:var(--card);border:1px solid var(--bd);box-shadow:var(--sh);border-radius:999px;padding:7px 11px;font-size:12px;font-weight:800;color:var(--mut);white-space:nowrap;flex:0 0 auto}
+.syncbadge.on{display:inline-flex}
+.syncbadge .sdot{width:9px;height:9px;border-radius:50%;background:var(--gr);flex:0 0 auto}
+.syncbadge.busy{color:var(--grd)}.syncbadge.busy .sdot{animation:sdotpulse 1s ease-in-out infinite}
+.syncbadge.pend{color:var(--amber)}.syncbadge.pend .sdot{background:#f08c00}
+@keyframes sdotpulse{50%{opacity:.25;transform:scale(.75)}}
+@media (max-width:560px){.syncbadge{padding:6px 8px;font-size:11px}.syncbadge .stxt{max-width:112px;overflow:hidden;text-overflow:ellipsis}}
 </style></head><body>
-<header><img id="logo" src="logo.png" alt="Logotipo"><button id="back" style="display:none">← Atrás</button><h1 id="ttl">Test Celador Conductor</h1><button class="icobtn" id="search" aria-label="Buscar"></button><button class="icobtn" id="dark" aria-label="Modo oscuro"></button><button class="icobtn" id="profile" aria-label="Cuenta e inicio de sesión"></button></header>
+<header><img id="logo" src="logo.png" alt="Logotipo"><button id="back" style="display:none">← Atrás</button><h1 id="ttl">Test Celador Conductor</h1><button class="icobtn" id="search" aria-label="Buscar"></button><button class="icobtn" id="dark" aria-label="Modo oscuro"></button><span id="syncBadge" class="syncbadge" role="status" aria-live="polite"><span class="sdot"></span><span class="stxt"></span></span><button class="icobtn" id="profile" aria-label="Cuenta e inicio de sesión"></button></header>
 <main id="app">Cargando preguntas…</main><nav class="bottom" id="bottom"></nav>
 <script src="data/preguntas.js"></script><script src="data/examenes.js"></script><script src="data/derogadas-sindicatos.js"></script><script src="data/anuladas-por-tema.js"></script><script src="data/previsibles.js"></script><script src="sync-config.js"></script>
 <script>
@@ -274,6 +283,8 @@ const wmLine=()=>'<p class="mut" style="margin-top:10px">Marca de agua activa \u
 let D={}, stack=[];
 let S=JSON.parse(localStorage.getItem('tcc')||'{"ans":{},"prev":{},"exam":{},"sessions":[]}');
 S.fav=S.fav||{};S.notas=S.notas||{};S.cards=S.cards||{};S.metaSemanal=S.metaSemanal&&S.metaSemanal.n?S.metaSemanal:{n:250,ts:0};
+// Primero siempre en local (síncrono): aunque se cierre la app justo después,
+// la respuesta queda guardada y marcada pendiente hasta que suba.
 const save=()=>{localStorage.setItem('tcc',JSON.stringify(S));if(typeof markDirty==='function')markDirty()};
 if(localStorage.getItem('tcc-dark')==='1')document.body.classList.add('dark');
 $('#search').onclick=()=>routes.buscar();
@@ -286,7 +297,7 @@ $('#search').innerHTML=ic('search');$('#dark').innerHTML=ic('moon');$('#profile'
 const NAV=[['inicio','home','Inicio'],['temas','book','Temas'],['temario','layers','Temario'],['examenes','doc','Exámenes']];
 function bottomNav(title){$('#bottom').innerHTML=NAV.map(n=>`<button data-nav="${n[0]}" class="${(n[0]==='inicio'&&stack.length===1)||(title.startsWith(n[2])||(n[0]==='temario'&&title.includes('· Temario')))?'on':''}">${ic(n[1])}${n[2]}</button>`).join('');
  $('#bottom').querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{const k=b.dataset.nav;if(k==='inicio'){stack=[stack[0]];history.pushState({},'');render()}else routes[k]()})}
-function render(){const cur=stack[stack.length-1];bottomNav(cur.title);$('#ttl').textContent=cur.title;const home1=stack.length===1;$('#ttl').style.display=home1?'none':'';$('#logo').style.display=home1?'none':'';$('#back').style.display=stack.length>1?'':'none';app.innerHTML='';if(typeof pararAudio==='function')pararAudio();cur.fn();if(typeof updateProfileIcon==='function')updateProfileIcon();window.scrollTo(0,0)}
+function render(){const cur=stack[stack.length-1];bottomNav(cur.title);$('#ttl').textContent=cur.title;const home1=stack.length===1;$('#ttl').style.display=home1?'none':'';$('#logo').style.display=home1?'none':'';$('#back').style.display=stack.length>1?'':'none';app.innerHTML='';if(typeof pararAudio==='function')pararAudio();cur.fn();if(typeof updateProfileIcon==='function')updateProfileIcon();if(typeof updateSyncBadge==='function')updateSyncBadge();window.scrollTo(0,0)}
 $('#back').onclick=()=>history.back();
 window.onpopstate=()=>{if(stack.length>1){stack.pop();render()}};
 const practicables=()=>D.banco.temas.flatMap(t=>t.preguntas.filter(q=>!q.defectuosa));
@@ -508,11 +519,35 @@ const SYNC_CFG=(typeof window!=='undefined'&&window.SYNC_CONFIG)||{};
 const syncConfigured=()=>!!(SYNC_CFG.supabaseUrl&&SYNC_CFG.supabaseAnonKey&&SYNC_CFG.supabaseUrl.startsWith('https://')&&SYNC_CFG.supabaseAnonKey.length>20);
 let auth=null;try{auth=JSON.parse(localStorage.getItem('tcc-auth')||'null')}catch(e){auth=null}
 let syncStatus=localStorage.getItem('tcc-sync-status')||'';
-let syncBusy=false,syncTimer=null,lastSyncTry=0;
-function setSyncStatus(t){syncStatus=t;try{localStorage.setItem('tcc-sync-status',t)}catch(e){}const el=document.querySelector('#syncStatus');if(el)el.textContent=t}
+let syncBusy=false,syncAgain=false,syncTimer=null,lastSyncTry=0,syncGen=0,syncRetryDelay=20000;
+function isDirty(){try{return localStorage.getItem('tcc-dirty')==='1'}catch(e){return false}}
+function updateSyncBadge(){
+ const el=document.querySelector('#syncBadge');if(!el)return;
+ if(!syncConfigured()||!auth){el.className='syncbadge';return}
+ const off=typeof navigator!=='undefined'&&navigator.onLine===false;
+ let cls='syncbadge on',txt='Sincronizado';
+ if(syncBusy){cls+=' busy';txt='Sincronizando…'}
+ else if(isDirty()&&off){cls+=' pend';txt='Pendiente sin internet'}
+ else if(isDirty()){cls+=' pend';txt='Pendiente de sincronizar'}
+ el.className=cls;
+ const t=el.querySelector('.stxt');if(t)t.textContent=txt;
+ el.title=syncStatus||txt;
+}
+function setSyncStatus(t){syncStatus=t;try{localStorage.setItem('tcc-sync-status',t)}catch(e){}const el=document.querySelector('#syncStatus');if(el)el.textContent=t;updateSyncBadge()}
 function saveAuth(){if(auth)localStorage.setItem('tcc-auth',JSON.stringify(auth));else localStorage.removeItem('tcc-auth')}
-function markDirty(){try{localStorage.setItem('tcc-dirty','1')}catch(e){}
- if(syncConfigured()&&auth){clearTimeout(syncTimer);syncTimer=setTimeout(()=>syncNow(),2500)}}
+function markDirty(){
+ syncGen++;
+ try{localStorage.setItem('tcc-dirty','1')}catch(e){}
+ if(!syncConfigured()||!auth){updateSyncBadge();return}
+ if(typeof navigator!=='undefined'&&navigator.onLine===false){
+  setSyncStatus('Pendiente sin internet: tu progreso está guardado en este dispositivo y se subirá solo al volver la conexión.');
+  return;
+ }
+ // Inmediato, sin espera: cada respuesta (banco, exámenes, previsibles,
+ // simulacro, fallos, tarjetas, favoritos y notas) sube en cuanto se
+ // guarda en local. Si ya hay una subida en marcha, syncNow encadena otra.
+ syncNow();
+}
 function mergeProgress(local,remote){
  const out={ans:{},prev:{},exam:{},sessions:[],last:null,lastTs:0,fav:{},notas:{},cards:{},metaSemanal:{n:250,ts:0}};
  for(const k of ['ans','prev','exam']){
@@ -562,24 +597,66 @@ async function ensureToken(){
  const d=await sbFetch('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:JSON.stringify({refresh_token:auth.refresh_token})});
  return storeSession(d);
 }
+function aplicarFusion(remote){
+ // Fusiona sobre el mismo objeto S y los mismos subobjetos (ans/prev/exam…):
+ // la pantalla de test guarda una referencia al almacén y, si se sustituyera
+ // el objeto, la siguiente respuesta escribiría en el viejo y se perdería.
+ const antes=JSON.stringify(S);
+ const merged=mergeProgress(S,remote);
+ for(const k of ['ans','prev','exam','fav','notas','cards']){
+  if(!S[k])S[k]={};
+  for(const id of Object.keys(S[k]))if(!(id in merged[k]))delete S[k][id];
+  Object.assign(S[k],merged[k]);
+ }
+ S.sessions=merged.sessions;S.last=merged.last;S.lastTs=merged.lastTs;S.metaSemanal=merged.metaSemanal;
+ localStorage.setItem('tcc',JSON.stringify(S));
+ return JSON.stringify(S)!==antes;
+}
 async function syncNow(manual){
- if(!syncConfigured()||!auth||syncBusy)return;
- if(typeof navigator!=='undefined'&&navigator.onLine===false){setSyncStatus('Sin conexión: se sincronizará al volver internet.');return}
- syncBusy=true;lastSyncTry=Date.now();
+ if(!syncConfigured()||!auth){updateSyncBadge();return}
+ if(typeof navigator!=='undefined'&&navigator.onLine===false){
+  if(isDirty())setSyncStatus('Pendiente sin internet: tu progreso está guardado en este dispositivo y se subirá solo al volver la conexión.');
+  updateSyncBadge();return;
+ }
+ if(syncBusy){syncAgain=true;updateSyncBadge();return}
+ syncBusy=true;clearTimeout(syncTimer);
+ let fallo=false;
  try{
-  setSyncStatus('Sincronizando…');
-  await ensureToken();
-  const rows=await sbFetch('/rest/v1/progreso?select=datos,actualizado_en&user_id=eq.'+encodeURIComponent(auth.user.id));
-  const remote=rows&&rows[0]?(rows[0].datos||rows[0].data):null;
-  if(remote){S=mergeProgress(S,remote);localStorage.setItem('tcc',JSON.stringify(S))}
-  await sbFetch('/rest/v1/progreso',{method:'POST',headers:{'Prefer':'resolution=merge-duplicates,return=minimal'},
-   body:JSON.stringify({user_id:auth.user.id,datos:S,actualizado_en:new Date().toISOString()})});
-  localStorage.removeItem('tcc-dirty');
-  setSyncStatus('Sincronizado el '+new Date().toLocaleString('es-ES'));
-  if(typeof stack!=='undefined'&&stack.length===1&&typeof render==='function')render();
+  do{
+   syncAgain=false;lastSyncTry=Date.now();
+   setSyncStatus('Sincronizando…');
+   await ensureToken();
+   const rows=await sbFetch('/rest/v1/progreso?select=datos,actualizado_en&user_id=eq.'+encodeURIComponent(auth.user.id),{keepalive:true});
+   const remote=rows&&rows[0]?(rows[0].datos||rows[0].data):null;
+   const cambioRemoto=remote?aplicarFusion(remote):false;
+   const genFoto=syncGen;
+   const cuerpo=JSON.stringify({user_id:auth.user.id,datos:S,actualizado_en:new Date().toISOString()});
+   // keepalive solo con cuerpos pequeños (límite del navegador ~64 KB):
+   // ayuda a que la subida termine aunque se cierre la app justo después.
+   await sbFetch('/rest/v1/progreso',{method:'POST',headers:{'Prefer':'resolution=merge-duplicates,return=minimal'},
+    body:cuerpo,keepalive:cuerpo.length<50000});
+   if(syncGen===genFoto){
+    try{localStorage.removeItem('tcc-dirty')}catch(e){}
+    syncRetryDelay=20000;
+    setSyncStatus('Sincronizado el '+new Date().toLocaleString('es-ES'));
+   }else{
+    // Han llegado respuestas mientras subía: otra vuelta inmediata con todo,
+    // sin dar por sincronizado lo que aún no ha subido.
+    syncAgain=true;
+   }
+   if(cambioRemoto&&typeof stack!=='undefined'&&stack.length===1&&typeof render==='function')render();
+  }while(syncAgain&&(typeof navigator==='undefined'||navigator.onLine!==false));
  }catch(e){
-  setSyncStatus('No se pudo sincronizar ('+(e&&e.message||e)+'). Tu progreso sigue guardado en este dispositivo y se reintentará.');
- }finally{syncBusy=false}
+  fallo=true;
+  setSyncStatus('Pendiente de sincronizar ('+(e&&e.message||e)+'). Tu progreso sigue guardado en este dispositivo y se reintentará solo.');
+  if(isDirty()){clearTimeout(syncTimer);syncTimer=setTimeout(()=>syncNow(),syncRetryDelay);syncRetryDelay=Math.min(syncRetryDelay*2,120000)}
+ }finally{
+  syncBusy=false;
+  if(isDirty()&&typeof navigator!=='undefined'&&navigator.onLine===false)
+   setSyncStatus('Pendiente sin internet: tu progreso está guardado en este dispositivo y se subirá solo al volver la conexión.');
+  updateSyncBadge();
+  if(!fallo&&syncAgain)syncNow();
+ }
 }
 function authErrorEs(m){
  m=String(m||'');
@@ -627,7 +704,7 @@ function cuentaHtml(){
  if(!syncConfigured())return `<div class="card"><h2>Cuenta y sincronización</h2>
   <p>Falta conectar el servidor gratuito (Supabase) para compartir tu progreso entre el iPhone y el Android. Mientras tanto, todo se guarda en este dispositivo como hasta ahora.</p>${wmLine()}</div>`;
  if(auth)return `<div class="card"><h2>Cuenta y sincronización</h2>
-  <p>Sesión iniciada como <b>${esc(auth.user.email||'')}</b>. Tu progreso se sincroniza solo, también al volver internet si estudias sin conexión.</p>
+  <p>Sesión iniciada como <b>${esc(auth.user.email||'')}</b>. Cada respuesta se sincroniza al momento; si estudias sin internet queda pendiente y sube sola al volver la conexión. En la cabecera ves si está sincronizando, sincronizado o pendiente.</p>
   <p class="mut" id="syncStatus">${esc(syncStatus)}</p>
   <div class="nav"><button id="accSync">Sincronizar ahora</button><button id="accOut">Cerrar sesión</button></div>${wmLine()}</div>`;
  return `<div class="card"><h2>Cuenta y sincronización</h2>
@@ -645,7 +722,13 @@ function bindCuenta(){
 }
 if(typeof window!=='undefined'){
  window.addEventListener('online',()=>syncNow());
- document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastSyncTry>30000)syncNow()});
+ window.addEventListener('offline',()=>{
+  if(isDirty())setSyncStatus('Pendiente sin internet: tu progreso está guardado en este dispositivo y se subirá solo al volver la conexión.');
+  updateSyncBadge()});
+ document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){if(isDirty())syncNow()}
+  else if(isDirty()||Date.now()-lastSyncTry>30000)syncNow()});
+ window.addEventListener('pagehide',()=>{if(isDirty())syncNow()});
 }
 /*SYNC-END*/
 

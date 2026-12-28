@@ -940,7 +940,7 @@ function lector(t,busca){
   <div class="audiobar"><button class="primary" id="auPlay">${ic('vol')}Escuchar tema</button>
   <button id="auPause" disabled>${ic('pause')}Pausa</button><button id="auStop" disabled>${ic('stop')}Parar</button>
   <select id="auRate" aria-label="Velocidad de lectura"><option value="0.85">0,85×</option><option value="1" selected>1×</option><option value="1.15">1,15×</option><option value="1.3">1,3×</option></select>
-  <span class="mut">Voz del dispositivo, sin internet. En cada apartado puedes escuchar solo ese apartado.</span></div>
+  <span class="mut">Voz del dispositivo, sin internet. En cada apartado puedes escuchar solo ese apartado.</span><span class="mut" id="auEstado" role="status" aria-live="polite"></span></div>
   <details><summary>Índice de apartados (${t.apartados.length})</summary><div class="indice">`+
   t.apartados.map(a=>`<button class="${a.nivel===3?'n3':''}" data-ap="${a.id}">${esc(a.titulo)}</button>`).join('')+
   `</div></details><article class="lector" id="lec" style="font-size:${fs}px">${t.html}</article>
@@ -951,7 +951,7 @@ function lector(t,busca){
  $('#auPlay').onclick=()=>hablar(lec.innerText);
  $('#auPause').onclick=pausarAudio;
  $('#auStop').onclick=pararAudio;
- $('#auRate').onchange=e=>{audio.rate=+e.target.value};
+ $('#auRate').onchange=e=>cambiarVelocidadAudio(+e.target.value);
  inyectarBotonesApartados(t,lec);
  app.querySelectorAll('[data-ap]').forEach(b=>b.onclick=()=>{
   const el=document.getElementById(b.dataset.ap);if(el)el.scrollIntoView({behavior:'smooth'})});
@@ -1173,61 +1173,171 @@ function estadisticasScreen(){
 }
 
 // ===== Audio del temario (voz del dispositivo) =====
-let audio={chunks:[],i:0,playing:false,paused:false,rate:1};
-function trocear(texto){
- const limpio=String(texto||'').replace(/\s+/g,' ').trim();
- const frases=limpio.match(/[^.!?:;]+[.!?:;]?/g)||[limpio];
- const out=[];let cur='';
- for(const f of frases){
-  if((cur+' '+f).length>220&&cur){out.push(cur.trim());cur=f}
-  else cur+=' '+f;
- }
- if(cur.trim())out.push(cur.trim());
- return out.filter(Boolean);
+// Arreglo 28-12-2026: Cristobal daba a Escuchar y no se oía. Causas tratadas:
+// - Si el dispositivo no tiene voz en español, forzar lang='es-ES' hace que
+//   Android devuelva error (language-unavailable) y el código anterior saltaba
+//   todos los trozos en silencio. Ahora se avisa y se lee con la voz por defecto.
+// - La utterance se guarda en audio.utt para que el navegador no la recoja
+//   (Chrome la corta si pierde la referencia).
+// - Pausa/continuar de speechSynthesis falla en Android: la pausa cancela y
+//   continuar relee el trozo actual.
+// - Vigilancia: si al dar a escuchar no arranca (speak perdido tras cancel en
+//   Android WebView), se reintenta una vez sin voz forzada y si sigue sin
+//   arrancar se avisa en pantalla en vez de quedarse mudo.
+// - La primera frase se habla dentro del propio toque (gesto del usuario),
+//   requisito de Safari/iOS; las voces se precargan al abrir y en voiceschanged.
+let audio={chunks:[],i:0,playing:false,paused:false,rate:1,gen:0,token:0,utt:null,voz:null,errores:0,keepAlive:null,watchdog:null,_decir:null};
+let vocesCache=[];
+function cargarVoces(){
+ if(!('speechSynthesis' in window))return[];
+ try{const vs=speechSynthesis.getVoices();if(vs&&vs.length)vocesCache=vs}catch(e){}
+ return vocesCache;
 }
 function vozEspanol(){
- try{const vs=speechSynthesis.getVoices();
-  return vs.find(v=>/^es[-_]ES/i.test(v.lang))||vs.find(v=>/^es/i.test(v.lang))||null}catch(e){return null}
+ const vs=vocesCache.length?vocesCache:cargarVoces();
+ return vs.find(v=>/^es[-_]ES/i.test(v.lang||''))||
+        vs.find(v=>/^es([-_]|$)/i.test(v.lang||''))||
+        vs.find(v=>/espa[nñ]ol|spanish/i.test(v.name||''))||null;
+}
+function estadoAudio(msg){const el=$('#auEstado');if(el)el.textContent=msg||''}
+function trocear(texto){
+ const limpio=String(texto||'')
+  .replace(/Escuchar\s+(Mi nota ✓|Nota)/g,' ')
+  .replace(/[★🔊✎|#*_>`~]/g,' ')
+  .replace(/\s+/g,' ').trim();
+ if(!limpio)return[];
+ const frases=limpio.match(/[^.!?:;]+[.!?:;]?/g)||[limpio];
+ const out=[];let cur='';
+ const meter=t=>{ // trozos de <=180: ni Android ni iOS cortan frases así
+  t=t.trim();if(!t)return;
+  while(t.length>180){
+   let corte=t.lastIndexOf(' ',180);if(corte<60)corte=180;
+   out.push(t.slice(0,corte).trim());t=t.slice(corte).trim();
+  }
+  if(t)out.push(t);
+ };
+ for(const f of frases){
+  if((cur+' '+f).length>180&&cur){meter(cur);cur=f}
+  else cur+=' '+f;
+ }
+ meter(cur);
+ return out.filter(Boolean);
 }
 function actualizarBotonesAudio(){
  const pa=$('#auPause'),st=$('#auStop'),pl=$('#auPlay');
  if(pa){pa.disabled=!audio.playing;pa.innerHTML=ic(audio.paused?'play':'pause')+(audio.paused?'Continuar':'Pausa')}
  if(st)st.disabled=!audio.playing;
- if(pl)pl.innerHTML=ic('vol')+(audio.playing?'Escuchando…':'Escuchar tema');
+ if(pl)pl.innerHTML=ic('vol')+(audio.playing?(audio.paused?'En pausa':'Escuchando…'):'Escuchar tema');
+}
+function limpiarTemporizadoresAudio(){
+ if(audio.keepAlive){clearInterval(audio.keepAlive);audio.keepAlive=null}
+ if(audio.watchdog){clearTimeout(audio.watchdog);audio.watchdog=null}
 }
 function hablar(texto){
- if(!('speechSynthesis' in window)){alert('Este dispositivo no tiene síntesis de voz disponible.');return}
- pararAudio();
- audio.chunks=trocear(texto);audio.i=0;
- if(!audio.chunks.length)return;
+ if(!('speechSynthesis' in window)){
+  estadoAudio('Este dispositivo no tiene síntesis de voz disponible.');
+  alert('Este dispositivo no tiene síntesis de voz disponible.');return;
+ }
+ const gen=++audio.gen;audio.token++;
+ limpiarTemporizadoresAudio();
+ try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel()}catch(e){}
+ audio.chunks=trocear(texto);audio.i=0;audio.errores=0;
+ if(!audio.chunks.length){estadoAudio('No hay texto que leer en esta pantalla.');return}
+ const voces=cargarVoces();
+ audio.voz=vozEspanol();
+ if(audio.voz)estadoAudio('Voz: '+audio.voz.name);
+ else if(voces.length)estadoAudio('Este dispositivo no tiene voz en español instalada: lo leo con la voz por defecto. Puedes instalarla en los ajustes de texto a voz del móvil.');
+ else estadoAudio('Cargando la voz del dispositivo…');
  audio.playing=true;audio.paused=false;
  actualizarBotonesAudio();
- const siguiente=()=>{
-  if(!audio.playing)return;
-  if(audio.i>=audio.chunks.length){audio.playing=false;audio.paused=false;actualizarBotonesAudio();return}
+ const decir=()=>{
+  if(gen!==audio.gen||audio.paused||!audio.playing)return;
+  if(audio.i>=audio.chunks.length){
+   audio.playing=false;audio.paused=false;audio.utt=null;
+   limpiarTemporizadoresAudio();estadoAudio('');actualizarBotonesAudio();return;
+  }
+  const miToken=++audio.token;
   const u=new SpeechSynthesisUtterance(audio.chunks[audio.i]);
-  u.lang='es-ES';const v=vozEspanol();if(v)u.voice=v;u.rate=audio.rate;
-  u.onend=()=>{if(audio.playing&&!audio.paused){audio.i++;siguiente()}};
-  u.onerror=e=>{if(audio.playing&&e.error!=='canceled'&&e.error!=='interrupted'){audio.i++;siguiente()}};
-  speechSynthesis.speak(u);
+  audio.utt=u; // referencia viva: sin ella Chrome puede cortar la lectura
+  if(audio.voz){u.voice=audio.voz;u.lang=audio.voz.lang||'es-ES'}
+  else if(!vocesCache.length)u.lang='es-ES'; // voces aún sin cargar: que elija el sistema
+  // con voces cargadas pero ninguna en español no se fuerza el idioma:
+  // forzarlo es lo que dejaba la app muda en Android
+  u.rate=audio.rate;
+  let arrancada=false;
+  u.onstart=()=>{arrancada=true;audio.errores=0};
+  u.onend=()=>{if(miToken!==audio.token||gen!==audio.gen||audio.paused)return;audio.i++;decir()};
+  u.onerror=e=>{
+   if(miToken!==audio.token||gen!==audio.gen||audio.paused)return;
+   const err=(e&&e.error)||'';
+   if(err==='canceled'||err==='interrupted')return;
+   if(!u._reintento&&(err==='language-unavailable'||err==='voice-unavailable'||err==='synthesis-failed'||err==='audio-busy')){
+    u._reintento=true;audio.voz=null;
+    estadoAudio('La voz en español no respondió: sigo con la voz por defecto del dispositivo.');
+    setTimeout(()=>{if(gen===audio.gen&&!audio.paused)decir()},200);return;
+   }
+   audio.errores++;
+   if(audio.errores>=3){
+    audio.playing=false;audio.paused=false;limpiarTemporizadoresAudio();actualizarBotonesAudio();
+    estadoAudio('La voz del dispositivo ha fallado varias veces. Revisa el volumen y el motor de texto a voz en los ajustes del móvil.');
+    return;
+   }
+   audio.i++;decir();
+  };
+  try{speechSynthesis.speak(u)}catch(e){}
+  try{speechSynthesis.resume()}catch(e){} // desatasca el estado pausado de Chrome/Android
+  if(audio.watchdog)clearTimeout(audio.watchdog);
+  audio.watchdog=setTimeout(()=>{
+   if(gen!==audio.gen||audio.paused||!audio.playing||arrancada)return;
+   let hablando=false;
+   try{hablando=speechSynthesis.speaking||speechSynthesis.pending}catch(e){}
+   if(hablando)return;
+   if(!u._reintento){ // speak perdido (p. ej. tras cancel en WebView): reintento sin voz forzada
+    u._reintento=true;audio.voz=null;audio.token++;
+    try{speechSynthesis.cancel()}catch(e){}
+    decir();
+   }else{
+    audio.playing=false;audio.paused=false;limpiarTemporizadoresAudio();actualizarBotonesAudio();
+    estadoAudio('No he conseguido que suene la voz de este dispositivo. Revisa el volumen multimedia y que haya un motor de texto a voz instalado (en Android: Ajustes > Accesibilidad > Texto a voz).');
+   }
+  },2500);
  };
- audio._siguiente=siguiente;
- siguiente();
+ audio._decir=decir;
+ // Chrome corta lecturas largas dejándolas en pausa: recordatorio periódico
+ audio.keepAlive=setInterval(()=>{
+  if(gen===audio.gen&&audio.playing&&!audio.paused){try{speechSynthesis.resume()}catch(e){}}
+ },9000);
+ decir(); // dentro del toque: Safari/iOS exige gesto del usuario
 }
 function pausarAudio(){
  if(!('speechSynthesis' in window)||!audio.playing)return;
- if(audio.paused){audio.paused=false;speechSynthesis.resume()}
- else{audio.paused=true;speechSynthesis.pause()}
- actualizarBotonesAudio();
+ if(audio.paused){ // continuar: relee el trozo actual (resume() no es fiable en Android)
+  audio.paused=false;actualizarBotonesAudio();
+  if(audio._decir)audio._decir();
+ }else{
+  audio.paused=true;audio.token++; // invalida los avisos de la frase cancelada
+  try{speechSynthesis.cancel()}catch(e){}
+  actualizarBotonesAudio();
+ }
 }
 function pararAudio(){
- audio.playing=false;audio.paused=false;audio.chunks=[];audio.i=0;
+ audio.gen++;audio.token++;
+ audio.playing=false;audio.paused=false;audio.chunks=[];audio.i=0;audio.utt=null;
+ limpiarTemporizadoresAudio();
  if('speechSynthesis' in window)try{speechSynthesis.cancel()}catch(e){}
- actualizarBotonesAudio();
+ estadoAudio('');actualizarBotonesAudio();
+}
+function cambiarVelocidadAudio(v){
+ audio.rate=v||1;
+ if(audio.playing&&!audio.paused&&audio._decir){ // se nota al momento, no en la frase siguiente
+  audio.token++;
+  try{speechSynthesis.cancel()}catch(e){}
+  audio._decir();
+ }
 }
 function textoApartado(h){
  const nivel=+h.tagName.slice(1);
- let txt=h.innerText.replace(/[🔊✎].*$/,'')+'. ';
+ let txt=h.innerText.replace(/(Escuchar|Mi nota ✓|Nota).*$/,'')+'. ';
  let el=h.nextElementSibling;
  while(el){
   if(/^H[1-6]$/.test(el.tagName)&&+el.tagName.slice(1)<=nivel)break;
@@ -1254,7 +1364,14 @@ function inyectarBotonesApartados(t,lec){
   });
  });
 }
-if(typeof window!=='undefined'&&'speechSynthesis' in window){try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{}}catch(e){}}
+if(typeof window!=='undefined'&&'speechSynthesis' in window){
+ cargarVoces();
+ try{speechSynthesis.addEventListener('voiceschanged',()=>{
+  cargarVoces();
+  // si las voces llegan tarde y estamos leyendo sin voz española, úsala desde la frase siguiente
+  if(audio.playing&&!audio.voz){const v=vozEspanol();if(v){audio.voz=v;estadoAudio('Voz: '+v.name)}}
+ })}catch(e){try{speechSynthesis.onvoiceschanged=cargarVoces}catch(e2){}}
+}
 /*EXTRA-END*/
 
 

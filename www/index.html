@@ -3,11 +3,11 @@
 :root{--bg:#eef3ee;--card:#fff;--tx:#12261a;--mut:#5c6f62;--gr:#0a7a43;--gr2:#e3f2e7;--red:#b3261e;--redbg:#fdecea;--bd:#d7e2d9;--amber:#8a5a00;--amberbg:#fff4d6}
 body.dark{--bg:#0b1710;--card:#14241a;--tx:#e8f3ea;--mut:#9db8a6;--gr:#2fbf71;--gr2:#173d27;--red:#ff8a80;--redbg:#3d1a17;--bd:#24402e;--amber:#ffcf6b;--amberbg:#3a2d10}
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--tx)}
-header{position:sticky;top:0;background:var(--bg);padding:14px 16px 8px;display:flex;align-items:center;gap:10px;z-index:5}
+header{position:sticky;top:0;background:var(--bg);padding:calc(14px + env(safe-area-inset-top,0px)) calc(16px + env(safe-area-inset-right,0px)) 8px calc(16px + env(safe-area-inset-left,0px));display:flex;align-items:center;gap:10px;z-index:5}
 header h1{font-size:20px;margin:0;flex:1}
 button{font:inherit;cursor:pointer;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:14px;padding:10px 14px}
 button.primary{background:var(--gr);color:#fff;border-color:var(--gr);font-weight:700}
-main{padding:8px 16px 90px;max-width:760px;margin:auto}
+main{padding:8px calc(16px + env(safe-area-inset-right,0px)) calc(116px + env(safe-area-inset-bottom,0px)) calc(16px + env(safe-area-inset-left,0px));max-width:760px;margin:auto}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:16px;margin:10px 0;width:100%;text-align:left}
 .card h2{margin:0 0 4px;font-size:18px}.card p{margin:0;color:var(--mut)}
 .stats{display:flex;gap:10px}.stats .card{text-align:center}.big{font-size:26px;font-weight:800;color:var(--gr)}
@@ -27,7 +27,7 @@ summary{font-weight:800;font-size:17px;padding:12px 2px;cursor:pointer}
 label.chk{display:flex;gap:10px;align-items:center;padding:9px 2px}input[type=checkbox]{width:20px;height:20px}
 select{font:inherit;padding:10px;border-radius:12px;background:var(--card);color:var(--tx);border:1px solid var(--bd)}
 .tabs{display:flex;gap:8px}.tabs button{flex:1}.tabs button.on{background:var(--gr);color:#fff}
-.bottom{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--bd);display:flex;z-index:6;padding-bottom:env(safe-area-inset-bottom)}.bottom button{flex:1;border:0;background:none;border-radius:0;padding:8px 2px;font-size:12px;color:var(--mut)}.bottom button.on{color:var(--gr);font-weight:800}.bottom span{display:block;font-size:20px}header img{width:40px;height:40px;border-radius:10px}.ctx{background:var(--amberbg);border-radius:14px;padding:14px;margin:10px 0;white-space:pre-wrap}
+.bottom{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--bd);display:flex;z-index:6;padding:0 env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}.bottom button{flex:1;border:0;background:none;border-radius:0;padding:8px 2px;font-size:12px;color:var(--mut)}.bottom button.on{color:var(--gr);font-weight:800}.bottom span{display:block;font-size:20px}header img{width:40px;height:40px;border-radius:10px}.ctx{background:var(--amberbg);border-radius:14px;padding:14px;margin:10px 0;white-space:pre-wrap}
 </style></head><body>
 <header><img src="logo.png" alt="Logotipo"><button id="back" style="display:none">← Atrás</button><h1 id="ttl">Test Celador Conductor</h1><button id="dark">🌙</button></header>
 <main id="app">Cargando preguntas…</main><nav class="bottom" id="bottom"></nav>

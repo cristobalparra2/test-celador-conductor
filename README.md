@@ -39,3 +39,5 @@ con la misma web app y datos en `ios/App/App/public`. Para obtener el IPA:
 3. En Signing & Capabilities, elegir tu equipo (Apple ID; con cuenta gratuita la
    app caduca a los 7 días, con cuenta de desarrollador de pago dura 1 año).
 4. Conectar el iPhone y pulsar Run, o Product > Archive para generar el .ipa.
+
+<!-- Relanzamiento de la compilación del IPA: 2026-12-28 -->

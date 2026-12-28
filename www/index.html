@@ -58,6 +58,7 @@ button.primary.doing{background:linear-gradient(180deg,#ffab2e,#f08c00);color:#f
 .opt{display:flex;gap:13px;width:100%;text-align:left;margin:10px 0;padding:17px;border-radius:18px;font-size:16px;line-height:1.4;align-items:flex-start}
 .opt b{flex:0 0 30px;height:30px;border-radius:50%;background:var(--gr2);color:var(--grd);display:flex;align-items:center;justify-content:center}
 .opt.ok{border-color:var(--gr);background:var(--gr2)}.opt.bad{border-color:var(--red);background:var(--redbg)}
+.opt.sel{border:2px solid var(--amber);background:var(--amberbg)}.opt.sel b{background:var(--amber);color:#fff}body.dark .opt.sel b{color:#08130d}
 .q{font-size:20px;font-weight:800;line-height:1.4;margin:10px 2px 16px;letter-spacing:-.01em}
 .tag{color:var(--gr);font-weight:900;letter-spacing:.05em;font-size:13px;text-transform:uppercase;margin-top:10px}
 .panel{border-radius:18px;padding:16px;margin:12px 0;background:var(--gr2);line-height:1.45}
@@ -462,7 +463,7 @@ function wmInvisible(){let bits='';for(const c of wmCode())bits+=parseInt(c,16).
  return '\u2060'+bits.split('').map(b=>b==='1'?'\u200c':'\u200b').join('')+'\u2060'}
 const wmText=t=>esc(t)+wmInvisible();
 const wmAttr=q=>' data-wm="'+wmCode()+'"'+(q&&q.id?' data-wmq="'+esc(q.id)+'"':'');
-const APP_VERSION='1.109';
+const APP_VERSION='1.110';
 const versionLine=()=>'<p class="mut" style="margin-top:4px">Versi\u00f3n de la app: <b>'+APP_VERSION+'</b></p>';
 const wmLine=()=>'<p class="mut" style="margin-top:10px">Marca de agua activa \u00b7\u00b7\u00b7\u00b7\u00b7'+wmCode().slice(-4)+'</p>';
 
@@ -589,7 +590,7 @@ function home(){
  ['examenes','doc','Exámenes oficiales por año','13 exámenes completos, 1.648 preguntas'],
  ['previsibles','bulb','Preguntas previsibles','1.078 inventadas al estilo oficial · no oficiales'],
  ['derogadas','ban','Derogadas y anuladas','193 derogadas y 36 anuladas, por tema · solo consulta'],
- ['simulacro','clock','Simulacro','75 preguntas de todo el banco, como el examen'],
+ ['simulacro','clock','Simulacro','75 preguntas · corrección inmediata o modo examen sin corregir'],
  ['fallos','target','Refuerzo de fallos',st.fails.length?st.fails.length+' fallos pendientes':'Sin fallos pendientes'],
  ['tarjetas','cards','Tarjetas de datos clave','858 tarjetas de artículos, plazos y cifras, por tema'],
  ['buscar','search','Buscador global','Busca a la vez en preguntas y en el temario'],
@@ -786,8 +787,16 @@ function quiz(items,title,store,opts={}){if(opts.seguir){S.last=opts.seguir;S.la
  }else if(opts.startIdx!=null&&!opts.refuerzo)idx=opts.startIdx;
  else if(!opts.refuerzo){const primera=items.findIndex(q=>!store[q.id]);
  if(primera>0&&items.some(q=>store[q.id]))idx=primera}
- idx=Math.min(Math.max(idx,0),Math.max(items.length-1,0));const t0=Date.now();const sel={};
- if(!opts.refuerzo)items.forEach(q=>{if(store[q.id])sel[q.id]=store[q.id].sel});
+ idx=Math.min(Math.max(idx,0),Math.max(items.length-1,0));const t0=opts.t0||Date.now();const sel={};
+ // Modo examen sin corregir (28-12-2026): no se precarga el historial ni se
+ // escribe en el almacén al responder; las respuestas viven en
+ // S.simulacroActivo.respuestas (sincronizadas) y solo se vuelcan al
+ // entregar, para que ni la corrección ni las estadísticas adelanten nada.
+ const examen=!!opts.examen;
+ if(examen){const r=opts.respuestas||{};items.forEach(q=>{if(r[q.id])sel[q.id]=r[q.id]});
+  if(!guardada&&opts.startIdx==null){const primera=items.findIndex(q=>!sel[q.id]);
+   if(primera>0&&Object.keys(sel).length)idx=primera}}
+ else if(!opts.refuerzo)items.forEach(q=>{if(store[q.id])sel[q.id]=store[q.id].sel});
  // Reintentadas: las que ya venían mal guardadas y las que falle en este
  // test; si luego las acierta reintentando, quedan pendientes en Fallos.
  const falladasEnTest=new Set(items.filter(q=>store[q.id]&&!store[q.id].ok).map(q=>q.id));
@@ -805,7 +814,7 @@ function quiz(items,title,store,opts={}){if(opts.seguir){S.last=opts.seguir;S.la
  function draw(){
  if(posKey&&items[idx]){S.pos=S.pos||{};S.pos[posKey]={idx,qid:items[idx].id,total:items.length,ts:Date.now()};save()}
  const q=items[idx];const s=sel[q.id];const answered=s!==undefined;const orden=ordenDe(q);const letraDe=k=>'ABCDE'[orden.indexOf(k)]||k;
- app.innerHTML=`<div class="tag">${esc(q.tag||title)} · Pregunta ${idx+1} de ${total}${opts.simulacro?' · ⏱️ <span id="tm">00:00</span>':''}</div>
+ app.innerHTML=`<div class="tag">${esc(q.tag||title)} · Pregunta ${idx+1} de ${total}${opts.simulacro?' · ⏱️ <span id="tm">00:00</span>':''}${examen?' · Modo examen · '+Object.keys(sel).length+'/'+total+' respondidas':''}</div>
  <div class="bar"><i style="width:${(idx+1)/total*100}%"></i></div>
  ${q.contexto?`<div class="ctx"${wmAttr(q)}>${wmText(q.contexto)}</div>`:''}
  ${q.anulada?'<div class="panel warn"><b>Pregunta anulada</b> en su examen: no puntúa.</div>':''}
@@ -815,16 +824,21 @@ function quiz(items,title,store,opts={}){if(opts.seguir){S.last=opts.seguir;S.la
  <div id="notaZona">${notaDe('q:'+q.id)?'<div class="notashow"><b>Mi nota:</b> '+esc(notaDe('q:'+q.id))+'</div>':''}</div>
  ${ordenHtml()}
  <div class="opts">`+
- orden.map((k,i)=>`<button class="opt ${answered&&k===q.correcta?'ok':answered&&k===s?'bad':''}" data-k="${k}"${wmAttr(q)}><b>${'ABCDE'[i]}</b><span>${wmText(q.opciones[k])}</span></button>`).join('')+'</div>'+
- (answered?`<div class="panel">${s===q.correcta?'<b>✅ Correcta.</b>':'<b>❌ Incorrecta.</b> La correcta es la '+letraDe(q.correcta)+': '+wmText(q.opciones[q.correcta])}
+ orden.map((k,i)=>`<button class="opt ${examen?(k===s?'sel':''):answered&&k===q.correcta?'ok':answered&&k===s?'bad':''}" data-k="${k}"${wmAttr(q)}><b>${'ABCDE'[i]}</b><span>${wmText(q.opciones[k])}</span></button>`).join('')+'</div>'+
+ (answered&&!examen?`<div class="panel">${s===q.correcta?'<b>✅ Correcta.</b>':'<b>❌ Incorrecta.</b> La correcta es la '+letraDe(q.correcta)+': '+wmText(q.opciones[q.correcta])}
   ${q.explicacion?'<br><br>'+esc(q.explicacion):''}${q.referencia?'<br><span class="mut">'+esc(q.referencia)+'</span>':''}
   ${q.fuente?'<br><span class="mut">Fuente: '+esc(q.fuente)+'</span>':''}
   ${q.aviso_actualidad?'<br><br><b>Hoy ya no es así:</b> '+esc(q.aviso_actualidad):''}</div>
   ${s!==q.correcta&&!q.explicacion?'<div id="explZona"></div>':''}
   ${s!==q.correcta?'<button class="primary" id="retry" style="width:100%">Reintentar pregunta mal contestada</button>':''}`:'')+
- `<div class="nav"><button id="prev" ${idx?'':'disabled'}>← Anterior</button><button id="next">${idx<total-1?'Siguiente →':'Terminar'}</button></div>`;
+ `<div class="nav"><button id="prev" ${idx?'':'disabled'}>← Anterior</button>${examen?'<button id="entregar">Entregar</button>':''}<button id="next">${idx<total-1?'Siguiente →':examen?'Entregar examen':'Terminar'}</button></div>`;
  if(opts.simulacro){const upd=()=>{const e=$('#tm');if(!e)return;const s2=Math.floor((Date.now()-t0)/1000);e.textContent=String(Math.floor(s2/60)).padStart(2,'0')+':'+String(s2%60).padStart(2,'0')};upd();clearInterval(window._tm);window._tm=setInterval(upd,1000)}
- app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const bien=b.dataset.k===q.correcta;
+ app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+  if(examen){ // sin corrección: solo marcar/cambiar/dejar en blanco
+   if(sel[q.id]===b.dataset.k)delete sel[q.id];else sel[q.id]=b.dataset.k;
+   if(S.simulacroActivo)S.simulacroActivo={...S.simulacroActivo,respuestas:{...sel},ts:Date.now()};
+   save();draw();return}
+  const bien=b.dataset.k===q.correcta;
   sel[q.id]=b.dataset.k;store[q.id]={sel:b.dataset.k,ok:bien,ts:Date.now()};
   if(store===S.ans&&!q.anulada){
   if(!bien)falladasEnTest.add(q.id);
@@ -841,12 +855,16 @@ function quiz(items,title,store,opts={}){if(opts.seguir){S.last=opts.seguir;S.la
  bindOrden(draw);
  $('#favBtn').onclick=()=>{toggleFav(q);draw()};
  $('#notaBtn').onclick=()=>editorNota($('#notaZona'),'q:'+q.id,{tema:q.tema,enunciado:q.enunciado},draw);
- if(answered&&s!==q.correcta&&!q.explicacion)pintarExplicacion(q,s,letraDe(s),letraDe(q.correcta));
+ if(answered&&!examen&&s!==q.correcta&&!q.explicacion)pintarExplicacion(q,s,letraDe(s),letraDe(q.correcta));
  const r=$('#retry');if(r)r.onclick=()=>{delete sel[q.id];draw()};
  $('#prev').onclick=()=>{if(idx>0){idx--;draw()}};
- $('#next').onclick=()=>{if(idx<total-1){idx++;draw()}else finish()};
+ const entregar=()=>{const resp=Object.keys(sel).length;
+  if(confirm('¿Entregar el examen? Llevas '+resp+' respondidas y '+(total-resp)+' en blanco. Al entregar verás la corrección y la nota.'))finish()};
+ const eb=$('#entregar');if(eb)eb.onclick=entregar;
+ $('#next').onclick=()=>{if(idx<total-1){idx++;draw()}else if(examen)entregar();else finish()};
  }
  function finish(){clearInterval(window._tm);const mins=Math.floor((Date.now()-t0)/60000),segs=Math.floor((Date.now()-t0)/1000)%60;
+ if(examen){const ahora=Date.now();items.forEach(q=>{if(sel[q.id])store[q.id]={sel:sel[q.id],ok:sel[q.id]===q.correcta,ts:ahora}})}
  const punt=items.filter(q=>!q.anulada);const ok=punt.filter(q=>sel[q.id]===q.correcta).length;
  const bad=punt.filter(q=>sel[q.id]&&sel[q.id]!==q.correcta);const blank=punt.filter(q=>!sel[q.id]);
  let nota;if(opts.simulacro){const p=ok-bad.length/4;nota=`${p.toFixed(2)} / 75 · ${(p/75*100).toFixed(1)} / 100`}
@@ -860,8 +878,17 @@ function quiz(items,title,store,opts={}){if(opts.seguir){S.last=opts.seguir;S.la
  app.innerHTML=`<div class="card" style="text-align:center"><div class="big">${nota}</div>
   <p>${opts.simulacro?'Tiempo: '+mins+' min '+segs+' s · ':''}${ok} aciertos · ${bad.length} fallos · ${blank.length} en blanco${nReint?' · '+nReint+' reintentada'+(nReint===1?'':'s'):''}</p>
   ${nReint&&!opts.refuerzo?'<p class="mut">Fallaste '+nReint+' y la'+(nReint===1?'':'s')+' reintentaste: queda'+(nReint===1?'':'n')+' en 🎯 Fallos pendientes de la pantalla inicial para repasarlas. Cuando las aciertes desde ahí, el contador bajará hasta 0.</p>':''}
-  ${opts.refuerzo?'<p class="mut">'+(pend?'Te quedan '+pend+' fallos pendientes.':'🎉 Fallos pendientes: 0. ¡Todo repasado!')+'</p>':''}</div>
-  ${bad.length?`<button class="primary" id="rep" style="width:100%">Repetir las ${bad.length} falladas</button>`:''}
+  ${opts.refuerzo?'<p class="mut">'+(pend?'Te quedan '+pend+' fallos pendientes.':'🎉 Fallos pendientes: 0. ¡Todo repasado!')+'</p>':''}
+  ${examen?'<p class="mut">Nota oficial: aciertos − fallos/4. Abajo tienes la corrección pregunta a pregunta.</p>':''}</div>`+
+  (examen?'<details open><summary>Corrección del examen</summary>'+items.map((q,i)=>{
+   const orden=ordenDe(q);const letra=k=>'ABCDE'[orden.indexOf(k)]||k;const tu=sel[q.id];
+   return `<div class="card"${wmAttr(q)}><p><b>${tu?(tu===q.correcta?'✅':'❌'):'⬜'} ${i+1}. ${wmText(q.enunciado)}</b></p>
+   <p>${tu?'Tu respuesta: <b>'+letra(tu)+'</b> · '+wmText(q.opciones[tu]):'En blanco'}</p>
+   <p>Correcta: <b>${letra(q.correcta)}</b> · ${wmText(q.opciones[q.correcta])}</p>
+   ${q.explicacion?'<p>'+esc(q.explicacion)+'</p>':''}${q.referencia?'<p class="mut">'+esc(q.referencia)+'</p>':''}
+   ${q.fuente?'<p class="mut">Fuente: '+esc(q.fuente)+'</p>':''}
+   ${q.aviso_actualidad?'<p><b>Hoy ya no es así:</b> '+esc(q.aviso_actualidad)+'</p>':''}</div>`}).join('')+'</details>':'')+
+  `${bad.length?`<button class="primary" id="rep" style="width:100%">Repetir las ${bad.length} falladas</button>`:''}
   <div class="nav"><button id="home2">Inicio</button></div>`;
  const rep=$('#rep');if(rep)rep.onclick=()=>quiz(bad,'Repetir falladas',store,{refuerzo:true});
  $('#home2').onclick=()=>{stack=[stack[0]];history.pushState({},'');render()};
@@ -1897,11 +1924,30 @@ const routes={
    const items=e.preguntas.map(q=>({...q,id:e.id+'-'+q.numero,tag:e.anio+' · '+e.turno+' · '+(q.parte||''),fuente:e.fuente}));
    go(()=>quiz(items,'Examen '+e.anio+' '+e.turno,S.exam,{posKey:'examen:'+e.id}),'Examen '+e.anio)})},'Exámenes oficiales por año'),
  derogadas:()=>go(derogadas,'Derogadas y anuladas'),
- simulacro:()=>{const m=byId();const act=S.simulacroActivo;
-  let qs=act&&!act.terminado&&act.ids?act.ids.map(id=>m[id]).filter(Boolean):[];
-  if(qs.length<10){qs=[...practicables()].sort(()=>Math.random()-.5).slice(0,75);
-  S.simulacroActivo={ids:qs.map(q=>q.id),terminado:false,ts:Date.now()};save()}
-  go(()=>quiz(qs,'Simulacro',S.ans,{simulacro:true,posKey:'simulacro'}),'Simulacro')},
+ simulacro:()=>go(()=>{
+  const m=byId();const act=S.simulacroActivo;
+  const qsAct=act&&!act.terminado&&act.ids?act.ids.map(id=>m[id]).filter(Boolean):[];
+  const hayActivo=qsAct.length>=10;
+  const modoAct=act&&act.modo==='examen'?'examen':'normal';
+  const respAct=hayActivo?(modoAct==='examen'?Object.keys(act.respuestas||{}).length:qsAct.filter(q=>S.ans[q.id]).length):0;
+  const posAct=S.pos&&S.pos['simulacro']?S.pos['simulacro'].idx+1:null;
+  const empezar=(modo,nuevo)=>{
+   if(nuevo&&hayActivo&&!confirm('Tienes un '+(modoAct==='examen'?'examen':'simulacro')+' a medias. Si empiezas uno nuevo, el anterior se descarta. ¿Seguir?'))return;
+   let qs=qsAct;
+   if(nuevo||!hayActivo){qs=[...practicables()].sort(()=>Math.random()-.5).slice(0,75);
+    S.simulacroActivo={ids:qs.map(q=>q.id),terminado:false,modo,ts:Date.now(),inicio:Date.now(),respuestas:{}};
+    if(S.pos)delete S.pos['simulacro'];save()}
+   const titulo=modo==='examen'?'Simulacro · Modo examen':'Simulacro';
+   go(()=>quiz(qs,titulo,S.ans,{simulacro:true,examen:modo==='examen',posKey:'simulacro',
+    respuestas:(S.simulacroActivo&&S.simulacroActivo.respuestas)||{},
+    t0:(S.simulacroActivo&&S.simulacroActivo.inicio)||Date.now()}),titulo)};
+  app.innerHTML=`<p class="sub">75 preguntas de todo el banco con temporizador y nota oficial (aciertos − fallos/4). Elige cómo quieres hacerlo:</p>`+
+  (hayActivo?`<button class="primary seguir" id="seguirSim">${ic('play')}<span>Seguir ${modoAct==='examen'?'examen':'simulacro'} a medias${posAct?' · pregunta '+posAct+' de '+qsAct.length:''} · ${respAct} respondidas</span><span class="chev">›</span></button>`:'')+
+  `<button class="card menu" data-modo="normal"><span class="mi">${ic('clock')}</span><span class="mt"><h2>Simulacro con corrección inmediata${hayActivo?' (nuevo)':''}</h2><p>Como hasta ahora: al responder ves si está bien y cuál es la correcta.</p></span><span class="chev">›</span></button>
+  <button class="card menu" data-modo="examen"><span class="mi">${ic('doc')}</span><span class="mt"><h2>Modo examen sin corregir${hayActivo?' (nuevo)':''}</h2><p>Como el examen real: respondes las 75 sin ver corrección ni la correcta, puedes cambiar respuestas o dejarlas en blanco tocando otra vez, y la corrección con la nota sale solo al entregar.</p></span><span class="chev">›</span></button>`;
+  const ss=$('#seguirSim');if(ss)ss.onclick=()=>empezar(modoAct,false);
+  app.querySelectorAll('[data-modo]').forEach(b=>b.onclick=()=>empezar(b.dataset.modo,true));
+ },'Simulacro'),
  fallos:()=>{const m=byId();const f=stats().fails.map(id=>m[id]).filter(Boolean);
   if(!f.length){go(()=>{app.innerHTML='<div class="card"><h2>Sin fallos pendientes 🎉</h2><p>Todas tus últimas respuestas son correctas.</p></div>'},'Refuerzo de fallos')}
   else go(()=>quiz(f,'Repetir falladas',S.ans,{refuerzo:true}),'Refuerzo de fallos')},

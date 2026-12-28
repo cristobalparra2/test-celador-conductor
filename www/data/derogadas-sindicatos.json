@@ -1,6 +1,6 @@
 {
  "resumen": {
-  "total": 150,
+  "total": 149,
   "comun": {
    "total": 122,
    "en_banco": 19,
@@ -41,23 +41,22 @@
  },
  "preguntas": [
   {
-   "id": "T01-280",
+   "id": null,
    "parte": "comun",
    "tema": 1,
-   "enunciado": "¿A quien le corresponde decidir sobre la inculpación, prisión, procesamiento y juicio de los Diputados?",
+   "enunciado": "La detención preventiva no podrá durar:",
    "opciones": {
-    "A": "A las Fuerzas del Estado",
-    "B": "Al Tribunal Superior de Justicia de Andalucía.",
-    "C": "Tribunal Supremo.",
-    "D": "A la Guardia Civil.",
-    "E": "Policía Autonómica"
+    "A": "Más del tiempo estrictamente necesario para la realización de las averiguaciones tendentes al esclarecimiento de los hechos.",
+    "B": "72 horas.",
+    "C": "48 horas.",
+    "D": "Ninguna es correcta."
    },
-   "correcta": "B",
-   "fuente": "CCOO · apariciones oficiales/sindicales: 2 (también en CCOO comun None)",
-   "sindicato": "CCOO",
-   "motivo": "Clave errónea para el Tema 1 (Constitución): preguntando sin más por los Diputados, el fuero es el Tribunal Supremo (opción C), no el TSJA. El TSJA solo decide sobre parlamentarios andaluces por hechos cometidos en Andalucía, supuesto que el enunciado no dice.",
-   "dato_vigente": "Diputados: fuero en la Sala de lo Penal del Tribunal Supremo; parlamentarios andaluces, TSJA solo por hechos en Andalucía (fuera, Sala Penal del Tribunal Supremo)",
-   "en_banco": true,
+   "correcta": "A",
+   "fuente": "UGT-SP-PV (Comunidad Valenciana), simulacro celadores vía Scribd; NO es SAS ni UGT Andalucía",
+   "sindicato": "UGT",
+   "motivo": "Respuesta ambigua: dos opciones correctas a la vez (cláusula literal CE y máximo de 72 h); excluida en la integración de diciembre por ambigua, no por derogada. Procedencia UGT-SP-PV, no SAS/Andalucía.",
+   "dato_vigente": null,
+   "en_banco": false,
    "defectuosa_en_banco": false
   },
   {
@@ -102,25 +101,6 @@
   {
    "id": null,
    "parte": "comun",
-   "tema": 1,
-   "enunciado": "La detención preventiva no podrá durar:",
-   "opciones": {
-    "A": "Más del tiempo estrictamente necesario para la realización de las averiguaciones tendentes al esclarecimiento de los hechos.",
-    "B": "72 horas.",
-    "C": "48 horas.",
-    "D": "Ninguna es correcta."
-   },
-   "correcta": "A",
-   "fuente": "UGT-SP-PV (Comunidad Valenciana), simulacro celadores vía Scribd; NO es SAS ni UGT Andalucía",
-   "sindicato": "UGT",
-   "motivo": "Respuesta ambigua: dos opciones correctas a la vez (cláusula literal CE y máximo de 72 h); excluida en la integración de diciembre por ambigua, no por derogada. Procedencia UGT-SP-PV, no SAS/Andalucía.",
-   "dato_vigente": null,
-   "en_banco": false,
-   "defectuosa_en_banco": false
-  },
-  {
-   "id": null,
-   "parte": "comun",
    "tema": 2,
    "enunciado": "¿Qué norma regula la actual estructura orgánica de la Consejería de Salud y Consumo de la Junta de Andalucía?",
    "opciones": {
@@ -135,45 +115,6 @@
    "motivo": "Decreto 156/2022 sustituido por Decreto 198/2024 como norma de estructura",
    "dato_vigente": null,
    "en_banco": false,
-   "defectuosa_en_banco": false
-  },
-  {
-   "id": "T03-493",
-   "parte": "comun",
-   "tema": 3,
-   "enunciado": "La libre elección entre las opciones que les presente el responsable médico de su caso, siendo preciso el previo consentimiento escrito del paciente para la realización de cualquier intervención sanitaria, excepto en los siguientes casos:",
-   "opciones": {
-    "A": "Cuando la posibilidad de lesión irreversible o peligro de fallecimiento exija una actuación urgente.",
-    "B": "Cuando la no intervención suponga un riesgo para la salud pública.",
-    "C": "Cuando no esté capacitado para tomar decisiones, en cuyo caso, el derecho corresponderá a sus familiares o personas allegadas.",
-    "D": "a y b son correctas.",
-    "E": "Todas son correctas."
-   },
-   "correcta": "E",
-   "fuente": "CCOO Andalucía, Libro de Test Temario Común OPE SAS, sección V. LG Andalucía (Ley 2/1998), pregunta 6 (escaneado p. 12) · apariciones oficiales/sindicales: 1",
-   "sindicato": "CCOO",
-   "motivo": "Exige consentimiento escrito previo para cualquier intervención sanitaria (antiguo art. 10 LGS, apartado derogado); hoy rige el consentimiento informado, con forma escrita solo en supuestos legales, no como regla general.",
-   "dato_vigente": "Respeto a la libre decisión previo consentimiento informado; excepciones: riesgo para la salud pública y riesgo inmediato grave sin posibilidad de autorización (resumen Tema 3, derechos LSA; apartados 5, 6, 8, 9 y 11 del art. 10 LGS derogados).",
-   "en_banco": true,
-   "defectuosa_en_banco": false
-  },
-  {
-   "id": "T03-429",
-   "parte": "comun",
-   "tema": 3,
-   "enunciado": "Los Hospitales Generales de Especialidades presentan las siguientes características excepto:",
-   "opciones": {
-    "A": "Tendrán la consideración de Hospitales de referencia para la asistencia especializada que requiera abarcar más de un Área Hospitalaria. .",
-    "B": "Asumirán las funciones de Hospital General Básico para el Área a la cual se encuentre adscrito.",
-    "C": "Su área poblacional de influencia especializada oscilará entre 250.000 y 650.000 habitantes y estarán ubicados generalmente en las capitales de provincia.",
-    "D": "Dará cobertura hospitalaria a zonas cuya población oscile entre 100.000 y 250.000 habitantes."
-   },
-   "correcta": "D",
-   "fuente": "CCOO · apariciones oficiales/sindicales: 1 (también en CCOO comun None)",
-   "sindicato": "CCOO",
-   "motivo": "Características del Hospital General de Especialidades con rango poblacional 250.000-650.000 y ubicación en capitales: clasificación/dato del Decreto 105/1986 que el resumen advierte no memorizar como vigente y que ya no recoge.",
-   "dato_vigente": "Hospital de especialidades: referencia para más de un área hospitalaria y funciones de hospital general básico en la suya; cada Área de Salud contará con un hospital de especialidades (resumen Tema 4).",
-   "en_banco": true,
    "defectuosa_en_banco": false
   },
   {
@@ -383,6 +324,45 @@
    "motivo": "III Plan Andaluz de Salud superado (temario-md Tema-03: planes superados, no memorizar sus líneas) y sin plantilla en la fuente.",
    "dato_vigente": null,
    "en_banco": false,
+   "defectuosa_en_banco": false
+  },
+  {
+   "id": "T03-429",
+   "parte": "comun",
+   "tema": 3,
+   "enunciado": "Los Hospitales Generales de Especialidades presentan las siguientes características excepto:",
+   "opciones": {
+    "A": "Tendrán la consideración de Hospitales de referencia para la asistencia especializada que requiera abarcar más de un Área Hospitalaria. .",
+    "B": "Asumirán las funciones de Hospital General Básico para el Área a la cual se encuentre adscrito.",
+    "C": "Su área poblacional de influencia especializada oscilará entre 250.000 y 650.000 habitantes y estarán ubicados generalmente en las capitales de provincia.",
+    "D": "Dará cobertura hospitalaria a zonas cuya población oscile entre 100.000 y 250.000 habitantes."
+   },
+   "correcta": "D",
+   "fuente": "CCOO · apariciones oficiales/sindicales: 1 (también en CCOO comun None)",
+   "sindicato": "CCOO",
+   "motivo": "Características del Hospital General de Especialidades con rango poblacional 250.000-650.000 y ubicación en capitales: clasificación/dato del Decreto 105/1986 que el resumen advierte no memorizar como vigente y que ya no recoge.",
+   "dato_vigente": "Hospital de especialidades: referencia para más de un área hospitalaria y funciones de hospital general básico en la suya; cada Área de Salud contará con un hospital de especialidades (resumen Tema 4).",
+   "en_banco": true,
+   "defectuosa_en_banco": false
+  },
+  {
+   "id": "T03-493",
+   "parte": "comun",
+   "tema": 3,
+   "enunciado": "La libre elección entre las opciones que les presente el responsable médico de su caso, siendo preciso el previo consentimiento escrito del paciente para la realización de cualquier intervención sanitaria, excepto en los siguientes casos:",
+   "opciones": {
+    "A": "Cuando la posibilidad de lesión irreversible o peligro de fallecimiento exija una actuación urgente.",
+    "B": "Cuando la no intervención suponga un riesgo para la salud pública.",
+    "C": "Cuando no esté capacitado para tomar decisiones, en cuyo caso, el derecho corresponderá a sus familiares o personas allegadas.",
+    "D": "a y b son correctas.",
+    "E": "Todas son correctas."
+   },
+   "correcta": "E",
+   "fuente": "CCOO Andalucía, Libro de Test Temario Común OPE SAS, sección V. LG Andalucía (Ley 2/1998), pregunta 6 (escaneado p. 12) · apariciones oficiales/sindicales: 1",
+   "sindicato": "CCOO",
+   "motivo": "Exige consentimiento escrito previo para cualquier intervención sanitaria (antiguo art. 10 LGS, apartado derogado); hoy rige el consentimiento informado, con forma escrita solo en supuestos legales, no como regla general.",
+   "dato_vigente": "Respeto a la libre decisión previo consentimiento informado; excepciones: riesgo para la salud pública y riesgo inmediato grave sin posibilidad de autorización (resumen Tema 3, derechos LSA; apartados 5, 6, 8, 9 y 11 del art. 10 LGS derogados).",
+   "en_banco": true,
    "defectuosa_en_banco": false
   },
   {
@@ -620,159 +600,6 @@
    "motivo": "«Delegación Provincial de la Consejería de Salud» es denominación antigua (hoy Delegación Territorial) y la dependencia del distrito se rige por el Decreto 197/2007/Decreto 198/2024.",
    "dato_vigente": null,
    "en_banco": false,
-   "defectuosa_en_banco": false
-  },
-  {
-   "id": "T04-292",
-   "parte": "comun",
-   "tema": 4,
-   "enunciado": "A la Secretaria General de Calidad, Innovación y Salud Pública le corresponde: El impulso, desarrollo y coordinación de las políticas de modernización e innovación en el ámbito de la Consejería.",
-   "opciones": {
-    "A": "La definición e impulso de las políticas intersectoriales de la Consejería.",
-    "B": "La coordinación y explotación de los sistemas de información de vigilancia de la salud.",
-    "C": "El impulso y coordinación de las actuaciones de los distintos órganos directivos del Servicio Andaluz de Salud.",
-    "D": "Todas las respuestas son correctas.",
-    "E": "ee a"
-   },
-   "correcta": "C",
-   "fuente": "CCOO · apariciones oficiales/sindicales: 1 (también en CCOO comun None)",
-   "sindicato": "CCOO",
-   "motivo": "Secretaría General de Calidad, Innovación y Salud Pública: órgano desaparecido, no existe en la estructura orgánica vigente del Decreto 198/2024.",
-   "dato_vigente": "Órganos directivos centrales (Decreto 198/2024): Viceconsejería; Secretaría General de Salud Pública e I+D+i en Salud; Secretaría General de Planificación Asistencial y Consumo; Secretaría General Técnica; y las Direcciones Generales de Salud Pública y Ordenación Farmacéutica, de Cuidados y Atención Sociosanitaria y de Consumo (resumen Tema 4).",
-   "en_banco": true,
-   "defectuosa_en_banco": false
-  },
-  {
-   "id": "T04-295",
-   "parte": "comun",
-   "tema": 4,
-   "enunciado": "El Dispositivo de Apoyo Específico efectuará las funciones siguientes excepto:",
-   "opciones": {
-    "A": "Preventivas, a través de la participación de los Programas de Salud y medidas de Educación Sanitaria.",
-    "B": "Administrativas, a través de la colaboración con los técnicos de salud de los distritos sanitarios.",
-    "C": "Docentes, a través de la formación pre y postgraduada, y la continuada de los profesionales de Atención Primaria, en coordinación con los centros docentes, asistenciales y de investigación existentes.",
-    "D": "De investigación, participando en los Programas del Distrito."
-   },
-   "correcta": "B",
-   "fuente": "CCOO · apariciones oficiales/sindicales: 1 (también en CCOO comun None)",
-   "sindicato": "CCOO",
-   "motivo": "Dispositivo de Apoyo Específico: denominación/estructura anterior a la ordenación vigente de distritos.",
-   "dato_vigente": "Dispositivo de apoyo del distrito, con servicios de Cuidados Críticos y Urgencias, Farmacia, Desarrollo Profesional y Económico Financiero y Atención a la Ciudadanía (art. 16.2 Decreto 197/2007, resumen Tema 4).",
-   "en_banco": true,
-   "defectuosa_en_banco": false
-  },
-  {
-   "id": "T04-296",
-   "parte": "comun",
-   "tema": 4,
-   "enunciado": "Los Hospitales Generales Básicos son aquellos:",
-   "opciones": {
-    "A": "Ubicados preferentemente en el medio rural, pero pueden tener su equivalencia en el medio urbano.",
-    "B": "Destinados preferentemente a una o varias especialidades médicas, quirúrgicas o médico-quirúrgicas.",
-    "C": "Tendrán la consideración de Hospitales de referencia para la asistencia especializada que requiera abarcar más de un Área Hospitalaria.",
-    "D": "Todas son falsas"
-   },
-   "correcta": "A",
-   "fuente": "CCOO · apariciones oficiales/sindicales: 1 (también en CCOO comun None)",
-   "sindicato": "CCOO",
-   "motivo": "Define el Hospital General Básico como ubicado preferentemente en el medio rural: dato de la clasificación antigua que el resumen vigente ya no recoge así.",
-   "dato_vigente": "Hospital General Básico: ámbito del área hospitalaria adscrita; hospital comarcal es el general básico situado fuera de la capital provincial (resumen Tema 4).",
-   "en_banco": true,
-   "defectuosa_en_banco": false
-  },
-  {
-   "id": "T04-294",
-   "parte": "comun",
-   "tema": 4,
-   "enunciado": "Serán funciones del Trabajador Social todas excepto una: Orientar y asesorar a los miembros del EBAP y especialmente a los directores de programas sobre aspectos sociales individuales y comunitarios de las actividades de los mismos. Promover el trabajo en equipo con los Trabajadores Sociales de otras Instituciones públicas y privadas para conseguir una mejor utilización de los recursos y servicios sociales.",
-   "opciones": {
-    "A": "Ofertar asistencia social sanitaria en consulta o demanda de los miembros del EBAP y de la población.",
-    "B": "Todas son funciones de los trabajadores sociales.",
-    "C": "e 080",
-    "D": "e 0se"
-   },
-   "correcta": "D",
-   "fuente": "CCOO · apariciones oficiales/sindicales: 1 (también en CCOO comun None)",
-   "sindicato": "CCOO",
-   "motivo": "Funciones del trabajador social referidas a los EBAP, estructura sustituida en la ordenación vigente (además la opción dada por correcta es ilegible en la fuente).",
-   "dato_vigente": "Hoy la estructura responsable de la Atención Primaria es la Unidad de Gestión Clínica de Atención Primaria; el trabajo social se adscribe al dispositivo de apoyo del distrito (resumen Tema 4).",
-   "en_banco": true,
-   "defectuosa_en_banco": false
-  },
-  {
-   "id": "T04-275",
-   "parte": "comun",
-   "tema": 4,
-   "enunciado": "Como norma general, el Distrito de Atención Primaria, abarcará una población comprendida entre:",
-   "opciones": {
-    "A": "Los 40.000 y los 100.000 habitantes para el área rural.",
-    "B": "Los 40.000 y los 100.000 habitantes para el área urbana.",
-    "C": "Los 100.000 y los 150.000 habitantes para el área urbana.",
-    "D": "a y c son ciertas."
-   },
-   "correcta": "A",
-   "fuente": "CCOO · apariciones oficiales/sindicales: 2 (también en CCOO comun None)",
-   "sindicato": "CCOO",
-   "motivo": "Rango poblacional del Distrito de Atención Primaria (40.000-100.000 en área rural) de la ordenación anterior; el resumen vigente no fija ese rango.",
-   "dato_vigente": "Ámbito del distrito determinado por la Consejería; el Mapa de Atención Primaria (Orden de 17 de junio de 2020) delimita zonas básicas y distritos (Decreto 197/2007, resumen Tema 4).",
-   "en_banco": true,
-   "defectuosa_en_banco": false
-  },
-  {
-   "id": "T04-277",
-   "parte": "comun",
-   "tema": 4,
-   "enunciado": "Las competencias de dirección y gestión de los servicios sanitarios de Atención Primaria, en el ámbito del Distrito:",
-   "opciones": {
-    "A": "Exclusivamente por el Director Gerente del Distrito.",
-    "B": "Exclusivamente por la Junta de administración Del Distrito.",
-    "C": "Por la Junta de Administración y exdirector Gerente.",
-    "D": "Por el Consejo de Dirección."
-   },
-   "correcta": "A",
-   "fuente": "CCOO · apariciones oficiales/sindicales: 2 (también en CCOO comun None)",
-   "sindicato": "CCOO",
-   "motivo": "Atribuye la dirección y gestión de la Atención Primaria del distrito exclusivamente al Director Gerente, estructura anterior a la actual distribución en órganos directivos del distrito.",
-   "dato_vigente": "Órganos directivos del distrito: Dirección Gerencia, Dirección de Salud, Dirección de Cuidados de Enfermería y Dirección de Gestión Económica y de Desarrollo Profesional (art. 7 Decreto 197/2007, resumen Tema 4).",
-   "en_banco": true,
-   "defectuosa_en_banco": false
-  },
-  {
-   "id": "T04-286",
-   "parte": "comun",
-   "tema": 4,
-   "enunciado": "Los centros periféricos de especialidades comprenden las siguientes Unidades Sanitarias excepto:",
-   "opciones": {
-    "A": "Especialidades Médicas.",
-    "B": "Especialidades Quirúrgicas.",
-    "C": "Estadística Sanitaria.",
-    "D": "Todas son ciertas."
-   },
-   "correcta": "D",
-   "fuente": "CCOO · apariciones oficiales/sindicales: 2 (también en CCOO comun None)",
-   "sindicato": "CCOO",
-   "motivo": "Centros periféricos de especialidades con unidades propias (incluida Estadística Sanitaria) y plantilla «todas son ciertas»: estructura de los antiguos ambulatorios ya no vigente.",
-   "dato_vigente": "Centros periféricos de especialidades sin organización autónoma: unidad de consultas externas a distancia del hospital adscrito (resumen Tema 4).",
-   "en_banco": true,
-   "defectuosa_en_banco": false
-  },
-  {
-   "id": "T04-281",
-   "parte": "comun",
-   "tema": 4,
-   "enunciado": "Son funciones de atención directa de los EBAP todas excepto:",
-   "opciones": {
-    "A": "Acciones de cuidado, recuperación y rehabilitación.",
-    "B": "Participación en programas de docencia y formación continuada.",
-    "C": "Educación para la Salud.",
-    "D": "Todas son funciones de atención directa de los EBAP. Calle Trajano, 1 7ª Planta 41002 Sevilla Tlf.: 954 507 002 www.sanidad.ccoo.es/andalucia Afiliada a la confederación europea de sindicatos (CES) y a la confederación sindical internacional (CSI)"
-   },
-   "correcta": "B",
-   "fuente": "CCOO · apariciones oficiales/sindicales: 2 (también en CCOO comun None)",
-   "sindicato": "CCOO",
-   "motivo": "Pregunta por funciones de los EBAP (Equipos Básicos de Atención Primaria), estructura sustituida en la ordenación vigente.",
-   "dato_vigente": "Antes del Decreto 197/2007 existían los equipos básicos; hoy la estructura responsable de la Atención Primaria a la población es la Unidad de Gestión Clínica de Atención Primaria (resumen Tema 4).",
-   "en_banco": true,
    "defectuosa_en_banco": false
   },
   {
@@ -1362,6 +1189,159 @@
    "motivo": "Libro de Estilo del SAS como guía vigente: retirado en diciembre con ese motivo; contenido desarrollado en Tema 26 (frontera común/específico) y sin plantilla.",
    "dato_vigente": null,
    "en_banco": false,
+   "defectuosa_en_banco": false
+  },
+  {
+   "id": "T04-275",
+   "parte": "comun",
+   "tema": 4,
+   "enunciado": "Como norma general, el Distrito de Atención Primaria, abarcará una población comprendida entre:",
+   "opciones": {
+    "A": "Los 40.000 y los 100.000 habitantes para el área rural.",
+    "B": "Los 40.000 y los 100.000 habitantes para el área urbana.",
+    "C": "Los 100.000 y los 150.000 habitantes para el área urbana.",
+    "D": "a y c son ciertas."
+   },
+   "correcta": "A",
+   "fuente": "CCOO · apariciones oficiales/sindicales: 2 (también en CCOO comun None)",
+   "sindicato": "CCOO",
+   "motivo": "Rango poblacional del Distrito de Atención Primaria (40.000-100.000 en área rural) de la ordenación anterior; el resumen vigente no fija ese rango.",
+   "dato_vigente": "Ámbito del distrito determinado por la Consejería; el Mapa de Atención Primaria (Orden de 17 de junio de 2020) delimita zonas básicas y distritos (Decreto 197/2007, resumen Tema 4).",
+   "en_banco": true,
+   "defectuosa_en_banco": false
+  },
+  {
+   "id": "T04-277",
+   "parte": "comun",
+   "tema": 4,
+   "enunciado": "Las competencias de dirección y gestión de los servicios sanitarios de Atención Primaria, en el ámbito del Distrito:",
+   "opciones": {
+    "A": "Exclusivamente por el Director Gerente del Distrito.",
+    "B": "Exclusivamente por la Junta de administración Del Distrito.",
+    "C": "Por la Junta de Administración y exdirector Gerente.",
+    "D": "Por el Consejo de Dirección."
+   },
+   "correcta": "A",
+   "fuente": "CCOO · apariciones oficiales/sindicales: 2 (también en CCOO comun None)",
+   "sindicato": "CCOO",
+   "motivo": "Atribuye la dirección y gestión de la Atención Primaria del distrito exclusivamente al Director Gerente, estructura anterior a la actual distribución en órganos directivos del distrito.",
+   "dato_vigente": "Órganos directivos del distrito: Dirección Gerencia, Dirección de Salud, Dirección de Cuidados de Enfermería y Dirección de Gestión Económica y de Desarrollo Profesional (art. 7 Decreto 197/2007, resumen Tema 4).",
+   "en_banco": true,
+   "defectuosa_en_banco": false
+  },
+  {
+   "id": "T04-281",
+   "parte": "comun",
+   "tema": 4,
+   "enunciado": "Son funciones de atención directa de los EBAP todas excepto:",
+   "opciones": {
+    "A": "Acciones de cuidado, recuperación y rehabilitación.",
+    "B": "Participación en programas de docencia y formación continuada.",
+    "C": "Educación para la Salud.",
+    "D": "Todas son funciones de atención directa de los EBAP. Calle Trajano, 1 7ª Planta 41002 Sevilla Tlf.: 954 507 002 www.sanidad.ccoo.es/andalucia Afiliada a la confederación europea de sindicatos (CES) y a la confederación sindical internacional (CSI)"
+   },
+   "correcta": "B",
+   "fuente": "CCOO · apariciones oficiales/sindicales: 2 (también en CCOO comun None)",
+   "sindicato": "CCOO",
+   "motivo": "Pregunta por funciones de los EBAP (Equipos Básicos de Atención Primaria), estructura sustituida en la ordenación vigente.",
+   "dato_vigente": "Antes del Decreto 197/2007 existían los equipos básicos; hoy la estructura responsable de la Atención Primaria a la población es la Unidad de Gestión Clínica de Atención Primaria (resumen Tema 4).",
+   "en_banco": true,
+   "defectuosa_en_banco": false
+  },
+  {
+   "id": "T04-286",
+   "parte": "comun",
+   "tema": 4,
+   "enunciado": "Los centros periféricos de especialidades comprenden las siguientes Unidades Sanitarias excepto:",
+   "opciones": {
+    "A": "Especialidades Médicas.",
+    "B": "Especialidades Quirúrgicas.",
+    "C": "Estadística Sanitaria.",
+    "D": "Todas son ciertas."
+   },
+   "correcta": "D",
+   "fuente": "CCOO · apariciones oficiales/sindicales: 2 (también en CCOO comun None)",
+   "sindicato": "CCOO",
+   "motivo": "Centros periféricos de especialidades con unidades propias (incluida Estadística Sanitaria) y plantilla «todas son ciertas»: estructura de los antiguos ambulatorios ya no vigente.",
+   "dato_vigente": "Centros periféricos de especialidades sin organización autónoma: unidad de consultas externas a distancia del hospital adscrito (resumen Tema 4).",
+   "en_banco": true,
+   "defectuosa_en_banco": false
+  },
+  {
+   "id": "T04-292",
+   "parte": "comun",
+   "tema": 4,
+   "enunciado": "A la Secretaria General de Calidad, Innovación y Salud Pública le corresponde: El impulso, desarrollo y coordinación de las políticas de modernización e innovación en el ámbito de la Consejería.",
+   "opciones": {
+    "A": "La definición e impulso de las políticas intersectoriales de la Consejería.",
+    "B": "La coordinación y explotación de los sistemas de información de vigilancia de la salud.",
+    "C": "El impulso y coordinación de las actuaciones de los distintos órganos directivos del Servicio Andaluz de Salud.",
+    "D": "Todas las respuestas son correctas.",
+    "E": "ee a"
+   },
+   "correcta": "C",
+   "fuente": "CCOO · apariciones oficiales/sindicales: 1 (también en CCOO comun None)",
+   "sindicato": "CCOO",
+   "motivo": "Secretaría General de Calidad, Innovación y Salud Pública: órgano desaparecido, no existe en la estructura orgánica vigente del Decreto 198/2024.",
+   "dato_vigente": "Órganos directivos centrales (Decreto 198/2024): Viceconsejería; Secretaría General de Salud Pública e I+D+i en Salud; Secretaría General de Planificación Asistencial y Consumo; Secretaría General Técnica; y las Direcciones Generales de Salud Pública y Ordenación Farmacéutica, de Cuidados y Atención Sociosanitaria y de Consumo (resumen Tema 4).",
+   "en_banco": true,
+   "defectuosa_en_banco": false
+  },
+  {
+   "id": "T04-294",
+   "parte": "comun",
+   "tema": 4,
+   "enunciado": "Serán funciones del Trabajador Social todas excepto una: Orientar y asesorar a los miembros del EBAP y especialmente a los directores de programas sobre aspectos sociales individuales y comunitarios de las actividades de los mismos. Promover el trabajo en equipo con los Trabajadores Sociales de otras Instituciones públicas y privadas para conseguir una mejor utilización de los recursos y servicios sociales.",
+   "opciones": {
+    "A": "Ofertar asistencia social sanitaria en consulta o demanda de los miembros del EBAP y de la población.",
+    "B": "Todas son funciones de los trabajadores sociales.",
+    "C": "e 080",
+    "D": "e 0se"
+   },
+   "correcta": "D",
+   "fuente": "CCOO · apariciones oficiales/sindicales: 1 (también en CCOO comun None)",
+   "sindicato": "CCOO",
+   "motivo": "Funciones del trabajador social referidas a los EBAP, estructura sustituida en la ordenación vigente (además la opción dada por correcta es ilegible en la fuente).",
+   "dato_vigente": "Hoy la estructura responsable de la Atención Primaria es la Unidad de Gestión Clínica de Atención Primaria; el trabajo social se adscribe al dispositivo de apoyo del distrito (resumen Tema 4).",
+   "en_banco": true,
+   "defectuosa_en_banco": false
+  },
+  {
+   "id": "T04-295",
+   "parte": "comun",
+   "tema": 4,
+   "enunciado": "El Dispositivo de Apoyo Específico efectuará las funciones siguientes excepto:",
+   "opciones": {
+    "A": "Preventivas, a través de la participación de los Programas de Salud y medidas de Educación Sanitaria.",
+    "B": "Administrativas, a través de la colaboración con los técnicos de salud de los distritos sanitarios.",
+    "C": "Docentes, a través de la formación pre y postgraduada, y la continuada de los profesionales de Atención Primaria, en coordinación con los centros docentes, asistenciales y de investigación existentes.",
+    "D": "De investigación, participando en los Programas del Distrito."
+   },
+   "correcta": "B",
+   "fuente": "CCOO · apariciones oficiales/sindicales: 1 (también en CCOO comun None)",
+   "sindicato": "CCOO",
+   "motivo": "Dispositivo de Apoyo Específico: denominación/estructura anterior a la ordenación vigente de distritos.",
+   "dato_vigente": "Dispositivo de apoyo del distrito, con servicios de Cuidados Críticos y Urgencias, Farmacia, Desarrollo Profesional y Económico Financiero y Atención a la Ciudadanía (art. 16.2 Decreto 197/2007, resumen Tema 4).",
+   "en_banco": true,
+   "defectuosa_en_banco": false
+  },
+  {
+   "id": "T04-296",
+   "parte": "comun",
+   "tema": 4,
+   "enunciado": "Los Hospitales Generales Básicos son aquellos:",
+   "opciones": {
+    "A": "Ubicados preferentemente en el medio rural, pero pueden tener su equivalencia en el medio urbano.",
+    "B": "Destinados preferentemente a una o varias especialidades médicas, quirúrgicas o médico-quirúrgicas.",
+    "C": "Tendrán la consideración de Hospitales de referencia para la asistencia especializada que requiera abarcar más de un Área Hospitalaria.",
+    "D": "Todas son falsas"
+   },
+   "correcta": "A",
+   "fuente": "CCOO · apariciones oficiales/sindicales: 1 (también en CCOO comun None)",
+   "sindicato": "CCOO",
+   "motivo": "Define el Hospital General Básico como ubicado preferentemente en el medio rural: dato de la clasificación antigua que el resumen vigente ya no recoge así.",
+   "dato_vigente": "Hospital General Básico: ámbito del área hospitalaria adscrita; hospital comarcal es el general básico situado fuera de la capital provincial (resumen Tema 4).",
+   "en_banco": true,
    "defectuosa_en_banco": false
   },
   {
@@ -1975,6 +1955,25 @@
    "defectuosa_en_banco": false
   },
   {
+   "id": null,
+   "parte": "comun",
+   "tema": 6,
+   "enunciado": "La Unidad de Coordinación de Prevención, como órgano de gestión, que asume en el ámbito de los centros asistenciales las funciones clave para coordinar y unificar actuaciones en materia de prevención de riesgos laborales en el SAS de que Dirección General depende:",
+   "opciones": {
+    "A": "De la Dirección General de Asistencia Sanitaria",
+    "B": "De la Dirección General de Profesionales",
+    "C": "De la Dirección General de Gestión Económica y de Servicios",
+    "D": "De la Dirección General de Prevención de Riesgos Laborales"
+   },
+   "correcta": "B",
+   "fuente": "CSIF · test-temario-comun-csif_compress__586303.pdf · ADMINISTRATIVO/A nº 11",
+   "sindicato": "CSIF",
+   "motivo": "Unidad de Coordinación de Prevención dependiente de Dirección General de Profesionales: denominación/dependencia antigua; temario-md Tema 6: Dirección General de Personal",
+   "dato_vigente": null,
+   "en_banco": false,
+   "defectuosa_en_banco": false
+  },
+  {
    "id": "T06-577",
    "parte": "comun",
    "tema": 6,
@@ -1996,18 +1995,18 @@
   {
    "id": null,
    "parte": "comun",
-   "tema": 6,
-   "enunciado": "La Unidad de Coordinación de Prevención, como órgano de gestión, que asume en el ámbito de los centros asistenciales las funciones clave para coordinar y unificar actuaciones en materia de prevención de riesgos laborales en el SAS de que Dirección General depende:",
+   "tema": 7,
+   "enunciado": "Cuando se garantiza la presencia de mujeres y hombres de forma que, en el conjunto de personas a que se refiera, cada sexo no supere el 60% ni sea menos del 40%, se está cumpliendo con la:",
    "opciones": {
-    "A": "De la Dirección General de Asistencia Sanitaria",
-    "B": "De la Dirección General de Profesionales",
-    "C": "De la Dirección General de Gestión Económica y de Servicios",
-    "D": "De la Dirección General de Prevención de Riesgos Laborales"
+    "A": "Transversalidad",
+    "B": "Paridad",
+    "C": "Representación equilibrada",
+    "D": "Discriminación por razón de sexo"
    },
    "correcta": "B",
-   "fuente": "CSIF · test-temario-comun-csif_compress__586303.pdf · ADMINISTRATIVO/A nº 11",
+   "fuente": "CSIF · test-temario-comun-csif_compress__586303.pdf · ENFERMERO/A OEP 2016 nº 7",
    "sindicato": "CSIF",
-   "motivo": "Unidad de Coordinación de Prevención dependiente de Dirección General de Profesionales: denominación/dependencia antigua; temario-md Tema 6: Dirección General de Personal",
+   "motivo": "Respuesta de plantilla errónea: 40-60% es representación equilibrada, no paridad (temario-md Tema 7)",
    "dato_vigente": null,
    "en_banco": false,
    "defectuosa_en_banco": false
@@ -2029,25 +2028,6 @@
    "motivo": "El enunciado se apoya en el Protocolo de actuación y coordinación sanitaria ante agresiones sexuales en Andalucía de 2020 (1ª edición), sustituido por la 3ª edición de 2024 tras la LO 10/2022: la recogida de muestras biológicas y evidencias, con consentimiento informado, ya no está condicionada a interponer denuncia, por lo que la opción D ya no puede darse como «no es un derecho».",
    "dato_vigente": null,
    "en_banco": true,
-   "defectuosa_en_banco": false
-  },
-  {
-   "id": null,
-   "parte": "comun",
-   "tema": 7,
-   "enunciado": "Cuando se garantiza la presencia de mujeres y hombres de forma que, en el conjunto de personas a que se refiera, cada sexo no supere el 60% ni sea menos del 40%, se está cumpliendo con la:",
-   "opciones": {
-    "A": "Transversalidad",
-    "B": "Paridad",
-    "C": "Representación equilibrada",
-    "D": "Discriminación por razón de sexo"
-   },
-   "correcta": "B",
-   "fuente": "CSIF · test-temario-comun-csif_compress__586303.pdf · ENFERMERO/A OEP 2016 nº 7",
-   "sindicato": "CSIF",
-   "motivo": "Respuesta de plantilla errónea: 40-60% es representación equilibrada, no paridad (temario-md Tema 7)",
-   "dato_vigente": null,
-   "en_banco": false,
    "defectuosa_en_banco": false
   },
   {
@@ -2171,63 +2151,6 @@
    "defectuosa_en_banco": false
   },
   {
-   "id": "T08-579",
-   "parte": "comun",
-   "tema": 8,
-   "enunciado": "Se acordará el cese del personal estatutario eventual cuando.",
-   "opciones": {
-    "A": "Se supriman las funciones que en su día lo motivaron.",
-    "B": "La persona a la que sustituya pierda su derecho a la reincorporación a la misma plaza o función.",
-    "C": "Se reincorpore la persona a la que sustituya.",
-    "D": "La plaza resulte amortizada."
-   },
-   "correcta": "A",
-   "fuente": "CSIF · CSIF-Normativa-I__Caso práctico 2_ Revisión del intento.pdf · g-csif-normativa-i-caso-practico-2-revision-del-intento · apariciones oficiales/sindicales: 1",
-   "sindicato": "CSIF",
-   "motivo": "Pregunta por el cese del personal estatutario eventual, figura suprimida del art. 9 de la Ley 55/2003 por el Real Decreto-ley 12/2022; ese tipo de nombramiento ya no existe.",
-   "dato_vigente": "Temporal = interino y sustituto; ya no hay nombramiento eventual (art. 9 Ley 55/2003, redacción del RDL 12/2022).",
-   "en_banco": true,
-   "defectuosa_en_banco": false
-  },
-  {
-   "id": "T08-577",
-   "parte": "comun",
-   "tema": 8,
-   "enunciado": "¿Qué tipos de nombramiento podrán tener el personal estatuario temporal?",
-   "opciones": {
-    "A": "Interinidad, eventual o de sustitución.",
-    "B": "Interinidad o eventual.",
-    "C": "Fijo o temporal.",
-    "D": "No tiene nombramientos."
-   },
-   "correcta": "A",
-   "fuente": "CSIF · CSIF-Normativa-I__Caso práctico 2_ Revisión del intento.pdf · g-csif-normativa-i-caso-practico-2-revision-del-intento · apariciones oficiales/sindicales: 1",
-   "sindicato": "CSIF",
-   "motivo": "La respuesta incluye el nombramiento eventual, figura suprimida del art. 9 de la Ley 55/2003 por el Real Decreto-ley 12/2022; hoy el personal estatutario temporal solo puede ser interino o sustituto.",
-   "dato_vigente": "Temporal = interino (vacante o programa máx. 3 años; acumulación de tareas 9 meses en 18) y sustituto; ya no hay nombramiento eventual (art. 9 Ley 55/2003, redacción del RDL 12/2022).",
-   "en_banco": true,
-   "defectuosa_en_banco": false
-  },
-  {
-   "id": "T08-561",
-   "parte": "comun",
-   "tema": 8,
-   "enunciado": "Según el Pacto de Mesa Sectorial de Sanidad vigente sobre sistema de selección de personal estatutario temporal para puestos básicos en el SAS, y dentro de las líneas básicas del baremo de méritos, el máximo de puntuación que se puede alcanzar en el apartado Formación Académica por el personal de la categoría de Auxiliar Administrativo es de:",
-   "opciones": {
-    "A": "8 puntos.",
-    "B": "6 puntos.",
-    "C": "10 puntos.",
-    "D": "12 puntos."
-   },
-   "correcta": "C",
-   "fuente": "CSIF · TEST_OPE21-22.CSIF__1011130.pdf nº 199 · apariciones oficiales/sindicales: 1",
-   "sindicato": "CSIF",
-   "motivo": "El Pacto de Mesa Sectorial sobre selección de personal estatutario temporal de 2017 fue sustituido por el Pacto de 15-12-2025 (BOJA n.º 5, de 09-01-2026, Bolsa Única), con baremo nuevo (experiencia/formación y titulaciones/oposición); ya no existe el apartado «Formación Académica» con máximo de 10 puntos para Auxiliar Administrativo del pacto anterior.",
-   "dato_vigente": null,
-   "en_banco": true,
-   "defectuosa_en_banco": false
-  },
-  {
    "id": null,
    "parte": "comun",
    "tema": 8,
@@ -2301,6 +2224,63 @@
    "motivo": "Respuesta errónea/ambigua o no válida hoy según resumen (motivo diciembre) y sin plantilla.",
    "dato_vigente": null,
    "en_banco": false,
+   "defectuosa_en_banco": false
+  },
+  {
+   "id": "T08-561",
+   "parte": "comun",
+   "tema": 8,
+   "enunciado": "Según el Pacto de Mesa Sectorial de Sanidad vigente sobre sistema de selección de personal estatutario temporal para puestos básicos en el SAS, y dentro de las líneas básicas del baremo de méritos, el máximo de puntuación que se puede alcanzar en el apartado Formación Académica por el personal de la categoría de Auxiliar Administrativo es de:",
+   "opciones": {
+    "A": "8 puntos.",
+    "B": "6 puntos.",
+    "C": "10 puntos.",
+    "D": "12 puntos."
+   },
+   "correcta": "C",
+   "fuente": "CSIF · TEST_OPE21-22.CSIF__1011130.pdf nº 199 · apariciones oficiales/sindicales: 1",
+   "sindicato": "CSIF",
+   "motivo": "El Pacto de Mesa Sectorial sobre selección de personal estatutario temporal de 2017 fue sustituido por el Pacto de 15-12-2025 (BOJA n.º 5, de 09-01-2026, Bolsa Única), con baremo nuevo (experiencia/formación y titulaciones/oposición); ya no existe el apartado «Formación Académica» con máximo de 10 puntos para Auxiliar Administrativo del pacto anterior.",
+   "dato_vigente": null,
+   "en_banco": true,
+   "defectuosa_en_banco": false
+  },
+  {
+   "id": "T08-577",
+   "parte": "comun",
+   "tema": 8,
+   "enunciado": "¿Qué tipos de nombramiento podrán tener el personal estatuario temporal?",
+   "opciones": {
+    "A": "Interinidad, eventual o de sustitución.",
+    "B": "Interinidad o eventual.",
+    "C": "Fijo o temporal.",
+    "D": "No tiene nombramientos."
+   },
+   "correcta": "A",
+   "fuente": "CSIF · CSIF-Normativa-I__Caso práctico 2_ Revisión del intento.pdf · g-csif-normativa-i-caso-practico-2-revision-del-intento · apariciones oficiales/sindicales: 1",
+   "sindicato": "CSIF",
+   "motivo": "La respuesta incluye el nombramiento eventual, figura suprimida del art. 9 de la Ley 55/2003 por el Real Decreto-ley 12/2022; hoy el personal estatutario temporal solo puede ser interino o sustituto.",
+   "dato_vigente": "Temporal = interino (vacante o programa máx. 3 años; acumulación de tareas 9 meses en 18) y sustituto; ya no hay nombramiento eventual (art. 9 Ley 55/2003, redacción del RDL 12/2022).",
+   "en_banco": true,
+   "defectuosa_en_banco": false
+  },
+  {
+   "id": "T08-579",
+   "parte": "comun",
+   "tema": 8,
+   "enunciado": "Se acordará el cese del personal estatutario eventual cuando.",
+   "opciones": {
+    "A": "Se supriman las funciones que en su día lo motivaron.",
+    "B": "La persona a la que sustituya pierda su derecho a la reincorporación a la misma plaza o función.",
+    "C": "Se reincorpore la persona a la que sustituya.",
+    "D": "La plaza resulte amortizada."
+   },
+   "correcta": "A",
+   "fuente": "CSIF · CSIF-Normativa-I__Caso práctico 2_ Revisión del intento.pdf · g-csif-normativa-i-caso-practico-2-revision-del-intento · apariciones oficiales/sindicales: 1",
+   "sindicato": "CSIF",
+   "motivo": "Pregunta por el cese del personal estatutario eventual, figura suprimida del art. 9 de la Ley 55/2003 por el Real Decreto-ley 12/2022; ese tipo de nombramiento ya no existe.",
+   "dato_vigente": "Temporal = interino y sustituto; ya no hay nombramiento eventual (art. 9 Ley 55/2003, redacción del RDL 12/2022).",
+   "en_banco": true,
    "defectuosa_en_banco": false
   },
   {
@@ -2399,44 +2379,6 @@
    "defectuosa_en_banco": false
   },
   {
-   "id": "T12-91",
-   "parte": "especifico",
-   "tema": 12,
-   "enunciado": "En el caso de pérdida de alguno de los puntos del carnet por infracción muy grave, el plazo para recuperarlos será de…..(131)",
-   "opciones": {
-    "A": "18 meses.",
-    "B": "3 años.",
-    "C": "2 años",
-    "D": "1 año."
-   },
-   "correcta": "B",
-   "fuente": "CSIF · apariciones oficiales/sindicales: 2 (también en CSIF celador-conductor 2017, CSIF celador-conductor None)",
-   "sindicato": "CSIF",
-   "motivo": "La plantilla da 3 años para recuperar los puntos perdidos por infracción muy grave, pero ese plazo reforzado fue suprimido por la Ley 18/2021 con efectos de 21-03-2022: el art. 65 del texto refundido de la Ley de Tráfico (RDL 6/2015), tal como recoge el resumen vigente del Tema 12, fija hoy 2 años sin sanción firme con pérdida de puntos para recuperar la totalidad del crédito inicial, también tras infracción muy grave. La correcta hoy sería la opción C (2 años), no la B.",
-   "dato_vigente": "2 años sin sanción firme que reste puntos (art. 65 TRLTSV, redacción Ley 18/2021)",
-   "en_banco": true,
-   "defectuosa_en_banco": false
-  },
-  {
-   "id": "T12-92",
-   "parte": "especifico",
-   "tema": 12,
-   "enunciado": "¿Cada cuántos años, al menos, la Dirección General de Tráfico realizará un seguimiento real de una muestra representativa de heridos graves? (105)",
-   "opciones": {
-    "A": "4",
-    "B": "2",
-    "C": "Anualmente",
-    "D": "3"
-   },
-   "correcta": "A",
-   "fuente": "CSIF · apariciones oficiales/sindicales: 2 (también en CSIF celador-conductor 2017, CSIF celador-conductor None)",
-   "sindicato": "CSIF",
-   "motivo": "El seguimiento real de una muestra representativa de heridos graves al menos cada 4 años era el método de la Orden de 18-02-1993 para deducir el factor de corrección de fallecidos a 30 días; se aplicó de 1993 a 2010 y desde 2011 la DGT computa los fallecidos a 30 días cruzando sus registros de accidentes con el Registro de Defunciones del INE, por lo que ese procedimiento muestral cuatrienal ya no se realiza y el dato no figura en el resumen vigente del Tema 12 (que lo señala sin respaldo). Ninguna opción describe el método actual.",
-   "dato_vigente": null,
-   "en_banco": true,
-   "defectuosa_en_banco": false
-  },
-  {
    "id": null,
    "parte": "especifico",
    "tema": 12,
@@ -2472,6 +2414,44 @@
    "motivo": "EXTRA corpus no candidato: Tasa transporte >3.500 kg/urgencias 0,3 g/l, no 0,25",
    "dato_vigente": null,
    "en_banco": false,
+   "defectuosa_en_banco": false
+  },
+  {
+   "id": "T12-56",
+   "parte": "especifico",
+   "tema": 12,
+   "enunciado": "Están exentos de llevar el cinturón de seguridad puesto en poblado, los siguientes conductores, SALVO:",
+   "opciones": {
+    "A": "Los taxistas.",
+    "B": "Los repartidores de mercancías cuando lo hagan en trayectos cortos.",
+    "C": "Los profesores de autoescuela cuando acompañen a un alumno.",
+    "D": "Las embarazadas."
+   },
+   "correcta": "D",
+   "fuente": "oficial ceco 2022 · apariciones oficiales/sindicales: 1 (también en oficial celador-conductor 2022)",
+   "sindicato": "",
+   "motivo": "Derogada: el RD 518/2026 suprimió las exenciones en poblado de taxistas, repartidores y acompañante de alumno; ya no hay una única respuesta «SALVO».",
+   "dato_vigente": "",
+   "en_banco": true,
+   "defectuosa_en_banco": true
+  },
+  {
+   "id": "T12-92",
+   "parte": "especifico",
+   "tema": 12,
+   "enunciado": "¿Cada cuántos años, al menos, la Dirección General de Tráfico realizará un seguimiento real de una muestra representativa de heridos graves? (105)",
+   "opciones": {
+    "A": "4",
+    "B": "2",
+    "C": "Anualmente",
+    "D": "3"
+   },
+   "correcta": "A",
+   "fuente": "CSIF · apariciones oficiales/sindicales: 2 (también en CSIF celador-conductor 2017, CSIF celador-conductor None)",
+   "sindicato": "CSIF",
+   "motivo": "El seguimiento real de una muestra representativa de heridos graves al menos cada 4 años era el método de la Orden de 18-02-1993 para deducir el factor de corrección de fallecidos a 30 días; se aplicó de 1993 a 2010 y desde 2011 la DGT computa los fallecidos a 30 días cruzando sus registros de accidentes con el Registro de Defunciones del INE, por lo que ese procedimiento muestral cuatrienal ya no se realiza y el dato no figura en el resumen vigente del Tema 12 (que lo señala sin respaldo). Ninguna opción describe el método actual.",
+   "dato_vigente": null,
+   "en_banco": true,
    "defectuosa_en_banco": false
   },
   {
@@ -2570,25 +2550,6 @@
    "defectuosa_en_banco": false
   },
   {
-   "id": "T21-97",
-   "parte": "especifico",
-   "tema": 21,
-   "enunciado": "¿Cómo deben colocarse los triángulos de seguridad en un accidente? (119)",
-   "opciones": {
-    "A": "A 50 metros del accidente.",
-    "B": "Si es en una curva, al principio de la misma.",
-    "C": "Si es una vía de un solo sentido, sólo uno.",
-    "D": "A, B y C son correctas."
-   },
-   "correcta": "D",
-   "fuente": "CSIF · apariciones oficiales/sindicales: 2 (también en CSIF celador-conductor 2017, CSIF celador-conductor None)",
-   "sindicato": "CSIF",
-   "motivo": "La plantilla da por vigente la colocación de triángulos de preseñalización (a 50 m, al principio de la curva, uno en vía de un solo sentido). Desde el 1-1-2026 los triángulos ya no son el dispositivo legal de preseñalización de un vehículo inmovilizado en España (RD 159/2021, que modifica la señal V-16 del Reglamento General de Vehículos; DGT: la V16 conectada es el único dispositivo legal desde esa fecha), por lo que hoy la respuesta correcta ya no sería la de la plantilla. El resumen del Tema 21 aún recoge la señalización con triángulos del MAD 2026, sin integrar la V16.",
-   "dato_vigente": "Preseñalización de vehículo inmovilizado: baliza luminosa V16 conectada (amarilla, 360º, en la parte más alta posible del vehículo, conectada a DGT 3.0), único dispositivo legal desde el 1-1-2026; los triángulos ya no sustituyen a la V16.",
-   "en_banco": true,
-   "defectuosa_en_banco": false
-  },
-  {
    "id": null,
    "parte": "especifico",
    "tema": 21,
@@ -2605,6 +2566,44 @@
    "motivo": "EXTRA: aflojar torniquete cada 5 min; hoy no aflojar hasta emergencias/hospital",
    "dato_vigente": null,
    "en_banco": false,
+   "defectuosa_en_banco": false
+  },
+  {
+   "id": "T21-145",
+   "parte": "especifico",
+   "tema": 21,
+   "enunciado": "Debido a un accidente de tráfico, una persona pierde la vida a la semana siguiente. Cuál de los siguientes supuestos NO es correcto:",
+   "opciones": {
+    "A": "Víctima.",
+    "B": "Accidente mortal.",
+    "C": "Muerto.",
+    "D": "Accidente con víctimas."
+   },
+   "correcta": "B",
+   "fuente": "oficial ceco 2015 · apariciones oficiales/sindicales: 6 (también en oficial celador-conductor 2015, oficial celador-conductor 2016, oficial celador-conductor 2018)",
+   "sindicato": "",
+   "motivo": "Derogada: con la definición antigua (accidente mortal = muerte en 24 horas) la plantilla era B; hoy fallecido es a 30 días y accidente mortal es el que tiene al menos un fallecido, así que las cuatro opciones son correctas.",
+   "dato_vigente": "",
+   "en_banco": true,
+   "defectuosa_en_banco": true
+  },
+  {
+   "id": "T21-97",
+   "parte": "especifico",
+   "tema": 21,
+   "enunciado": "¿Cómo deben colocarse los triángulos de seguridad en un accidente? (119)",
+   "opciones": {
+    "A": "A 50 metros del accidente.",
+    "B": "Si es en una curva, al principio de la misma.",
+    "C": "Si es una vía de un solo sentido, sólo uno.",
+    "D": "A, B y C son correctas."
+   },
+   "correcta": "D",
+   "fuente": "CSIF · apariciones oficiales/sindicales: 2 (también en CSIF celador-conductor 2017, CSIF celador-conductor None)",
+   "sindicato": "CSIF",
+   "motivo": "La plantilla da por vigente la colocación de triángulos de preseñalización (a 50 m, al principio de la curva, uno en vía de un solo sentido). Desde el 1-1-2026 los triángulos ya no son el dispositivo legal de preseñalización de un vehículo inmovilizado en España (RD 159/2021, que modifica la señal V-16 del Reglamento General de Vehículos; DGT: la V16 conectada es el único dispositivo legal desde esa fecha), por lo que hoy la respuesta correcta ya no sería la de la plantilla. El resumen del Tema 21 aún recoge la señalización con triángulos del MAD 2026, sin integrar la V16.",
+   "dato_vigente": "Preseñalización de vehículo inmovilizado: baliza luminosa V16 conectada (amarilla, 360º, en la parte más alta posible del vehículo, conectada a DGT 3.0), único dispositivo legal desde el 1-1-2026; los triángulos ya no sustituyen a la V16.",
+   "en_banco": true,
    "defectuosa_en_banco": false
   },
   {
@@ -2763,63 +2762,6 @@
    "defectuosa_en_banco": false
   },
   {
-   "id": "T29-525",
-   "parte": "especifico",
-   "tema": 29,
-   "enunciado": "Cada Administración debe tener capacidad suficiente, según sus compe- tencias, para organizar su plan de emergencias. Este fundamento de la coordinación se denomina….(140)",
-   "opciones": {
-    "A": "Interrelación.",
-    "B": "Autonomía.",
-    "C": "Coordinación.",
-    "D": "Solidaridad."
-   },
-   "correcta": "B",
-   "fuente": "CSIF · apariciones oficiales/sindicales: 2 (también en CSIF celador-conductor 2017, CSIF celador-conductor None)",
-   "sindicato": "CSIF",
-   "motivo": "El fundamento de la coordinación denominado «autonomía» pertenece al marco anterior de protección civil (Ley 2/1985 y Norma Básica del RD 407/1992, derogada por el RD 524/2023); el resumen vigente del Tema 29 no lo recoge. La Ley 17/2015 ya no enumera la autonomía entre los principios del Sistema Nacional de Protección Civil, por lo que hoy la respuesta de la plantilla no sería la correcta.",
-   "dato_vigente": "Principios del Sistema Nacional de Protección Civil (art. 3.2 Ley 17/2015): colaboración, cooperación, coordinación, solidaridad interterritorial, subsidiariedad, eficiencia, participación, inclusión y accesibilidad universal; la idea de capacidad propia de cada Administración se acerca hoy a la subsidiariedad, no a un principio de autonomía.",
-   "en_banco": true,
-   "defectuosa_en_banco": false
-  },
-  {
-   "id": "T29-538",
-   "parte": "especifico",
-   "tema": 29,
-   "enunciado": "¿Cuál de las siguientes es la norma UNE-EN ISO 780:2000? (239)",
-   "opciones": {
-    "A": "Envases.",
-    "B": "Envases y embalajes.",
-    "C": "Identificación de cargas.",
-    "D": "Identificación de centro de gravedad de carga."
-   },
-   "correcta": "B",
-   "fuente": "CSIF · apariciones oficiales/sindicales: 2 (también en CSIF celador-conductor 2017, CSIF celador-conductor None)",
-   "sindicato": "CSIF",
-   "motivo": "La norma citada, UNE-EN ISO 780:2000, ya no está vigente: fue sustituida por la UNE-EN ISO 780:2016 (BOE de 13-05-2016). El resumen vigente del Tema 29 no recoge la versión de 2000; aunque el objeto (envases y embalajes) se mantiene, la referencia normativa de la pregunta está derogada/sustituida.",
-   "dato_vigente": "UNE-EN ISO 780:2016, «Envases y embalajes. Embalajes de distribución. Símbolos gráficos para la manipulación y almacenamiento de embalajes».",
-   "en_banco": true,
-   "defectuosa_en_banco": false
-  },
-  {
-   "id": "T29-575",
-   "parte": "especifico",
-   "tema": 29,
-   "enunciado": "El Plan Integral de Prevención de las Agresiones en el Entorno Sanitario. La violencia laboral en la que existe algún tipo de implicación laboral entre el agresor o agresora y la víctima se denomina:",
-   "opciones": {
-    "A": "Violencia tipo 1.",
-    "B": "Violencia tipo 2.",
-    "C": "Violencia tipo 3.",
-    "D": "Violencia tipo 4."
-   },
-   "correcta": "C",
-   "fuente": "UGT celador",
-   "sindicato": "UGT",
-   "motivo": "Pregunta por el antiguo Plan Integral de Prevención de las Agresiones y su clasificación de la violencia en tipos 1-4, con la violencia entre trabajadores como tipo 3. El plan vigente es el Plan de Prevención y Atención frente a Agresiones a Profesionales del SSPA (Acuerdo de 7 de julio de 2020, que actualiza el de 2005): clasifica las agresiones en físicas, verbales, psicológicas y simbólicas/sociales y excluye expresamente las agresiones entre trabajadores del SSPA, según el resumen vigente del Tema 29. La clasificación tipo 3 ya no existe en el plan actual.",
-   "dato_vigente": "Plan de Prevención y Atención frente a Agresiones a Profesionales del SSPA (2020): tipos física, verbal, psicológica y simbólica/social; no incluye agresiones entre trabajadores del SSPA ni con empresas externas (resumen Tema 29, apartado 7.1).",
-   "en_banco": true,
-   "defectuosa_en_banco": false
-  },
-  {
    "id": null,
    "parte": "especifico",
    "tema": 29,
@@ -2931,6 +2873,44 @@
    "motivo": "RD 393/2007 dado por vigente sin la transitoria del RD 524/2023",
    "dato_vigente": null,
    "en_banco": false,
+   "defectuosa_en_banco": false
+  },
+  {
+   "id": "T29-525",
+   "parte": "especifico",
+   "tema": 29,
+   "enunciado": "Cada Administración debe tener capacidad suficiente, según sus compe- tencias, para organizar su plan de emergencias. Este fundamento de la coordinación se denomina….(140)",
+   "opciones": {
+    "A": "Interrelación.",
+    "B": "Autonomía.",
+    "C": "Coordinación.",
+    "D": "Solidaridad."
+   },
+   "correcta": "B",
+   "fuente": "CSIF · apariciones oficiales/sindicales: 2 (también en CSIF celador-conductor 2017, CSIF celador-conductor None)",
+   "sindicato": "CSIF",
+   "motivo": "El fundamento de la coordinación denominado «autonomía» pertenece al marco anterior de protección civil (Ley 2/1985 y Norma Básica del RD 407/1992, derogada por el RD 524/2023); el resumen vigente del Tema 29 no lo recoge. La Ley 17/2015 ya no enumera la autonomía entre los principios del Sistema Nacional de Protección Civil, por lo que hoy la respuesta de la plantilla no sería la correcta.",
+   "dato_vigente": "Principios del Sistema Nacional de Protección Civil (art. 3.2 Ley 17/2015): colaboración, cooperación, coordinación, solidaridad interterritorial, subsidiariedad, eficiencia, participación, inclusión y accesibilidad universal; la idea de capacidad propia de cada Administración se acerca hoy a la subsidiariedad, no a un principio de autonomía.",
+   "en_banco": true,
+   "defectuosa_en_banco": false
+  },
+  {
+   "id": "T29-575",
+   "parte": "especifico",
+   "tema": 29,
+   "enunciado": "El Plan Integral de Prevención de las Agresiones en el Entorno Sanitario. La violencia laboral en la que existe algún tipo de implicación laboral entre el agresor o agresora y la víctima se denomina:",
+   "opciones": {
+    "A": "Violencia tipo 1.",
+    "B": "Violencia tipo 2.",
+    "C": "Violencia tipo 3.",
+    "D": "Violencia tipo 4."
+   },
+   "correcta": "C",
+   "fuente": "UGT celador",
+   "sindicato": "UGT",
+   "motivo": "Pregunta por el antiguo Plan Integral de Prevención de las Agresiones y su clasificación de la violencia en tipos 1-4, con la violencia entre trabajadores como tipo 3. El plan vigente es el Plan de Prevención y Atención frente a Agresiones a Profesionales del SSPA (Acuerdo de 7 de julio de 2020, que actualiza el de 2005): clasifica las agresiones en físicas, verbales, psicológicas y simbólicas/sociales y excluye expresamente las agresiones entre trabajadores del SSPA, según el resumen vigente del Tema 29. La clasificación tipo 3 ya no existe en el plan actual.",
+   "dato_vigente": "Plan de Prevención y Atención frente a Agresiones a Profesionales del SSPA (2020): tipos física, verbal, psicológica y simbólica/social; no incluye agresiones entre trabajadores del SSPA ni con empresas externas (resumen Tema 29, apartado 7.1).",
+   "en_banco": true,
    "defectuosa_en_banco": false
   }
  ]

@@ -1,0 +1,70 @@
+name: Compilar IPA sin firmar
+
+# Se ejecuta a mano desde la pestaña Actions de GitHub (botón "Run workflow")
+# y también en cada push a la rama principal.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+jobs:
+  build-ipa:
+    runs-on: macos-latest
+    steps:
+      - name: Descargar el proyecto
+        uses: actions/checkout@v4
+
+      - name: Restaurar logotipo e iconos (van en base64 porque la subida es solo texto)
+        run: |
+          mkdir -p www ios/App/App/Assets.xcassets/AppIcon.appiconset ios/App/App/Assets.xcassets/Splash.imageset
+          base64 -D -i assets/logo.png.b64 -o www/logo.png
+          base64 -D -i assets/favicon.png.b64 -o www/favicon.png
+          base64 -D -i assets/logo-1024.png.b64 -o ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png
+          base64 -D -i assets/splash.png.b64 -o ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732.png
+          cp ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732.png ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732-1.png
+          cp ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732.png ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732-2.png
+
+      - name: Instalar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Sincronizar Capacitor con iOS (copia la web e instala los Pods)
+        run: npx cap sync ios
+
+      - name: Compilar sin firma (Release, iphoneos)
+        run: |
+          xcodebuild \
+            -workspace ios/App/App.xcworkspace \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            build
+
+      - name: Empaquetar el .app como IPA sin firmar
+        run: |
+          APP_PATH=$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name '*.app' | head -n 1)
+          echo "App compilada: $APP_PATH"
+          test -n "$APP_PATH"
+          rm -rf Payload Test-Celador-Conductor.ipa
+          mkdir Payload
+          cp -R "$APP_PATH" Payload/
+          zip -r Test-Celador-Conductor.ipa Payload
+          ls -lh Test-Celador-Conductor.ipa
+
+      - name: Subir el IPA como artifact descargable
+        uses: actions/upload-artifact@v4
+        with:
+          name: Test-Celador-Conductor-IPA-sin-firmar
+          path: Test-Celador-Conductor.ipa
+          if-no-files-found: error

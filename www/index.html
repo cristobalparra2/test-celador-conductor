@@ -538,13 +538,13 @@ function wmInvisible(){let bits='';for(const c of wmCode())bits+=parseInt(c,16).
  return '\u2060'+bits.split('').map(b=>b==='1'?'\u200c':'\u200b').join('')+'\u2060'}
 const wmText=t=>esc(t)+wmInvisible();
 const wmAttr=q=>' data-wm="'+wmCode()+'"'+(q&&q.id?' data-wmq="'+esc(q.id)+'"':'');
-const APP_VERSION='1.114';
+const APP_VERSION='1.115';
 const versionLine=()=>'<p class="mut" style="margin-top:4px">Versi\u00f3n de la app: <b>'+APP_VERSION+'</b></p>';
 const wmLine=()=>'<p class="mut" style="margin-top:10px">Marca de agua activa \u00b7\u00b7\u00b7\u00b7\u00b7'+wmCode().slice(-4)+'</p>';
 
 let D={}, stack=[];
 let S=JSON.parse(localStorage.getItem('tcc')||'{"ans":{},"prev":{},"exam":{},"sessions":[]}');
-S.pos=S.pos||{};S.reint=S.reint||{};S.fav=S.fav||{};S.notas=S.notas||{};S.cards=S.cards||{};S.metaSemanal=S.metaSemanal&&S.metaSemanal.n?S.metaSemanal:{n:250,ts:0};S.respuestasOrden=S.respuestasOrden&&(S.respuestasOrden.modo==='aleatorias'||S.respuestasOrden.modo==='fijas')?S.respuestasOrden:{modo:'fijas',ts:0};
+S.pos=S.pos||{};S.rapida=S.rapida||{};S.reint=S.reint||{};S.fav=S.fav||{};S.notas=S.notas||{};S.cards=S.cards||{};S.metaSemanal=S.metaSemanal&&S.metaSemanal.n?S.metaSemanal:{n:250,ts:0};S.respuestasOrden=S.respuestasOrden&&(S.respuestasOrden.modo==='aleatorias'||S.respuestasOrden.modo==='fijas')?S.respuestasOrden:{modo:'fijas',ts:0};
 // Primero siempre en local (síncrono): aunque se cierre la app justo después,
 // la respuesta queda guardada y marcada pendiente hasta que suba.
 const save=()=>{localStorage.setItem('tcc',JSON.stringify(S));if(typeof markDirty==='function')markDirty()};
@@ -615,14 +615,26 @@ const byId=()=>Object.fromEntries(practicables().map(q=>[q.id,q]));
 // las acierta desde el Refuerzo de fallos; entonces salen y el contador
 // baja hasta 0. Estado por pregunta en S.reint, sincronizado con su cuenta.
 const reintPendientes=()=>Object.keys(S.reint||{}).filter(id=>S.reint[id]&&!S.reint[id].del);
-function stats(){const a=Object.values(S.ans);const ok=a.filter(x=>x.ok).length;
- const mal=Object.keys(S.ans).filter(id=>!S.ans[id].ok);
- const reint=reintPendientes().filter(id=>!(id in S.ans)||S.ans[id].ok);
+// Sesión rápida independiente (28-12-2026): sus respuestas viven en
+// S.rapida, no en S.ans, así no marcan ningún tema ni bloque como empezado
+// en Temas ni se precargan al entrar en su bloque. Para las cifras globales
+// (respondidas, acierto, nota, fallos) cuenta la última respuesta de cada
+// pregunta entre Temas y sesión rápida, sin duplicarla.
+function respuestasBanco(){const ult={};
+ for(const k of ['ans','rapida'])for(const id in (S[k]||{})){const x=S[k][id];
+  if(x&&(!ult[id]||(x.ts||0)>=(ult[id].ts||0)))ult[id]=x}
+ return ult}
+function stats(){const ult=respuestasBanco();const a=Object.values(ult);const ok=a.filter(x=>x.ok).length;
+ const mal=Object.keys(ult).filter(id=>!ult[id].ok);
+ const reint=reintPendientes().filter(id=>!(id in ult)||ult[id].ok);
  return{total:a.length,ok,pct:a.length?Math.round(ok/a.length*100):0,fails:[...new Set([...mal,...reint])],reint:reint.length}}
 function racha(){const dias=new Set(S.sessions.map(x=>x.fecha.split(',')[0]));let n=0;const d=new Date();
  for(;;){const k=d.toLocaleDateString('es-ES');if(dias.has(k)){n++;d.setDate(d.getDate()-1)}else if(n===0&&k===new Date().toLocaleDateString('es-ES')){d.setDate(d.getDate()-1)}else break}return n}
 function semana(){const hoy=new Date();const lunes=new Date(hoy.getFullYear(),hoy.getMonth(),hoy.getDate()-((hoy.getDay()+6)%7));const fin=new Date(lunes);fin.setDate(fin.getDate()+7);
- let n=0;for(const k of ['ans','prev','exam'])for(const x of Object.values(S[k]||{}))if(x&&x.ts>=lunes.getTime()&&x.ts<fin.getTime())n++;
+ let n=0;const vistos=new Set();
+ for(const k of ['ans','rapida'])for(const id in (S[k]||{})){const x=S[k][id];
+  if(x&&x.ts>=lunes.getTime()&&x.ts<fin.getTime()&&!vistos.has(id)){vistos.add(id);n++}}
+ for(const k of ['prev','exam'])for(const x of Object.values(S[k]||{}))if(x&&x.ts>=lunes.getTime()&&x.ts<fin.getTime())n++;
  return n}
 function bloqueEnCurso(){
  const cand=[];
@@ -642,24 +654,27 @@ function bloqueEnCurso(){
 // Sesión rápida de hoy (28-12-2026): 10 preguntas nuevas de los temas
 // clave (los de más peso histórico), unos 5 minutos. Si la de hoy está a
 // medias se retoma; al terminarla, la siguiente trae otras 10 nuevas.
+// Independiente de Temas: responde en S.rapida, así ningún bloque aparece
+// empezado por haber hecho la sesión rápida.
 function sesionRapida(){
  const hoy=new Date().toLocaleDateString('es-ES');
  const act=S.sesionRapidaActivo;const m=byId();
  if(act&&!act.terminado&&act.fecha===hoy&&act.ids&&act.ids.length){
   const qs=act.ids.map(id=>m[id]).filter(Boolean);
-  if(qs.length){go(()=>quiz(qs,'Sesión rápida de hoy',S.ans,{sesionRapida:true,posKey:'sesion-rapida'}),'Sesión rápida de hoy',null);return}}
+  if(qs.length){go(()=>quiz(qs,'Sesión rápida de hoy',S.rapida,{sesionRapida:true,posKey:'sesion-rapida'}),'Sesión rápida de hoy',null);return}}
  const pesos=pesoHistorico();
  const clave=Object.keys(pesos).sort((a,b)=>pesos[b].peso-pesos[a].peso).slice(0,6).map(Number);
- let pool=practicables().filter(q=>clave.includes(q.tema)&&!S.ans[q.id]);
- if(pool.length<10)pool=[...pool,...practicables().filter(q=>!clave.includes(q.tema)&&!S.ans[q.id])];
- if(pool.length<10)pool=[...pool,...practicables().filter(q=>S.ans[q.id])];
+ const nueva=q=>!S.ans[q.id]&&!S.rapida[q.id];
+ let pool=practicables().filter(q=>clave.includes(q.tema)&&nueva(q));
+ if(pool.length<10)pool=[...pool,...practicables().filter(q=>!clave.includes(q.tema)&&nueva(q))];
+ if(pool.length<10)pool=[...pool,...practicables().filter(q=>!nueva(q))];
  // Orden estable dentro del día: la misma sesión si sale y vuelve.
  let semilla=0;for(const c of hoy)semilla=(semilla*31+c.charCodeAt(0))>>>0;
  const azar=()=>{semilla=(Math.imul(semilla,1103515245)+12345)>>>0;return semilla/4294967296};
  const qs=pool.map(q=>[azar(),q]).sort((a,b)=>a[0]-b[0]).slice(0,10).map(x=>x[1]);
  S.sesionRapidaActivo={ids:qs.map(q=>q.id),fecha:hoy,terminado:false,ts:Date.now()};
  if(S.pos)delete S.pos['sesion-rapida'];save();
- go(()=>quiz(qs,'Sesión rápida de hoy',S.ans,{sesionRapida:true,posKey:'sesion-rapida'}),'Sesión rápida de hoy',null);
+ go(()=>quiz(qs,'Sesión rápida de hoy',S.rapida,{sesionRapida:true,posKey:'sesion-rapida'}),'Sesión rápida de hoy',null);
 }
 function tiraSemana(){
  const hoy=new Date();const lunes=new Date(hoy.getFullYear(),hoy.getMonth(),hoy.getDate()-((hoy.getDay()+6)%7));
@@ -684,7 +699,7 @@ function home(){
  <h2 class="hero">Tu plaza, pregunta a pregunta</h2>
  <p class="sub">6.920 preguntas practicables en 29 temas, de tu banco de 6.961. Bloques de 25 con corrección inmediata, simulacro de 75 y refuerzo de fallos. Tu progreso y tus fallos son solo tuyos.</p>
  <button class="primary seguir" id="seguir">${ic('play')}<span>${seg}</span><span class="chev">›</span></button>
- <button class="sesionrapida" id="sesionRapida">${ic('clock')}<span>${sesionAct?'Seguir la sesión rápida de hoy':'Sesión rápida de hoy'}<small>10 preguntas nuevas de tus temas clave · unos 5 minutos</small></span><span class="chev">›</span></button>
+ <button class="sesionrapida" id="sesionRapida">${ic('clock')}<span>${sesionAct?'Seguir la sesión rápida de hoy':'Sesión rápida de hoy'}<small>10 preguntas nuevas de tus temas clave · unos 5 minutos · independiente de Temas</small></span><span class="chev">›</span></button>
  <button class="syncnote" id="syncNote"><span>🔄 ${auth?'Sesión iniciada: tu progreso se sincroniza en tus diferentes dispositivos.':'Iniciando sesión, tu progreso se sincroniza en tus diferentes dispositivos.'}</span><span class="chev">›</span></button></div>
  <div class="stats">
  <div class="card stat"><div class="lab">Respondidas</div><div class="num">${st.total} <small>/ 6.920</small></div>
@@ -921,6 +936,7 @@ function quiz(items,title,store,opts={}){if(opts.seguir){S.last=opts.seguir;S.la
  // S.simulacroActivo.respuestas (sincronizadas) y solo se vuelcan al
  // entregar, para que ni la corrección ni las estadísticas adelanten nada.
  const examen=!!opts.examen;
+ const esBanco=store===S.ans||store===S.rapida;
  if(examen){const r=opts.respuestas||{};items.forEach(q=>{if(r[q.id])sel[q.id]=r[q.id]});
   if(!guardada&&opts.startIdx==null){const primera=items.findIndex(q=>!sel[q.id]);
    if(primera>0&&Object.keys(sel).length)idx=primera}}
@@ -968,7 +984,7 @@ function quiz(items,title,store,opts={}){if(opts.seguir){S.last=opts.seguir;S.la
    save();draw();return}
   const bien=b.dataset.k===q.correcta;
   sel[q.id]=b.dataset.k;store[q.id]={sel:b.dataset.k,ok:bien,ts:Date.now()};
-  if(store===S.ans&&!q.anulada){
+  if(esBanco&&!q.anulada){
   if(!bien)falladasEnTest.add(q.id);
   else if(opts.refuerzo){ // acertada desde Fallos: sale de pendientes
    if(S.reint[q.id]&&!S.reint[q.id].del)S.reint[q.id]={ts:Date.now(),del:1};
@@ -1003,7 +1019,7 @@ function quiz(items,title,store,opts={}){if(opts.seguir){S.last=opts.seguir;S.la
  if(opts.sesionRapida&&S.sesionRapidaActivo)S.sesionRapidaActivo={...S.sesionRapidaActivo,terminado:true,ts:Date.now()};
  S.sessions.unshift({fecha:new Date().toLocaleString('es-ES'),titulo:title,ok,total:punt.length,nota,ts:Date.now()});save();
  const nReint=[...reintentadas].filter(id=>items.some(q=>q.id===id)).length;
- const pend=store===S.ans?stats().fails.length:0;
+ const pend=esBanco?stats().fails.length:0;
  app.innerHTML=`<div class="card" style="text-align:center"><div class="big">${nota}</div>
   <p>${opts.simulacro?'Tiempo: '+mins+' min '+segs+' s · ':''}${ok} aciertos · ${bad.length} fallos · ${blank.length} en blanco${nReint?' · '+nReint+' reintentada'+(nReint===1?'':'s'):''}</p>
   ${nReint&&!opts.refuerzo?'<p class="mut">Fallaste '+nReint+' y la'+(nReint===1?'':'s')+' reintentaste: queda'+(nReint===1?'':'n')+' en 🎯 Fallos pendientes de la pantalla inicial para repasarlas. Cuando las aciertes desde ahí, el contador bajará hasta 0.</p>':''}
@@ -1062,8 +1078,8 @@ function markDirty(){
  syncNow();
 }
 function mergeProgress(local,remote){
- const out={ans:{},prev:{},exam:{},sessions:[],last:null,lastTs:0,fav:{},notas:{},cards:{},pos:{},reint:{},simulacroActivo:null,aleatorioActivo:null,sesionRapidaActivo:null,metaSemanal:{n:250,ts:0},respuestasOrden:{modo:'fijas',ts:0}};
- for(const k of ['ans','prev','exam']){
+ const out={ans:{},prev:{},exam:{},rapida:{},sessions:[],last:null,lastTs:0,fav:{},notas:{},cards:{},pos:{},reint:{},simulacroActivo:null,aleatorioActivo:null,sesionRapidaActivo:null,metaSemanal:{n:250,ts:0},respuestasOrden:{modo:'fijas',ts:0}};
+ for(const k of ['ans','prev','exam','rapida']){
  const a=(local&&local[k])||{},b=(remote&&remote[k])||{};
  for(const id of new Set([...Object.keys(a),...Object.keys(b)])){
   const x=a[id],y=b[id];
@@ -1122,7 +1138,7 @@ function aplicarFusion(remote){
  // el objeto, la siguiente respuesta escribiría en el viejo y se perdería.
  const antes=JSON.stringify(S);
  const merged=mergeProgress(S,remote);
- for(const k of ['ans','prev','exam','fav','notas','cards','pos','reint']){
+ for(const k of ['ans','prev','exam','rapida','fav','notas','cards','pos','reint']){
  if(!S[k])S[k]={};
  for(const id of Object.keys(S[k]))if(!(id in merged[k]))delete S[k][id];
  Object.assign(S[k],merged[k]);
@@ -1410,10 +1426,11 @@ function notaEstimada(resp,ok,n){
 const fmt1=n=>n.toFixed(1).replace('.',',');
 let calcOpe={total:75,ok:50,bad:15};
 function estadisticasScreen(){
+ const ult=respuestasBanco();
  const porTema=D.banco.temas.map(t=>{
  const qs=t.preguntas.filter(q=>!q.defectuosa);
- const resp=qs.filter(q=>S.ans[q.id]).length;
- const ok=qs.filter(q=>S.ans[q.id]&&S.ans[q.id].ok).length;
+ const resp=qs.filter(q=>ult[q.id]).length;
+ const ok=qs.filter(q=>ult[q.id]&&ult[q.id].ok).length;
  return {tema:t.tema,titulo:t.titulo,total:qs.length,resp,ok,bad:resp-ok,
   pct:resp?Math.round(ok/resp*100):null};
  });
@@ -1964,11 +1981,11 @@ function apartadoCaliente(tema){
  return top?top[0]:'';
 }
 function queMirarteScreen(){
- const pesos=pesoHistorico();
+ const pesos=pesoHistorico();const ult=respuestasBanco();
  const datos=D.banco.temas.map(t=>{
  const qs=t.preguntas.filter(q=>!q.defectuosa);
- const respQs=qs.filter(q=>S.ans[q.id]);
- const ok=respQs.filter(q=>S.ans[q.id].ok).length;
+ const respQs=qs.filter(q=>ult[q.id]);
+ const ok=respQs.filter(q=>ult[q.id].ok).length;
  const bad=respQs.length-ok;
  // acierto suavizado: con 0-4 respuestas no se castiga como si fuera definitivo
  const pctSuave=(ok+2)/(respQs.length+4);
@@ -1976,7 +1993,7 @@ function queMirarteScreen(){
  return {tema:t.tema,titulo:t.titulo,total:qs.length,resp:respQs.length,ok,bad,
   pct:respQs.length?Math.round(ok/respQs.length*100):null,
   peso,exam:pesos[t.tema].exam,apariciones:pesos[t.tema].apariciones,
-  falladas:qs.filter(q=>S.ans[q.id]&&!S.ans[q.id].ok),
+  falladas:qs.filter(q=>ult[q.id]&&!ult[q.id].ok),
   prioridad:peso*(1-pctSuave)*(respQs.length?1:0.55)};
  });
  const totalResp=datos.reduce((a,t)=>a+t.resp,0);

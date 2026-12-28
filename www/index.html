@@ -370,7 +370,7 @@ const wmLine=()=>'<p class="mut" style="margin-top:10px">Marca de agua activa \u
 
 let D={}, stack=[];
 let S=JSON.parse(localStorage.getItem('tcc')||'{"ans":{},"prev":{},"exam":{},"sessions":[]}');
-S.fav=S.fav||{};S.notas=S.notas||{};S.cards=S.cards||{};S.metaSemanal=S.metaSemanal&&S.metaSemanal.n?S.metaSemanal:{n:250,ts:0};S.respuestasOrden=S.respuestasOrden&&(S.respuestasOrden.modo==='aleatorias'||S.respuestasOrden.modo==='fijas')?S.respuestasOrden:{modo:'fijas',ts:0};
+S.pos=S.pos||{};S.fav=S.fav||{};S.notas=S.notas||{};S.cards=S.cards||{};S.metaSemanal=S.metaSemanal&&S.metaSemanal.n?S.metaSemanal:{n:250,ts:0};S.respuestasOrden=S.respuestasOrden&&(S.respuestasOrden.modo==='aleatorias'||S.respuestasOrden.modo==='fijas')?S.respuestasOrden:{modo:'fijas',ts:0};
 // Primero siempre en local (síncrono): aunque se cierre la app justo después,
 // la respuesta queda guardada y marcada pendiente hasta que suba.
 const save=()=>{localStorage.setItem('tcc',JSON.stringify(S));if(typeof markDirty==='function')markDirty()};
@@ -620,8 +620,28 @@ function pintarExplicacion(q,sel,letraSel,letraOk){
   if(z)z.innerHTML='<div class="expl"><span class="ailab">✨ Respuesta generada con IA</span><h3>📖 Por qué</h3><p>No se pudo cargar el temario para buscar la explicación; quédate con la respuesta correcta y su fuente de arriba.</p></div>'});
 }
 
+function clavePosicion(items,opts){
+ if(opts.posKey)return opts.posKey;
+ if(opts.seguir)return (opts.seguir.prev?'prev':'tema')+':'+opts.seguir.tema+':'+opts.seguir.bloque;
+ if(items.length<2)return null;
+ let h=0;const t=items.map(q=>q.id).join(',');
+ for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))>>>0;
+ return 'lista:'+h.toString(36)+':'+items.length;
+}
 function quiz(items,title,store,opts={}){if(opts.seguir){S.last=opts.seguir;S.lastTs=Date.now();save()}
- let idx=Math.min(Math.max(opts.startIdx||0,0),Math.max(items.length-1,0));const t0=Date.now();const sel={};items.forEach(q=>{if(store[q.id])sel[q.id]=store[q.id].sel});
+ // Retomar donde lo dejó (28-12-2026): posición guardada por bloque/test en
+ // S.pos, sincronizada con su cuenta. Sin posición guardada, primera sin
+ // responder si el test está a medias; si no, la primera.
+ const posKey=clavePosicion(items,opts);
+ const guardada=posKey&&S.pos?S.pos[posKey]:null;
+ let idx=0;
+ if(guardada){
+  const porId=guardada.qid?items.findIndex(q=>q.id===guardada.qid):-1;
+  idx=porId>=0?porId:Math.min(Math.max(guardada.idx||0,0),Math.max(items.length-1,0));
+ }else if(opts.startIdx!=null)idx=opts.startIdx;
+ else{const primera=items.findIndex(q=>!store[q.id]);
+  if(primera>0&&items.some(q=>store[q.id]))idx=primera}
+ idx=Math.min(Math.max(idx,0),Math.max(items.length-1,0));const t0=Date.now();const sel={};items.forEach(q=>{if(store[q.id])sel[q.id]=store[q.id].sel});
  // Orden mezclado estable dentro de este test: al responder, volver atrás o
  // reintentar, las opciones no saltan de sitio. Al entrar de nuevo se mezcla otra vez.
  const ordenCache={};
@@ -633,6 +653,7 @@ function quiz(items,title,store,opts={}){if(opts.seguir){S.last=opts.seguir;S.la
   return ordenCache[q.id]};
  const total=items.length;
  function draw(){
+  if(posKey&&items[idx]){S.pos=S.pos||{};S.pos[posKey]={idx,qid:items[idx].id,total:items.length,ts:Date.now()};save()}
   const q=items[idx];const s=sel[q.id];const answered=s!==undefined;const orden=ordenDe(q);const letraDe=k=>'ABCDE'[orden.indexOf(k)]||k;
   app.innerHTML=`<div class="tag">${esc(q.tag||title)} · Pregunta ${idx+1} de ${total}${opts.simulacro?' · ⏱️ <span id="tm">00:00</span>':''}</div>
   <div class="bar"><i style="width:${(idx+1)/total*100}%"></i></div>
@@ -667,12 +688,15 @@ function quiz(items,title,store,opts={}){if(opts.seguir){S.last=opts.seguir;S.la
   const bad=punt.filter(q=>sel[q.id]&&sel[q.id]!==q.correcta);const blank=punt.filter(q=>!sel[q.id]);
   let nota;if(opts.simulacro){const p=ok-bad.length/4;nota=`${p.toFixed(2)} / 75 · ${(p/75*100).toFixed(1)} / 100`}
   else nota=(punt.length?(ok/punt.length*10):0).toFixed(1).replace('.',',')+' / 10 · '+Math.round(ok/Math.max(punt.length,1)*100)+'%';
+  if(posKey&&S.pos)delete S.pos[posKey];
+  if(opts.simulacro&&S.simulacroActivo)S.simulacroActivo={...S.simulacroActivo,terminado:true,ts:Date.now()};
+  if(opts.aleatorio&&S.aleatorioActivo)S.aleatorioActivo={...S.aleatorioActivo,terminado:true,ts:Date.now()};
   S.sessions.unshift({fecha:new Date().toLocaleString('es-ES'),titulo:title,ok,total:punt.length,nota,ts:Date.now()});save();
   app.innerHTML=`<div class="card" style="text-align:center"><div class="big">${nota}</div>
    <p>${opts.simulacro?'Tiempo: '+mins+' min '+segs+' s · ':''}${ok} aciertos · ${bad.length} fallos · ${blank.length} en blanco</p></div>
    ${bad.length?`<button class="primary" id="rep" style="width:100%">Repetir las ${bad.length} falladas</button>`:''}
    <div class="nav"><button id="home2">Inicio</button></div>`;
-  const rep=$('#rep');if(rep)rep.onclick=()=>quiz(bad,'Repetir falladas',store,opts);
+  const rep=$('#rep');if(rep)rep.onclick=()=>quiz(bad,'Repetir falladas',store);
   $('#home2').onclick=()=>{stack=[stack[0]];history.pushState({},'');render()};
  }
  draw();
@@ -715,7 +739,7 @@ function markDirty(){
  syncNow();
 }
 function mergeProgress(local,remote){
- const out={ans:{},prev:{},exam:{},sessions:[],last:null,lastTs:0,fav:{},notas:{},cards:{},metaSemanal:{n:250,ts:0},respuestasOrden:{modo:'fijas',ts:0}};
+ const out={ans:{},prev:{},exam:{},sessions:[],last:null,lastTs:0,fav:{},notas:{},cards:{},pos:{},simulacroActivo:null,aleatorioActivo:null,metaSemanal:{n:250,ts:0},respuestasOrden:{modo:'fijas',ts:0}};
  for(const k of ['ans','prev','exam']){
   const a=(local&&local[k])||{},b=(remote&&remote[k])||{};
   for(const id of new Set([...Object.keys(a),...Object.keys(b)])){
@@ -723,7 +747,7 @@ function mergeProgress(local,remote){
    out[k][id]=!y?x:!x?y:((y.ts||0)>(x.ts||0)?y:x);
   }
  }
- for(const k of ['fav','notas','cards']){
+ for(const k of ['fav','notas','cards','pos']){
   const a=(local&&local[k])||{},b=(remote&&remote[k])||{};
   for(const id of new Set([...Object.keys(a),...Object.keys(b)])){
    const x=a[id],y=b[id];
@@ -740,6 +764,10 @@ function mergeProgress(local,remote){
  out.metaSemanal=!rm?lm||out.metaSemanal:!lm?rm:((rm.ts||0)>(lm.ts||0)?rm:lm);
  const lo=(local&&local.respuestasOrden)||null,ro=(remote&&remote.respuestasOrden)||null;
  out.respuestasOrden=!ro?lo||out.respuestasOrden:!lo?ro:((ro.ts||0)>(lo.ts||0)?ro:lo);
+ for(const k of ['simulacroActivo','aleatorioActivo']){
+  const x=(local&&local[k])||null,y=(remote&&remote[k])||null;
+  out[k]=!y?x:!x?y:((y.ts||0)>(x.ts||0)?y:x);
+ }
  const lt=(local&&local.lastTs)||0,rt=(remote&&remote.lastTs)||0;
  if(rt>lt){out.last=remote.last||null;out.lastTs=rt}else{out.last=(local&&local.last)||null;out.lastTs=lt}
  return out;
@@ -771,12 +799,12 @@ function aplicarFusion(remote){
  // el objeto, la siguiente respuesta escribiría en el viejo y se perdería.
  const antes=JSON.stringify(S);
  const merged=mergeProgress(S,remote);
- for(const k of ['ans','prev','exam','fav','notas','cards']){
+ for(const k of ['ans','prev','exam','fav','notas','cards','pos']){
   if(!S[k])S[k]={};
   for(const id of Object.keys(S[k]))if(!(id in merged[k]))delete S[k][id];
   Object.assign(S[k],merged[k]);
  }
- S.sessions=merged.sessions;S.last=merged.last;S.lastTs=merged.lastTs;S.metaSemanal=merged.metaSemanal;S.respuestasOrden=merged.respuestasOrden;
+ S.sessions=merged.sessions;S.last=merged.last;S.lastTs=merged.lastTs;S.metaSemanal=merged.metaSemanal;S.respuestasOrden=merged.respuestasOrden;S.simulacroActivo=merged.simulacroActivo;S.aleatorioActivo=merged.aleatorioActivo;
  localStorage.setItem('tcc',JSON.stringify(S));
  return JSON.stringify(S)!==antes;
 }
@@ -1605,20 +1633,30 @@ const routes={
    return `<button class="card ${clase}" data-ex="${i}"><div class="cardhead"><h2>${e.anio} · ${esc(e.turno)}</h2>${etiqueta}</div><p>${esc(e.convocatoria)} · ${e.total} preguntas · ${[...new Set(e.preguntas.map(q=>q.parte))].join(', ')} · ${e.preguntas.filter(q=>q.anulada).length} anuladas · ${e.preguntas.filter(q=>q.aviso_actualidad).length} derogadas${resp?' · '+resp+' de '+tot+' respondidas':''}</p></button>`}).join('')+'</div>';
    app.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{const e=D.ex.examenes[+b.dataset.ex];
      const items=e.preguntas.map(q=>({...q,id:e.id+'-'+q.numero,tag:e.anio+' · '+e.turno+' · '+(q.parte||''),fuente:e.fuente}));
-     go(()=>quiz(items,'Examen '+e.anio+' '+e.turno,S.exam),'Examen '+e.anio)})},'Exámenes oficiales por año'),
+     go(()=>quiz(items,'Examen '+e.anio+' '+e.turno,S.exam,{posKey:'examen:'+e.id}),'Examen '+e.anio)})},'Exámenes oficiales por año'),
  derogadas:()=>go(derogadas,'Derogadas y anuladas'),
- simulacro:()=>{const qs=[...practicables()].sort(()=>Math.random()-.5).slice(0,75);go(()=>quiz(qs,'Simulacro',S.ans,{simulacro:true}),'Simulacro')},
+ simulacro:()=>{const m=byId();const act=S.simulacroActivo;
+   let qs=act&&!act.terminado&&act.ids?act.ids.map(id=>m[id]).filter(Boolean):[];
+   if(qs.length<10){qs=[...practicables()].sort(()=>Math.random()-.5).slice(0,75);
+    S.simulacroActivo={ids:qs.map(q=>q.id),terminado:false,ts:Date.now()};save()}
+   go(()=>quiz(qs,'Simulacro',S.ans,{simulacro:true,posKey:'simulacro'}),'Simulacro')},
  fallos:()=>{const m=byId();const f=stats().fails.map(id=>m[id]).filter(Boolean);
    if(!f.length){go(()=>{app.innerHTML='<div class="card"><h2>Sin fallos pendientes 🎉</h2><p>Todas tus últimas respuestas son correctas.</p></div>'},'Refuerzo de fallos')}
    else go(()=>quiz(f,'Repetir falladas',S.ans),'Refuerzo de fallos')},
- aleatorio:()=>go(()=>{const g=(nom,arr)=>`<details open><summary>${nom}</summary><div class="grid2">`+arr.map(t=>`<label class="chk"><input type="checkbox" value="${t.tema}"> ${esc(t.titulo)}</label>`).join('')+'</div></details>';
-   app.innerHTML=g('Temario común',D.banco.temas.filter(t=>t.tema<=10))+g('Temario específico',D.banco.temas.filter(t=>t.tema>10))+
+ aleatorio:()=>go(()=>{const act=S.aleatorioActivo;const posAle=act&&!act.terminado&&S.pos?S.pos['aleatorio']:null;
+   const seguirAle=act&&!act.terminado&&act.ids&&act.ids.length?`<button class="primary" id="seguirAle" style="width:100%;margin-bottom:12px">▶ Seguir test aleatorio a medias${posAle?' · pregunta '+(posAle.idx+1)+' de '+act.ids.length:''}</button>`:'';
+   const g=(nom,arr)=>`<details open><summary>${nom}</summary><div class="grid2">`+arr.map(t=>`<label class="chk"><input type="checkbox" value="${t.tema}"> ${esc(t.titulo)}</label>`).join('')+'</div></details>';
+   app.innerHTML=seguirAle+g('Temario común',D.banco.temas.filter(t=>t.tema<=10))+g('Temario específico',D.banco.temas.filter(t=>t.tema>10))+
    `<p>Número de preguntas: <select id="n"><option>10</option><option selected>25</option><option>50</option><option>75</option><option>100</option></select></p>
     <button class="primary" id="start" style="width:100%">Generar test</button>`;
+   const sa=$('#seguirAle');if(sa)sa.onclick=()=>{const m=byId();const qs=S.aleatorioActivo.ids.map(id=>m[id]).filter(Boolean);
+     go(()=>quiz(qs,'Test aleatorio · Temas '+(S.aleatorioActivo.temas||[]).join(', '),S.ans,{aleatorio:true,posKey:'aleatorio'}),'Test aleatorio')};
    $('#start').onclick=()=>{const sel=[...app.querySelectorAll('input:checked')].map(x=>+x.value);
      if(!sel.length){alert('Elige al menos un tema');return}
      const qs=practicables().filter(q=>sel.includes(q.tema)).sort(()=>Math.random()-.5).slice(0,+$('#n').value);
-     go(()=>quiz(qs,'Test aleatorio · Temas '+sel.join(', '),S.ans),'Test aleatorio')}},'Test aleatorio a medida'),
+     S.aleatorioActivo={ids:qs.map(q=>q.id),temas:sel,terminado:false,ts:Date.now()};
+     if(S.pos)delete S.pos['aleatorio'];save();
+     go(()=>quiz(qs,'Test aleatorio · Temas '+sel.join(', '),S.ans,{aleatorio:true,posKey:'aleatorio'}),'Test aleatorio')}},'Test aleatorio a medida'),
  estadisticas:()=>go(estadisticasScreen,'Estadísticas y calculadora OPE'),
  quemirarte:()=>go(queMirarteScreen,'Qué mirarte'),
  favoritos:()=>go(favoritosScreen,'Favoritos y notas')

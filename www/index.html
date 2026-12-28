@@ -447,9 +447,69 @@ body.dark ::-webkit-scrollbar-thumb{background:#234433;border-color:var(--bg)}
 .auraq{border:1px solid var(--bd);border-radius:16px;padding:12px 14px;margin:10px 0;background:var(--bg)}
 .auraq p{margin:6px 0;line-height:1.45}
 .auraok{color:var(--grd);font-weight:800}
-.auraform{position:sticky;bottom:calc(74px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;align-items:flex-end;background:color-mix(in srgb,var(--card) 92%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);border:1px solid var(--bd);border-radius:20px;padding:10px;margin-top:16px;box-shadow:var(--sh2);z-index:4}
+.auraform{position:sticky;bottom:calc(90px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;align-items:flex-end;background:color-mix(in srgb,var(--card) 92%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);border:1px solid var(--bd);border-radius:20px;padding:10px;margin-top:16px;box-shadow:var(--sh2);z-index:4}
 .auraform textarea{flex:1;min-height:48px;max-height:120px}
 .auraform button.primary{padding:13px 18px;flex:0 0 auto}
+
+/* ===== Diseño portada 1.112: el que gustaba en la página =====
+   Panel principal verde con la acción importante arriba, sesión rápida,
+   accesos agrupados a dos columnas, nota estimada con objetivo 82,
+   tira de días de la semana y barra inferior renovada con Aura. */
+.panelverde{background:linear-gradient(155deg,#0d9a55 0,#075e35 62%,#04402a 100%);color:#fff;border-radius:28px;padding:22px 20px 18px;margin:10px 0 14px;box-shadow:0 14px 34px rgba(7,94,53,.35)}
+.panelverde .eyebrow{color:#bfe6cf;margin:0 0 8px}
+.panelverde .hero{color:#fff;background:none;-webkit-text-fill-color:#fff;margin:0 0 8px}
+.panelverde .sub{color:#dff0e5;margin:0 0 16px}
+.panelverde .seguir{background:#fff;color:#075e35;border-color:transparent;box-shadow:0 8px 20px rgba(0,0,0,.22);margin:0}
+.panelverde .seguir .chev{color:#075e35}
+.sesionrapida{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;text-align:left;margin-top:10px;padding:13px 16px;background:rgba(255,255,255,.14);color:#fff;border:1.5px solid rgba(255,255,255,.45);border-radius:18px;box-shadow:none;font-weight:800}
+.sesionrapida svg{width:22px;height:22px;flex:0 0 22px}
+.sesionrapida>span:first-of-type{flex:1}
+.sesionrapida small{display:block;font-weight:600;color:#dff0e5;font-size:13px;margin-top:2px}
+.sesionrapida .chev{margin-left:auto;font-size:22px;line-height:1}
+.panelverde .syncnote{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.35);margin:14px 0 0;box-shadow:none}
+.grupotit{font-size:13px;font-weight:900;letter-spacing:.07em;text-transform:uppercase;color:var(--grd);margin:22px 2px 10px}
+body.dark .grupotit{color:var(--gr)}
+.menugrid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.menugrid2 .card{margin:0;height:100%}
+.menugrid2 .menu{flex-direction:column;align-items:flex-start;gap:10px;padding:16px}
+.menugrid2 .menu .mi{flex:0 0 46px;width:46px;height:46px;border-radius:14px}
+.menugrid2 .menu .mi svg{width:24px;height:24px}
+.menugrid2 .menu h2{font-size:16px;line-height:1.25}
+.menugrid2 .menu p{font-size:13px}
+.menugrid2 .menu .chev{display:none}
+.notacard{text-align:left}
+.notacard .lab{color:var(--mut);font-weight:900;letter-spacing:.06em;font-size:12px;text-transform:uppercase;display:flex;justify-content:space-between;gap:10px}
+.notacard .notaBig{font-size:44px;line-height:1.05;margin:4px 0 2px}
+.notabar{position:relative;height:12px;margin:14px 0 6px}
+.notabar .marca82{position:absolute;left:82%;top:-5px;bottom:-5px;width:3px;border-radius:2px;background:#e3a008}
+.notabar .marca82 span{position:absolute;top:-19px;left:50%;transform:translateX(-50%);font-size:11.5px;font-weight:900;color:#b8860b;white-space:nowrap}
+body.dark .notabar .marca82 span{color:#ffcf6b}
+.semana{display:flex;gap:8px;margin:12px 0 4px}
+.semana .dia{flex:1;text-align:center}
+.semana .dia i{display:flex;align-items:center;justify-content:center;width:34px;height:34px;margin:0 auto 4px;border-radius:50%;background:var(--gr2);color:var(--mut);font-style:normal;font-weight:900;font-size:14px;border:1px solid var(--bd)}
+.semana .dia.hecho i{background:linear-gradient(180deg,#0fa35c,#077a41);color:#fff;border-color:transparent}
+.semana .dia.hoy i{box-shadow:0 0 0 2px var(--card),0 0 0 4.5px #e3a008}
+.semana .dia span{font-size:11.5px;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.bottom{width:min(720px,calc(100% - 20px));bottom:calc(8px + env(safe-area-inset-bottom,0px));border:1px solid var(--bd);border-radius:24px;padding:5px 6px;box-shadow:0 12px 32px rgba(11,61,46,.20)}
+.bottom button{border-radius:18px;margin:0 2px;padding:6px 1px}
+.bottom button.on{background:linear-gradient(180deg,#0fa35c,#077a41);color:#fff;box-shadow:0 5px 14px rgba(7,122,65,.35)}
+@media (min-width:600px){
+ .panelverde{padding:30px 30px 24px}
+ .menugrid2{grid-template-columns:repeat(3,1fr);gap:14px}
+ .bottom{width:min(820px,calc(100% - 32px))}
+}
+@media (min-width:1024px){.menugrid2{grid-template-columns:repeat(4,1fr)}}
+@media (max-width:599px){
+ .panelverde{padding:18px 16px 15px;border-radius:24px}
+ .panelverde .hero{font-size:30px}
+ .panelverde .sub{font-size:14.5px;margin-bottom:13px}
+ .menugrid2{gap:10px}
+ .menugrid2 .menu{padding:14px;gap:8px}
+ .menugrid2 .menu h2{font-size:15px}
+ .menugrid2 .menu p{font-size:12.5px}
+ .notacard .notaBig{font-size:38px}
+ main{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
+}
 </style></head><body>
 <header><img id="logo" src="logo.png" alt="Logotipo"><button id="back" style="display:none">← Atrás</button><h1 id="ttl">Test Celador Conductor</h1><button class="icobtn" id="search" aria-label="Buscar"></button><button class="icobtn" id="dark" aria-label="Modo oscuro"></button><span id="syncBadge" class="syncbadge" role="status" aria-live="polite"><span class="sdot"></span><span class="stxt"></span></span><button class="icobtn" id="profile" aria-label="Cuenta e inicio de sesión"></button></header>
 <main id="app">Cargando preguntas…</main><nav class="bottom" id="bottom"></nav>
@@ -478,7 +538,7 @@ function wmInvisible(){let bits='';for(const c of wmCode())bits+=parseInt(c,16).
  return '\u2060'+bits.split('').map(b=>b==='1'?'\u200c':'\u200b').join('')+'\u2060'}
 const wmText=t=>esc(t)+wmInvisible();
 const wmAttr=q=>' data-wm="'+wmCode()+'"'+(q&&q.id?' data-wmq="'+esc(q.id)+'"':'');
-const APP_VERSION='1.111';
+const APP_VERSION='1.112';
 const versionLine=()=>'<p class="mut" style="margin-top:4px">Versi\u00f3n de la app: <b>'+APP_VERSION+'</b></p>';
 const wmLine=()=>'<p class="mut" style="margin-top:10px">Marca de agua activa \u00b7\u00b7\u00b7\u00b7\u00b7'+wmCode().slice(-4)+'</p>';
 
@@ -574,14 +634,53 @@ function bloqueEnCurso(){
   if(i>0)cand.unshift(cand.splice(i,1)[0])}
  return cand[0]||null;
 }
+// Sesión rápida de hoy (28-12-2026): 10 preguntas nuevas de los temas
+// clave (los de más peso histórico), unos 5 minutos. Si la de hoy está a
+// medias se retoma; al terminarla, la siguiente trae otras 10 nuevas.
+function sesionRapida(){
+ const hoy=new Date().toLocaleDateString('es-ES');
+ const act=S.sesionRapidaActivo;const m=byId();
+ if(act&&!act.terminado&&act.fecha===hoy&&act.ids&&act.ids.length){
+  const qs=act.ids.map(id=>m[id]).filter(Boolean);
+  if(qs.length){go(()=>quiz(qs,'Sesión rápida de hoy',S.ans,{sesionRapida:true,posKey:'sesion-rapida'}),'Sesión rápida de hoy');return}}
+ const pesos=pesoHistorico();
+ const clave=Object.keys(pesos).sort((a,b)=>pesos[b].peso-pesos[a].peso).slice(0,6).map(Number);
+ let pool=practicables().filter(q=>clave.includes(q.tema)&&!S.ans[q.id]);
+ if(pool.length<10)pool=[...pool,...practicables().filter(q=>!clave.includes(q.tema)&&!S.ans[q.id])];
+ if(pool.length<10)pool=[...pool,...practicables().filter(q=>S.ans[q.id])];
+ // Orden estable dentro del día: la misma sesión si sale y vuelve.
+ let semilla=0;for(const c of hoy)semilla=(semilla*31+c.charCodeAt(0))>>>0;
+ const azar=()=>{semilla=(Math.imul(semilla,1103515245)+12345)>>>0;return semilla/4294967296};
+ const qs=pool.map(q=>[azar(),q]).sort((a,b)=>a[0]-b[0]).slice(0,10).map(x=>x[1]);
+ S.sesionRapidaActivo={ids:qs.map(q=>q.id),fecha:hoy,terminado:false,ts:Date.now()};
+ if(S.pos)delete S.pos['sesion-rapida'];save();
+ go(()=>quiz(qs,'Sesión rápida de hoy',S.ans,{sesionRapida:true,posKey:'sesion-rapida'}),'Sesión rápida de hoy');
+}
+function tiraSemana(){
+ const hoy=new Date();const lunes=new Date(hoy.getFullYear(),hoy.getMonth(),hoy.getDate()-((hoy.getDay()+6)%7));
+ const diasSesion=new Set(S.sessions.map(x=>x.fecha.split(',')[0]));
+ const letras=['L','M','X','J','V','S','D'];
+ let html='<div class="semana" aria-label="Días de estudio esta semana">';
+ for(let i=0;i<7;i++){const d=new Date(lunes);d.setDate(d.getDate()+i);
+  const hecho=diasSesion.has(d.toLocaleDateString('es-ES'));
+  const esHoy=d.toDateString()===hoy.toDateString();
+  html+=`<div class="dia${hecho?' hecho':''}${esHoy?' hoy':''}"><i>${hecho?'✓':d.getDate()}</i><span>${letras[i]}</span></div>`}
+ return html+'</div>';
+}
 function home(){
  const st=stats();const r=racha();const ult=S.sessions[0];const sem=semana();const objetivo=Math.max(10,Math.round(S.metaSemanal.n)||250);const metaPct=Math.min(100,Math.round(sem/objetivo*100));
  const enCurso=bloqueEnCurso();
  const seg=enCurso?`Seguir: Tema ${enCurso.tema} · Bloque ${enCurso.bloque+1}`:'Empezar a estudiar';
- app.innerHTML=`<div class="eyebrow">Celador/a-Conductor/a · Servicio Andaluz de Salud · Subgrupo C2</div>
+ const est=notaEstimada(st.total,st.ok,75);
+ const sesionAct=S.sesionRapidaActivo&&!S.sesionRapidaActivo.terminado&&S.sesionRapidaActivo.fecha===new Date().toLocaleDateString('es-ES');
+ const grupo=(titulo,items)=>`<h3 class="grupotit">${titulo}</h3><div class="menugrid2">`+
+  items.map(x=>`<button class="card menu" data-go="${x[0]}"><span class="mi">${ic(x[1])}</span><span class="mt"><h2>${x[2]}</h2><p>${x[3]}</p></span><span class="chev">›</span></button>`).join('')+'</div>';
+ app.innerHTML=`<div class="panelverde"><div class="eyebrow">Celador/a-Conductor/a · Servicio Andaluz de Salud · Subgrupo C2</div>
  <h2 class="hero">Tu plaza, pregunta a pregunta</h2>
  <p class="sub">6.920 preguntas practicables en 29 temas, de tu banco de 6.961. Bloques de 25 con corrección inmediata, simulacro de 75 y refuerzo de fallos. Tu progreso y tus fallos son solo tuyos.</p>
- <button class="syncnote" id="syncNote"><span>🔄 ${auth?'Sesión iniciada: tu progreso se sincroniza en tus diferentes dispositivos.':'Iniciando sesión, tu progreso se sincroniza en tus diferentes dispositivos.'}</span><span class="chev">›</span></button>
+ <button class="primary seguir" id="seguir">${ic('play')}<span>${seg}</span><span class="chev">›</span></button>
+ <button class="sesionrapida" id="sesionRapida">${ic('clock')}<span>${sesionAct?'Seguir la sesión rápida de hoy':'Sesión rápida de hoy'}<small>10 preguntas nuevas de tus temas clave · unos 5 minutos</small></span><span class="chev">›</span></button>
+ <button class="syncnote" id="syncNote"><span>🔄 ${auth?'Sesión iniciada: tu progreso se sincroniza en tus diferentes dispositivos.':'Iniciando sesión, tu progreso se sincroniza en tus diferentes dispositivos.'}</span><span class="chev">›</span></button></div>
  <div class="stats">
  <div class="card stat"><div class="lab">Respondidas</div><div class="num">${st.total} <small>/ 6.920</small></div>
   <div class="bar"><i style="width:${Math.min(100,st.total/6920*100)}%"></i></div>
@@ -593,30 +692,38 @@ function home(){
  <button class="card stat" id="stFallos" style="text-align:left"><div class="lab">🎯 Fallos pendientes</div><div class="num">${st.fails.length}</div>
   <div class="det">${st.reint?st.reint+' reintentada'+(st.reint===1?'':'s')+' por repasar · ':''}Toca para repasarlos</div></button>
  </div>
+ <button class="card stat notacard" id="notaCard"><div class="lab"><span>Tu nota estimada</span><span>Objetivo 82</span></div>
+ ${est?`<div class="notaBig">${fmt1(est.nota100)} <small>/ 100</small></div>
+ <div class="bar notabar"><i style="width:${Math.min(100,est.nota100)}%"></i><span class="marca82"><span>82</span></span></div>
+ <div class="det">${est.nota100>=82?'<span class="ok">✓ Por encima del objetivo 82</span>':'Te faltan '+fmt1(82-est.nota100)+' puntos para el objetivo 82'} · acierto ${st.pct} % en ${st.total} respondidas · toca para ver estadísticas</div>`
+ :`<div class="det" style="margin-top:8px">Responde tus primeras preguntas y aquí verás tu nota estimada frente al objetivo 82.</div>`}</button>
  <div class="card stat meta"><div class="lab">🎯 Objetivo semanal · 🔥 Racha de ${r} ${r===1?'día':'días'}</div>
+ ${tiraSemana()}
  <div class="num">${sem} <small>/ ${objetivo} preguntas esta semana</small></div>
  <div class="bar"><i style="width:${metaPct}%"></i></div>
  <div class="det">${sem>=objetivo?'<span class="ok">✓ Objetivo conseguido esta semana</span>':'Te faltan '+(objetivo-sem)+' preguntas · '+metaPct+' % del objetivo'} · semana de lunes a domingo</div>
- <div class="metaedit"><label for="metaInput">Objetivo</label><input type="number" id="metaInput" min="10" max="5000" step="10" value="${objetivo}" inputmode="numeric"><button id="metaGuardar">Guardar</button></div></div>
- <button class="primary seguir" id="seguir">${ic('play')}<span>${seg}</span><span class="chev">›</span></button><div class="menugrid">`+
- [['temas','book','Test por temas','6.920 preguntas en bloques de 25'],
+ <div class="metaedit"><label for="metaInput">Objetivo</label><input type="number" id="metaInput" min="10" max="5000" step="10" value="${objetivo}" inputmode="numeric"><button id="metaGuardar">Guardar</button></div></div>`+
+ grupo('Estudia',[
+ ['temas','book','Test por temas','6.920 preguntas en bloques de 25'],
  ['temario','layers','Temario por temas','Los resúmenes completos de los 29 temas, sin conexión'],
- ['aleatorio','shuffle','Test aleatorio a medida','Elige temas y número de preguntas'],
- ['examenes','doc','Exámenes oficiales por año','13 exámenes completos, 1.648 preguntas'],
+ ['tarjetas','cards','Tarjetas de datos clave','858 tarjetas de artículos, plazos y cifras, por tema'],
  ['aura','spark','Aura · Pregúntale a tu temario','Busca tu duda en el temario y en los test, sin internet'],
  ['previsibles','bulb','Preguntas previsibles','1.078 inventadas al estilo oficial · no oficiales'],
  ['derogadas','ban','Derogadas y anuladas','193 derogadas y 36 anuladas, por tema · solo consulta'],
+ ['buscar','search','Buscador global','Busca a la vez en preguntas y en el temario']])+
+ grupo('Como el examen',[
  ['simulacro','clock','Simulacro','75 preguntas · corrección inmediata o modo examen sin corregir'],
- ['fallos','target','Refuerzo de fallos',st.fails.length?st.fails.length+' fallos pendientes':'Sin fallos pendientes'],
- ['tarjetas','cards','Tarjetas de datos clave','858 tarjetas de artículos, plazos y cifras, por tema'],
- ['buscar','search','Buscador global','Busca a la vez en preguntas y en el temario'],
+ ['examenes','doc','Exámenes oficiales por año','13 exámenes completos, 1.648 preguntas'],
+ ['aleatorio','shuffle','Test aleatorio a medida','Elige temas y número de preguntas'],
+ ['fallos','target','Refuerzo de fallos',st.fails.length?st.fails.length+' fallos pendientes':'Sin fallos pendientes']])+
+ grupo('Tu progreso',[
  ['estadisticas','chart','Estadísticas y calculadora OPE','Tu nota estimada, calculadora de examen y acierto por tema'],
  ['quemirarte','bulb','Qué mirarte','Tus fallos cruzados con lo que más ha caído en las OPE'],
- ['favoritos','star','Favoritos y notas','Tus preguntas marcadas y tus notas personales']
- ]
- .map(x=>`<button class="card menu" data-go="${x[0]}"><span class="mi">${ic(x[1])}</span><span class="mt"><h2>${x[2]}</h2><p>${x[3]}</p></span><span class="chev">›</span></button>`).join('')+'</div>';
+ ['favoritos','star','Favoritos y notas','Tus preguntas marcadas y tus notas personales']]);
  app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>routes[b.dataset.go]());
  $('#syncNote').onclick=()=>routes.cuenta();
+ $('#sesionRapida').onclick=()=>sesionRapida();
+ $('#notaCard').onclick=()=>routes.estadisticas();
  $('#stAcierto').onclick=()=>routes.fallos();$('#stFallos').onclick=()=>routes.fallos();
  $('#metaGuardar').onclick=()=>{const v=Math.round(Number($('#metaInput').value));if(!v||v<10||v>5000){$('#metaInput').value=objetivo;return}S.metaSemanal={n:v,ts:Date.now()};save();home()};
  $('#seguir').onclick=()=>{if(!enCurso){routes.temas();return}
@@ -888,6 +995,7 @@ function quiz(items,title,store,opts={}){if(opts.seguir){S.last=opts.seguir;S.la
  if(posKey&&S.pos)delete S.pos[posKey];
  if(opts.simulacro&&S.simulacroActivo)S.simulacroActivo={...S.simulacroActivo,terminado:true,ts:Date.now()};
  if(opts.aleatorio&&S.aleatorioActivo)S.aleatorioActivo={...S.aleatorioActivo,terminado:true,ts:Date.now()};
+ if(opts.sesionRapida&&S.sesionRapidaActivo)S.sesionRapidaActivo={...S.sesionRapidaActivo,terminado:true,ts:Date.now()};
  S.sessions.unshift({fecha:new Date().toLocaleString('es-ES'),titulo:title,ok,total:punt.length,nota,ts:Date.now()});save();
  const nReint=[...reintentadas].filter(id=>items.some(q=>q.id===id)).length;
  const pend=store===S.ans?stats().fails.length:0;
@@ -949,7 +1057,7 @@ function markDirty(){
  syncNow();
 }
 function mergeProgress(local,remote){
- const out={ans:{},prev:{},exam:{},sessions:[],last:null,lastTs:0,fav:{},notas:{},cards:{},pos:{},reint:{},simulacroActivo:null,aleatorioActivo:null,metaSemanal:{n:250,ts:0},respuestasOrden:{modo:'fijas',ts:0}};
+ const out={ans:{},prev:{},exam:{},sessions:[],last:null,lastTs:0,fav:{},notas:{},cards:{},pos:{},reint:{},simulacroActivo:null,aleatorioActivo:null,sesionRapidaActivo:null,metaSemanal:{n:250,ts:0},respuestasOrden:{modo:'fijas',ts:0}};
  for(const k of ['ans','prev','exam']){
  const a=(local&&local[k])||{},b=(remote&&remote[k])||{};
  for(const id of new Set([...Object.keys(a),...Object.keys(b)])){
@@ -974,7 +1082,7 @@ function mergeProgress(local,remote){
  out.metaSemanal=!rm?lm||out.metaSemanal:!lm?rm:((rm.ts||0)>(lm.ts||0)?rm:lm);
  const lo=(local&&local.respuestasOrden)||null,ro=(remote&&remote.respuestasOrden)||null;
  out.respuestasOrden=!ro?lo||out.respuestasOrden:!lo?ro:((ro.ts||0)>(lo.ts||0)?ro:lo);
- for(const k of ['simulacroActivo','aleatorioActivo']){
+ for(const k of ['simulacroActivo','aleatorioActivo','sesionRapidaActivo']){
  const x=(local&&local[k])||null,y=(remote&&remote[k])||null;
  out[k]=!y?x:!x?y:((y.ts||0)>(x.ts||0)?y:x);
  }
@@ -1014,7 +1122,7 @@ function aplicarFusion(remote){
  for(const id of Object.keys(S[k]))if(!(id in merged[k]))delete S[k][id];
  Object.assign(S[k],merged[k]);
  }
- S.sessions=merged.sessions;S.last=merged.last;S.lastTs=merged.lastTs;S.metaSemanal=merged.metaSemanal;S.respuestasOrden=merged.respuestasOrden;S.simulacroActivo=merged.simulacroActivo;S.aleatorioActivo=merged.aleatorioActivo;
+ S.sessions=merged.sessions;S.last=merged.last;S.lastTs=merged.lastTs;S.metaSemanal=merged.metaSemanal;S.respuestasOrden=merged.respuestasOrden;S.simulacroActivo=merged.simulacroActivo;S.aleatorioActivo=merged.aleatorioActivo;S.sesionRapidaActivo=merged.sesionRapidaActivo;
  localStorage.setItem('tcc',JSON.stringify(S));
  return JSON.stringify(S)!==antes;
 }

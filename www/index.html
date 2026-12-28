@@ -178,11 +178,11 @@ function home(){
  const seg=enCurso?`Seguir: Tema ${enCurso.tema} · Bloque ${enCurso.bloque+1}`:'Empezar a estudiar';
  app.innerHTML=`<div class="eyebrow">Celador/a-Conductor/a · Servicio Andaluz de Salud · Subgrupo C2</div>
  <h2 class="hero">Tu plaza, pregunta a pregunta</h2>
- <p class="sub">6.901 preguntas practicables en 29 temas, de tu banco de 6.961. Bloques de 25 con corrección inmediata, simulacro de 75 y refuerzo de fallos. Tu historial y tus fallos son solo tuyos.</p>
+ <p class="sub">6.920 preguntas practicables en 29 temas, de tu banco de 6.961. Bloques de 25 con corrección inmediata, simulacro de 75 y refuerzo de fallos. Tu historial y tus fallos son solo tuyos.</p>
  <div class="stats">
-  <div class="card stat"><div class="lab">Respondidas</div><div class="num">${st.total} <small>/ 6.901</small></div>
-   <div class="bar"><i style="width:${Math.min(100,st.total/6901*100)}%"></i></div>
-   <div class="det">${Math.round(st.total/6901*100)} % del banco</div></div>
+  <div class="card stat"><div class="lab">Respondidas</div><div class="num">${st.total} <small>/ 6.920</small></div>
+   <div class="bar"><i style="width:${Math.min(100,st.total/6920*100)}%"></i></div>
+   <div class="det">${Math.round(st.total/6920*100)} % del banco</div></div>
   <button class="card stat" id="stAcierto" style="text-align:left"><div class="lab">Acierto</div><div class="num">${st.pct} %</div>
    <div class="det">${st.ok} de ${st.total} preguntas dominadas<br>${st.fails.length?'<span class="ok">'+st.fails.length+' fallos pendientes · toca para repetirlos</span>':'<span class="ok">✓ Sin fallos pendientes</span>'}</div></button>
   <div class="card stat"><div class="lab">🔥 Racha</div><div class="num">${r} <small>${r===1?'día':'días'}</small></div>
@@ -191,12 +191,12 @@ function home(){
    <div class="det">Toca para repasarlos</div></button>
  </div>
  <button class="primary seguir" id="seguir">${ic('play')}<span>${seg}</span><span class="chev">›</span></button><div class="menugrid">`+
- [['temas','book','Test por temas','6.901 preguntas en bloques de 25'],
+ [['temas','book','Test por temas','6.920 preguntas en bloques de 25'],
   ['temario','layers','Temario por temas','Los resúmenes completos de los 29 temas, sin conexión'],
   ['aleatorio','shuffle','Test aleatorio a medida','Elige temas y número de preguntas'],
   ['examenes','doc','Exámenes oficiales por año','13 exámenes completos, 1.648 preguntas'],
   ['previsibles','bulb','Preguntas previsibles','1.078 inventadas al estilo oficial · no oficiales'],
-  ['derogadas','ban','Derogadas y anuladas','194 derogadas y 17 anuladas, por tema · solo consulta'],
+  ['derogadas','ban','Derogadas y anuladas','193 derogadas y 36 anuladas, por tema · solo consulta'],
   ['simulacro','clock','Simulacro','75 preguntas de todo el banco, como el examen'],
   ['fallos','target','Refuerzo de fallos',st.fails.length?st.fails.length+' fallos pendientes':'Sin fallos pendientes'],
   ['historial','hist','Historial','Tus sesiones, notas y últimas respuestas']]
@@ -461,7 +461,7 @@ function lector(t,busca){
 
 const routes={
  cuenta:()=>go(cuentaScreen,'Cuenta y sincronización'),
- buscar:()=>go(()=>{app.innerHTML='<input type="search" id="q" placeholder="Buscar en las 6.901 preguntas…"><div id="res"></div>';
+ buscar:()=>go(()=>{app.innerHTML='<input type="search" id="q" placeholder="Buscar en las 6.920 preguntas…"><div id="res"></div>';
    const inp=$('#q');inp.focus();
    inp.oninput=()=>{const v=inp.value.trim().toLowerCase();const res=$('#res');
      if(v.length<3){res.innerHTML='<p class="mut">Escribe al menos 3 letras.</p>';return}
@@ -501,7 +501,7 @@ function derogadas(){
   const TEMA_DER={'2003-teorico-16':22,'2003-teorico-19':2,'2003-teorico-22':2,'2009-teorico-11':8,'2009-teorico-54':5,'2009-teorico-56':12,'2009-teorico-57':12,'2009-teorico-59':12,'2009-teorico-64':5,'2009-teorico-82':4,'2009-teorico-103':3,'2009-teorico-104':3,'2009-supuesto-a-7':8,'2009-supuesto-a-9':8,'2009-supuesto-a-17':8,'2009-supuesto-a-35':8,'2009-supuesto-a-41':26,'2009-supuesto-a-46':26,'2009-supuesto-b-7':21,'2009-supuesto-b-4':21,'2009-supuesto-b-9':29,'2009-supuesto-b-13':28,'2009-supuesto-c-40':8};
   const der=[...D.der.preguntas.map(q=>({...q,origen:'Sindicatos · '+(q.sindicato||'')+' · '+q.fuente,motivo2:q.motivo})),
    ...D.ex.examenes.flatMap(e=>e.preguntas.filter(q=>q.aviso_actualidad).map(q=>({tema:q.tema||TEMA_DER[e.anio+'-'+q.parte+'-'+q.numero],enunciado:q.enunciado,opciones:q.opciones,correcta:q.correcta,origen:'Examen oficial '+e.anio+' '+e.turno,motivo2:q.aviso_actualidad})))];
-  const items=tab==='der'?der:D.anu.anuladas.map(q=>({...q,origen:'Examen '+q.anio+' '+q.turno+' · pregunta '+q.numero,motivo2:'Pregunta anulada en su examen.'}));
+  const items=tab==='der'?der:D.anu.anuladas.map(q=>({...q,origen:q.anio?('Examen '+q.anio+' '+q.turno+' · pregunta '+q.numero):('Banco por temas · '+q.numero+' · '+(q.fuente||'')),motivo2:q.motivo||'Pregunta anulada en su examen.'}));
   const grupo=(nom,arr)=>`<details open><summary>${nom} (${arr.length})</summary>`+
    [...new Set(arr.map(q=>q.tema??'—'))].sort((a,b)=>(a==='—'?99:a)-(b==='—'?99:b)).map(t=>{
      const qs=arr.filter(q=>(q.tema??'—')==t);

@@ -366,13 +366,13 @@ function wmInvisible(){let bits='';for(const c of wmCode())bits+=parseInt(c,16).
  return '\u2060'+bits.split('').map(b=>b==='1'?'\u200c':'\u200b').join('')+'\u2060'}
 const wmText=t=>esc(t)+wmInvisible();
 const wmAttr=q=>' data-wm="'+wmCode()+'"'+(q&&q.id?' data-wmq="'+esc(q.id)+'"':'');
-const APP_VERSION='1.104';
+const APP_VERSION='1.105';
 const versionLine=()=>'<p class="mut" style="margin-top:4px">Versi\u00f3n de la app: <b>'+APP_VERSION+'</b></p>';
 const wmLine=()=>'<p class="mut" style="margin-top:10px">Marca de agua activa \u00b7\u00b7\u00b7\u00b7\u00b7'+wmCode().slice(-4)+'</p>';
 
 let D={}, stack=[];
 let S=JSON.parse(localStorage.getItem('tcc')||'{"ans":{},"prev":{},"exam":{},"sessions":[]}');
-S.pos=S.pos||{};S.fav=S.fav||{};S.notas=S.notas||{};S.cards=S.cards||{};S.metaSemanal=S.metaSemanal&&S.metaSemanal.n?S.metaSemanal:{n:250,ts:0};S.respuestasOrden=S.respuestasOrden&&(S.respuestasOrden.modo==='aleatorias'||S.respuestasOrden.modo==='fijas')?S.respuestasOrden:{modo:'fijas',ts:0};
+S.pos=S.pos||{};S.reint=S.reint||{};S.fav=S.fav||{};S.notas=S.notas||{};S.cards=S.cards||{};S.metaSemanal=S.metaSemanal&&S.metaSemanal.n?S.metaSemanal:{n:250,ts:0};S.respuestasOrden=S.respuestasOrden&&(S.respuestasOrden.modo==='aleatorias'||S.respuestasOrden.modo==='fijas')?S.respuestasOrden:{modo:'fijas',ts:0};
 // Primero siempre en local (síncrono): aunque se cierre la app justo después,
 // la respuesta queda guardada y marcada pendiente hasta que suba.
 const save=()=>{localStorage.setItem('tcc',JSON.stringify(S));if(typeof markDirty==='function')markDirty()};
@@ -404,7 +404,15 @@ $('#back').onclick=()=>history.back();
 window.onpopstate=()=>{if(stack.length>1){stack.pop();render()}};
 const practicables=()=>D.banco.temas.flatMap(t=>t.preguntas.filter(q=>!q.defectuosa));
 const byId=()=>Object.fromEntries(practicables().map(q=>[q.id,q]));
-function stats(){const a=Object.values(S.ans);const ok=a.filter(x=>x.ok).length;return{total:a.length,ok,pct:a.length?Math.round(ok/a.length*100):0,fails:Object.keys(S.ans).filter(id=>!S.ans[id].ok)}}
+// Reintentadas pendientes (28-12-2026): preguntas que falló y luego acertó
+// reintentando en el mismo test. Cuentan en «Fallos pendientes» hasta que
+// las acierta desde el Refuerzo de fallos; entonces salen y el contador
+// baja hasta 0. Estado por pregunta en S.reint, sincronizado con su cuenta.
+const reintPendientes=()=>Object.keys(S.reint||{}).filter(id=>S.reint[id]&&!S.reint[id].del);
+function stats(){const a=Object.values(S.ans);const ok=a.filter(x=>x.ok).length;
+ const mal=Object.keys(S.ans).filter(id=>!S.ans[id].ok);
+ const reint=reintPendientes().filter(id=>!(id in S.ans)||S.ans[id].ok);
+ return{total:a.length,ok,pct:a.length?Math.round(ok/a.length*100):0,fails:[...new Set([...mal,...reint])],reint:reint.length}}
 function racha(){const dias=new Set(S.sessions.map(x=>x.fecha.split(',')[0]));let n=0;const d=new Date();
  for(;;){const k=d.toLocaleDateString('es-ES');if(dias.has(k)){n++;d.setDate(d.getDate()-1)}else if(n===0&&k===new Date().toLocaleDateString('es-ES')){d.setDate(d.getDate()-1)}else break}return n}
 function semana(){const hoy=new Date();const lunes=new Date(hoy.getFullYear(),hoy.getMonth(),hoy.getDate()-((hoy.getDay()+6)%7));const fin=new Date(lunes);fin.setDate(fin.getDate()+7);
@@ -441,7 +449,7 @@ function home(){
   <div class="card stat"><div class="lab">🔥 Racha</div><div class="num">${r} <small>${r===1?'día':'días'}</small></div>
    <div class="det">${ult?'Última sesión: '+esc(ult.fecha):'Haz tu primera sesión hoy'}</div></div>
   <button class="card stat" id="stFallos" style="text-align:left"><div class="lab">🎯 Fallos pendientes</div><div class="num">${st.fails.length}</div>
-   <div class="det">Toca para repasarlos</div></button>
+   <div class="det">${st.reint?st.reint+' reintentada'+(st.reint===1?'':'s')+' por repasar · ':''}Toca para repasarlos</div></button>
  </div>
  <div class="card stat meta"><div class="lab">🎯 Objetivo semanal · 🔥 Racha de ${r} ${r===1?'día':'días'}</div>
   <div class="num">${sem} <small>/ ${objetivo} preguntas esta semana</small></div>
@@ -487,15 +495,16 @@ function bloques(t,store,tituloTema){
  for(let i=0;i<qs.length;i+=25)bl.push(qs.slice(i,i+25));
  app.innerHTML=`<p class="mut">${qs.length} preguntas · ${bl.length} bloques de 25. Toca los aciertos de un bloque para repetir solo las falladas.</p><div class="bloquegrid">`+
  bl.map((b,i)=>{const resp=b.filter(q=>store[q.id]);const ok=b.filter(q=>store[q.id]?.ok).length;const fails=b.filter(q=>store[q.id]&&!store[q.id].ok);
+  const reintB=store===S.ans?b.filter(q=>S.reint[q.id]&&!S.reint[q.id].del&&store[q.id]?.ok):[];
   const hecho=resp.length===b.length, empezado=resp.length>0&&!hecho;
   const clase=hecho?'done':empezado?'doing':'';
   const etiqueta=hecho?`<span class="estado done">✓ Completado${fails.length?'':' · 100%'}</span>`:empezado?`<span class="estado doing">▶ Seguir · ${resp.length}/${b.length}</span>`:`<span class="estado todo">Sin empezar</span>`;
   const boton=hecho?'✓ Repasar':empezado?`▶ Seguir (${resp.length}/${b.length})`:'Empezar';
-  return `<div class="card ${clase}"><div class="cardhead"><h2>Bloque ${i+1}</h2>${etiqueta}</div><p>Preguntas ${i*25+1}–${i*25+b.length} · ${hecho?(fails.length?'Completado, con '+fails.length+' fallada'+(fails.length>1?'s':''):'Dominado al 100%'):empezado?'En curso: llevas '+resp.length+' de '+b.length+' respondidas':'Sin hacer'}</p>
+  return `<div class="card ${clase}"><div class="cardhead"><h2>Bloque ${i+1}</h2>${etiqueta}</div><p>Preguntas ${i*25+1}–${i*25+b.length} · ${hecho?(fails.length?'Completado, con '+fails.length+' fallada'+(fails.length>1?'s':''):'Dominado al 100%')+(reintB.length?' · '+reintB.length+' reintentada'+(reintB.length>1?'s':'')+' por repasar en Fallos':''):empezado?'En curso: llevas '+resp.length+' de '+b.length+' respondidas':'Sin hacer'}</p>
   <div class="nav"><button class="primary ${clase}" data-bl="${i}">${boton}</button>
-  <button data-score="${i}" ${fails.length?'':'disabled'}>${ok}/${b.length} aciertos · ${Math.round(ok/b.length*100)}%${fails.length?' · repetir '+fails.length+' falladas':''}</button></div></div>`}).join('')+'</div>';
+  <button data-score="${i}" ${fails.length||reintB.length?'':'disabled'}>${ok}/${b.length} aciertos · ${Math.round(ok/b.length*100)}%${fails.length?' · repetir '+fails.length+' falladas':reintB.length?' · repasar '+reintB.length+' reintentadas':''}</button></div></div>`}).join('')+'</div>';
  app.querySelectorAll('[data-bl]').forEach(b=>b.onclick=()=>quiz(bl[+b.dataset.bl],tituloTema+' · Bloque '+(+b.dataset.bl+1),store,{seguir:{tema:t.tema,bloque:+b.dataset.bl,prev:store===S.prev}}));
- app.querySelectorAll('[data-score]').forEach(b=>b.onclick=()=>{const f=bl[+b.dataset.score].filter(q=>store[q.id]&&!store[q.id].ok);if(f.length)quiz(f,'Repetir falladas',store)});
+ app.querySelectorAll('[data-score]').forEach(b=>b.onclick=()=>{const f=bl[+b.dataset.score].filter(q=>(store[q.id]&&!store[q.id].ok)||(store===S.ans&&S.reint[q.id]&&!S.reint[q.id].del));if(f.length)quiz(f,'Repetir falladas',store,{refuerzo:true})});
 }
 
 // ===== Explicación del fallo desde el temario interno =====
@@ -644,6 +653,10 @@ function quiz(items,title,store,opts={}){if(opts.seguir){S.last=opts.seguir;S.la
  else{const primera=items.findIndex(q=>!store[q.id]);
   if(primera>0&&items.some(q=>store[q.id]))idx=primera}
  idx=Math.min(Math.max(idx,0),Math.max(items.length-1,0));const t0=Date.now();const sel={};items.forEach(q=>{if(store[q.id])sel[q.id]=store[q.id].sel});
+ // Reintentadas: las que ya venían mal guardadas y las que falle en este
+ // test; si luego las acierta reintentando, quedan pendientes en Fallos.
+ const falladasEnTest=new Set(items.filter(q=>store[q.id]&&!store[q.id].ok).map(q=>q.id));
+ const reintentadas=new Set();
  // Orden mezclado estable dentro de este test: al responder, volver atrás o
  // reintentar, las opciones no saltan de sitio. Al entrar de nuevo se mezcla otra vez.
  const ordenCache={};
@@ -676,7 +689,20 @@ function quiz(items,title,store,opts={}){if(opts.seguir){S.last=opts.seguir;S.la
    ${s!==q.correcta?'<button class="primary" id="retry" style="width:100%">Reintentar pregunta mal contestada</button>':''}`:'')+
   `<div class="nav"><button id="prev" ${idx?'':'disabled'}>← Anterior</button><button id="next">${idx<total-1?'Siguiente →':'Terminar'}</button></div>`;
   if(opts.simulacro){const upd=()=>{const e=$('#tm');if(!e)return;const s2=Math.floor((Date.now()-t0)/1000);e.textContent=String(Math.floor(s2/60)).padStart(2,'0')+':'+String(s2%60).padStart(2,'0')};upd();clearInterval(window._tm);window._tm=setInterval(upd,1000)}
-  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{sel[q.id]=b.dataset.k;store[q.id]={sel:b.dataset.k,ok:b.dataset.k===q.correcta,ts:Date.now()};save();draw()});
+  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const bien=b.dataset.k===q.correcta;
+   sel[q.id]=b.dataset.k;store[q.id]={sel:b.dataset.k,ok:bien,ts:Date.now()};
+   if(store===S.ans&&!q.anulada){
+    if(!bien)falladasEnTest.add(q.id);
+    else if(opts.refuerzo){ // acertada desde Fallos: sale de pendientes
+     if(S.reint[q.id]&&!S.reint[q.id].del)S.reint[q.id]={ts:Date.now(),del:1};
+     if(falladasEnTest.has(q.id))reintentadas.add(q.id);
+    }else if(falladasEnTest.has(q.id)){ // falló y acertó reintentando: a Fallos
+     reintentadas.add(q.id);
+     S.reint[q.id]={ts:Date.now(),tema:q.tema};
+    }
+   }else if(!bien)falladasEnTest.add(q.id);
+   else if(falladasEnTest.has(q.id))reintentadas.add(q.id);
+   save();draw()});
   bindOrden(draw);
   $('#favBtn').onclick=()=>{toggleFav(q);draw()};
   $('#notaBtn').onclick=()=>editorNota($('#notaZona'),'q:'+q.id,{tema:q.tema,enunciado:q.enunciado},draw);
@@ -694,11 +720,15 @@ function quiz(items,title,store,opts={}){if(opts.seguir){S.last=opts.seguir;S.la
   if(opts.simulacro&&S.simulacroActivo)S.simulacroActivo={...S.simulacroActivo,terminado:true,ts:Date.now()};
   if(opts.aleatorio&&S.aleatorioActivo)S.aleatorioActivo={...S.aleatorioActivo,terminado:true,ts:Date.now()};
   S.sessions.unshift({fecha:new Date().toLocaleString('es-ES'),titulo:title,ok,total:punt.length,nota,ts:Date.now()});save();
+  const nReint=[...reintentadas].filter(id=>items.some(q=>q.id===id)).length;
+  const pend=store===S.ans?stats().fails.length:0;
   app.innerHTML=`<div class="card" style="text-align:center"><div class="big">${nota}</div>
-   <p>${opts.simulacro?'Tiempo: '+mins+' min '+segs+' s · ':''}${ok} aciertos · ${bad.length} fallos · ${blank.length} en blanco</p></div>
+   <p>${opts.simulacro?'Tiempo: '+mins+' min '+segs+' s · ':''}${ok} aciertos · ${bad.length} fallos · ${blank.length} en blanco${nReint?' · '+nReint+' reintentada'+(nReint===1?'':'s'):''}</p>
+   ${nReint&&!opts.refuerzo?'<p class="mut">Fallaste '+nReint+' y la'+(nReint===1?'':'s')+' reintentaste: queda'+(nReint===1?'':'n')+' en 🎯 Fallos pendientes de la pantalla inicial para repasarlas. Cuando las aciertes desde ahí, el contador bajará hasta 0.</p>':''}
+   ${opts.refuerzo?'<p class="mut">'+(pend?'Te quedan '+pend+' fallos pendientes.':'🎉 Fallos pendientes: 0. ¡Todo repasado!')+'</p>':''}</div>
    ${bad.length?`<button class="primary" id="rep" style="width:100%">Repetir las ${bad.length} falladas</button>`:''}
    <div class="nav"><button id="home2">Inicio</button></div>`;
-  const rep=$('#rep');if(rep)rep.onclick=()=>quiz(bad,'Repetir falladas',store);
+  const rep=$('#rep');if(rep)rep.onclick=()=>quiz(bad,'Repetir falladas',store,{refuerzo:true});
   $('#home2').onclick=()=>{stack=[stack[0]];history.pushState({},'');render()};
  }
  draw();
@@ -741,7 +771,7 @@ function markDirty(){
  syncNow();
 }
 function mergeProgress(local,remote){
- const out={ans:{},prev:{},exam:{},sessions:[],last:null,lastTs:0,fav:{},notas:{},cards:{},pos:{},simulacroActivo:null,aleatorioActivo:null,metaSemanal:{n:250,ts:0},respuestasOrden:{modo:'fijas',ts:0}};
+ const out={ans:{},prev:{},exam:{},sessions:[],last:null,lastTs:0,fav:{},notas:{},cards:{},pos:{},reint:{},simulacroActivo:null,aleatorioActivo:null,metaSemanal:{n:250,ts:0},respuestasOrden:{modo:'fijas',ts:0}};
  for(const k of ['ans','prev','exam']){
   const a=(local&&local[k])||{},b=(remote&&remote[k])||{};
   for(const id of new Set([...Object.keys(a),...Object.keys(b)])){
@@ -749,7 +779,7 @@ function mergeProgress(local,remote){
    out[k][id]=!y?x:!x?y:((y.ts||0)>(x.ts||0)?y:x);
   }
  }
- for(const k of ['fav','notas','cards','pos']){
+ for(const k of ['fav','notas','cards','pos','reint']){
   const a=(local&&local[k])||{},b=(remote&&remote[k])||{};
   for(const id of new Set([...Object.keys(a),...Object.keys(b)])){
    const x=a[id],y=b[id];
@@ -801,7 +831,7 @@ function aplicarFusion(remote){
  // el objeto, la siguiente respuesta escribiría en el viejo y se perdería.
  const antes=JSON.stringify(S);
  const merged=mergeProgress(S,remote);
- for(const k of ['ans','prev','exam','fav','notas','cards','pos']){
+ for(const k of ['ans','prev','exam','fav','notas','cards','pos','reint']){
   if(!S[k])S[k]={};
   for(const id of Object.keys(S[k]))if(!(id in merged[k]))delete S[k][id];
   Object.assign(S[k],merged[k]);
@@ -1707,7 +1737,7 @@ function queMirarteScreen(){
   go(()=>bloques(t,S.ans,'Tema '+t.tema),'Tema '+t.tema)});
  app.querySelectorAll('[data-qm-fallos]').forEach(b=>b.onclick=()=>{
   const t=datos.find(x=>x.tema==b.dataset.qmFallos);
-  if(t&&t.falladas.length)go(()=>quiz(t.falladas,'Repetir falladas · Tema '+t.tema,S.ans),'Repetir falladas')});
+  if(t&&t.falladas.length)go(()=>quiz(t.falladas,'Repetir falladas · Tema '+t.tema,S.ans,{refuerzo:true}),'Repetir falladas')});
  app.querySelectorAll('[data-qm-temario]').forEach(b=>b.onclick=()=>{
   const n=+b.dataset.qmTemario;
   loadTemario().then(temas=>{const t=temas.find(x=>x.tema===n);
@@ -1739,7 +1769,7 @@ const routes={
    go(()=>quiz(qs,'Simulacro',S.ans,{simulacro:true,posKey:'simulacro'}),'Simulacro')},
  fallos:()=>{const m=byId();const f=stats().fails.map(id=>m[id]).filter(Boolean);
    if(!f.length){go(()=>{app.innerHTML='<div class="card"><h2>Sin fallos pendientes 🎉</h2><p>Todas tus últimas respuestas son correctas.</p></div>'},'Refuerzo de fallos')}
-   else go(()=>quiz(f,'Repetir falladas',S.ans),'Refuerzo de fallos')},
+   else go(()=>quiz(f,'Repetir falladas',S.ans,{refuerzo:true}),'Refuerzo de fallos')},
  aleatorio:()=>go(()=>{const act=S.aleatorioActivo;const posAle=act&&!act.terminado&&S.pos?S.pos['aleatorio']:null;
    const seguirAle=act&&!act.terminado&&act.ids&&act.ids.length?`<button class="primary" id="seguirAle" style="width:100%;margin-bottom:12px">▶ Seguir test aleatorio a medias${posAle?' · pregunta '+(posAle.idx+1)+' de '+act.ids.length:''}</button>`:'';
    const g=(nom,arr)=>`<details open><summary>${nom}</summary><div class="grid2">`+arr.map(t=>`<label class="chk"><input type="checkbox" value="${t.tema}"> ${esc(t.titulo)}</label>`).join('')+'</div></details>';

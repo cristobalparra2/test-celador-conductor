@@ -97,6 +97,9 @@ input[type=search]{width:100%}
 .favbar svg{width:19px;height:19px}
 .favbar .star.on{color:#b8860b;border-color:#e3b505;background:#fff7d6}
 body.dark .favbar .star.on{background:#3a2d10;color:#ffcf6b}
+.ordbar{display:flex;align-items:center;gap:10px;margin:10px 0 2px;flex-wrap:wrap}
+.ordbar>span{font-weight:800;color:var(--mut);font-size:14px}
+.ordtabs{flex:1;min-width:220px}.ordtabs button{padding:9px 12px;border-radius:999px}
 textarea{font:inherit;width:100%;padding:12px;border-radius:14px;background:var(--card);color:var(--tx);border:1px solid var(--bd);min-height:84px;resize:vertical}
 .notaed{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:14px;margin:8px 0;box-shadow:var(--sh)}
 .notaed .nav{margin-top:10px}
@@ -282,10 +285,22 @@ const wmLine=()=>'<p class="mut" style="margin-top:10px">Marca de agua activa \u
 
 let D={}, stack=[];
 let S=JSON.parse(localStorage.getItem('tcc')||'{"ans":{},"prev":{},"exam":{},"sessions":[]}');
-S.fav=S.fav||{};S.notas=S.notas||{};S.cards=S.cards||{};S.metaSemanal=S.metaSemanal&&S.metaSemanal.n?S.metaSemanal:{n:250,ts:0};
+S.fav=S.fav||{};S.notas=S.notas||{};S.cards=S.cards||{};S.metaSemanal=S.metaSemanal&&S.metaSemanal.n?S.metaSemanal:{n:250,ts:0};S.respuestasOrden=S.respuestasOrden&&(S.respuestasOrden.modo==='aleatorias'||S.respuestasOrden.modo==='fijas')?S.respuestasOrden:{modo:'fijas',ts:0};
 // Primero siempre en local (síncrono): aunque se cierre la app justo después,
 // la respuesta queda guardada y marcada pendiente hasta que suba.
 const save=()=>{localStorage.setItem('tcc',JSON.stringify(S));if(typeof markDirty==='function')markDirty()};
+// ===== Orden de las respuestas: fijas o aleatorias =====
+// La preferencia vive en el progreso (S.respuestasOrden) y se sincroniza con
+// la cuenta como el objetivo semanal: en la fusión gana el cambio más reciente.
+// En aleatorias solo cambia el orden en pantalla y la letra mostrada; la
+// respuesta guardada sigue siendo la letra original, así que la corrección,
+// el historial y las estadísticas no se mueven.
+const respuestasAleatorias=()=>!!(S.respuestasOrden&&S.respuestasOrden.modo==='aleatorias');
+function ordenHtml(){const al=respuestasAleatorias();
+ return `<div class="ordbar"><span>Respuestas:</span><div class="tabs ordtabs"><button type="button" data-orden="fijas" class="${al?'':'on'}" aria-pressed="${!al}">Fijas</button><button type="button" data-orden="aleatorias" class="${al?'on':''}" aria-pressed="${al}">🔀 Aleatorias</button></div></div>`}
+function bindOrden(redraw){app.querySelectorAll('[data-orden]').forEach(b=>b.onclick=()=>{
+ const modo=b.dataset.orden;if((modo==='aleatorias')===respuestasAleatorias())return;
+ S.respuestasOrden={modo,ts:Date.now()};save();if(redraw)redraw()})}
 if(localStorage.getItem('tcc-dark')==='1')document.body.classList.add('dark');
 $('#search').onclick=()=>routes.buscar();
 $('#profile').onclick=()=>routes.cuenta();
@@ -467,9 +482,18 @@ function pintarExplicacion(q){
 
 function quiz(items,title,store,opts={}){if(opts.seguir){S.last=opts.seguir;S.lastTs=Date.now();save()}
  let idx=Math.min(Math.max(opts.startIdx||0,0),Math.max(items.length-1,0));const t0=Date.now();const sel={};items.forEach(q=>{if(store[q.id])sel[q.id]=store[q.id].sel});
+ // Orden mezclado estable dentro de este test: al responder, volver atrás o
+ // reintentar, las opciones no saltan de sitio. Al entrar de nuevo se mezcla otra vez.
+ const ordenCache={};
+ const ordenDe=q=>{const keys=Object.keys(q.opciones||{});
+  if(!respuestasAleatorias())return keys;
+  if(!ordenCache[q.id]||ordenCache[q.id].length!==keys.length){
+   const a=[...keys];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+   ordenCache[q.id]=a}
+  return ordenCache[q.id]};
  const total=items.length;
  function draw(){
-  const q=items[idx];const s=sel[q.id];const answered=s!==undefined;
+  const q=items[idx];const s=sel[q.id];const answered=s!==undefined;const orden=ordenDe(q);const letraDe=k=>'ABCDE'[orden.indexOf(k)]||k;
   app.innerHTML=`<div class="tag">${esc(q.tag||title)} · Pregunta ${idx+1} de ${total}${opts.simulacro?' · ⏱️ <span id="tm">00:00</span>':''}</div>
   <div class="bar"><i style="width:${(idx+1)/total*100}%"></i></div>
   ${q.contexto?`<div class="ctx"${wmAttr(q)}>${wmText(q.contexto)}</div>`:''}
@@ -478,9 +502,10 @@ function quiz(items,title,store,opts={}){if(opts.seguir){S.last=opts.seguir;S.la
   <div class="favbar"><button class="star ${esFav(q.id)?'on':''}" id="favBtn">${ic('star')}${esFav(q.id)?'Favorita':'Marcar favorita'}</button>
   <button id="notaBtn">${ic('note')}${notaDe('q:'+q.id)?'Editar mi nota':'Añadir nota'}</button></div>
   <div id="notaZona">${notaDe('q:'+q.id)?'<div class="notashow"><b>Mi nota:</b> '+esc(notaDe('q:'+q.id))+'</div>':''}</div>
+  ${ordenHtml()}
   <div class="opts">`+
-  Object.entries(q.opciones).map(([k,v])=>`<button class="opt ${answered&&k===q.correcta?'ok':answered&&k===s?'bad':''}" data-k="${k}"${wmAttr(q)}><b>${k}</b><span>${wmText(v)}</span></button>`).join('')+'</div>'+
-  (answered?`<div class="panel">${s===q.correcta?'<b>✅ Correcta.</b>':'<b>❌ Incorrecta.</b> La correcta es la '+q.correcta+': '+wmText(q.opciones[q.correcta])}
+  orden.map((k,i)=>`<button class="opt ${answered&&k===q.correcta?'ok':answered&&k===s?'bad':''}" data-k="${k}"${wmAttr(q)}><b>${'ABCDE'[i]}</b><span>${wmText(q.opciones[k])}</span></button>`).join('')+'</div>'+
+  (answered?`<div class="panel">${s===q.correcta?'<b>✅ Correcta.</b>':'<b>❌ Incorrecta.</b> La correcta es la '+letraDe(q.correcta)+': '+wmText(q.opciones[q.correcta])}
    ${q.explicacion?'<br><br>'+esc(q.explicacion):''}${q.referencia?'<br><span class="mut">'+esc(q.referencia)+'</span>':''}
    ${q.fuente?'<br><span class="mut">Fuente: '+esc(q.fuente)+'</span>':''}
    ${q.aviso_actualidad?'<br><br><b>Hoy ya no es así:</b> '+esc(q.aviso_actualidad):''}</div>
@@ -489,6 +514,7 @@ function quiz(items,title,store,opts={}){if(opts.seguir){S.last=opts.seguir;S.la
   `<div class="nav"><button id="prev" ${idx?'':'disabled'}>← Anterior</button><button id="next">${idx<total-1?'Siguiente →':'Terminar'}</button></div>`;
   if(opts.simulacro){const upd=()=>{const e=$('#tm');if(!e)return;const s2=Math.floor((Date.now()-t0)/1000);e.textContent=String(Math.floor(s2/60)).padStart(2,'0')+':'+String(s2%60).padStart(2,'0')};upd();clearInterval(window._tm);window._tm=setInterval(upd,1000)}
   app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{sel[q.id]=b.dataset.k;store[q.id]={sel:b.dataset.k,ok:b.dataset.k===q.correcta,ts:Date.now()};save();draw()});
+  bindOrden(draw);
   $('#favBtn').onclick=()=>{toggleFav(q);draw()};
   $('#notaBtn').onclick=()=>editorNota($('#notaZona'),'q:'+q.id,{tema:q.tema,enunciado:q.enunciado},draw);
   if(answered&&s!==q.correcta&&!q.explicacion)pintarExplicacion(q);
@@ -549,7 +575,7 @@ function markDirty(){
  syncNow();
 }
 function mergeProgress(local,remote){
- const out={ans:{},prev:{},exam:{},sessions:[],last:null,lastTs:0,fav:{},notas:{},cards:{},metaSemanal:{n:250,ts:0}};
+ const out={ans:{},prev:{},exam:{},sessions:[],last:null,lastTs:0,fav:{},notas:{},cards:{},metaSemanal:{n:250,ts:0},respuestasOrden:{modo:'fijas',ts:0}};
  for(const k of ['ans','prev','exam']){
   const a=(local&&local[k])||{},b=(remote&&remote[k])||{};
   for(const id of new Set([...Object.keys(a),...Object.keys(b)])){
@@ -572,6 +598,8 @@ function mergeProgress(local,remote){
  out.sessions=[...seen.values()].sort((p,q)=>(q.ts||0)-(p.ts||0));
  const lm=(local&&local.metaSemanal)||null,rm=(remote&&remote.metaSemanal)||null;
  out.metaSemanal=!rm?lm||out.metaSemanal:!lm?rm:((rm.ts||0)>(lm.ts||0)?rm:lm);
+ const lo=(local&&local.respuestasOrden)||null,ro=(remote&&remote.respuestasOrden)||null;
+ out.respuestasOrden=!ro?lo||out.respuestasOrden:!lo?ro:((ro.ts||0)>(lo.ts||0)?ro:lo);
  const lt=(local&&local.lastTs)||0,rt=(remote&&remote.lastTs)||0;
  if(rt>lt){out.last=remote.last||null;out.lastTs=rt}else{out.last=(local&&local.last)||null;out.lastTs=lt}
  return out;
@@ -608,7 +636,7 @@ function aplicarFusion(remote){
   for(const id of Object.keys(S[k]))if(!(id in merged[k]))delete S[k][id];
   Object.assign(S[k],merged[k]);
  }
- S.sessions=merged.sessions;S.last=merged.last;S.lastTs=merged.lastTs;S.metaSemanal=merged.metaSemanal;
+ S.sessions=merged.sessions;S.last=merged.last;S.lastTs=merged.lastTs;S.metaSemanal=merged.metaSemanal;S.respuestasOrden=merged.respuestasOrden;
  localStorage.setItem('tcc',JSON.stringify(S));
  return JSON.stringify(S)!==antes;
 }
@@ -699,7 +727,9 @@ function updateProfileIcon(){
  if(auth&&auth.user&&auth.user.email){b.innerHTML='<span class="ini">'+esc(auth.user.email.trim().charAt(0).toUpperCase())+'</span><span class="dot"></span>';b.setAttribute('aria-label','Cuenta: '+auth.user.email)}
  else{b.innerHTML=ic('user');b.setAttribute('aria-label','Cuenta e inicio de sesión')}
 }
-function cuentaScreen(){app.innerHTML='<div class="narrow">'+cuentaHtml()+'</div>';bindCuenta()}
+function cuentaScreen(){app.innerHTML='<div class="narrow">'+cuentaHtml()+
+ `<div class="card"><h2>Respuestas</h2><p>En <b>fijas</b> las opciones salen en su orden original. En <b>aleatorias</b> se mezclan en cada pregunta y las letras cambian de sitio, para que no te aprendas la letra. La respuesta correcta es la misma.</p>${ordenHtml()}</div>`+
+ '</div>';bindCuenta();bindOrden(cuentaScreen)}
 function cuentaHtml(){
  if(!syncConfigured())return `<div class="card"><h2>Cuenta y sincronización</h2>
   <p>Falta conectar el servidor gratuito (Supabase) para compartir tu progreso entre el iPhone y el Android. Mientras tanto, todo se guarda en este dispositivo como hasta ahora.</p>${wmLine()}</div>`;

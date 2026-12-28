@@ -435,6 +435,21 @@ body.dark ::-webkit-scrollbar-thumb{background:#234433;border-color:var(--bg)}
  .hero{letter-spacing:-.025em}
  .menu{min-height:96px}
 }
+
+/* Aura: chat que busca en el temario y en los test */
+.aurahead p{line-height:1.5}
+.aurachips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.aurachips button{border-radius:999px;padding:8px 13px;font-size:13.5px;font-weight:700;background:var(--card)}
+.auramsg{margin:12px 0}
+.auramsg.yo{display:flex;justify-content:flex-end}
+.auramsg.yo p{background:linear-gradient(180deg,#0fa35c,#077a41);color:#fff;border-radius:20px 20px 6px 20px;padding:12px 16px;max-width:85%;margin:0;line-height:1.45;box-shadow:var(--sh)}
+.auraans blockquote mark{background:#ffe58a;color:#0b2e21;border-radius:3px;padding:0 2px}
+.auraq{border:1px solid var(--bd);border-radius:16px;padding:12px 14px;margin:10px 0;background:var(--bg)}
+.auraq p{margin:6px 0;line-height:1.45}
+.auraok{color:var(--grd);font-weight:800}
+.auraform{position:sticky;bottom:calc(74px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;align-items:flex-end;background:color-mix(in srgb,var(--card) 92%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);border:1px solid var(--bd);border-radius:20px;padding:10px;margin-top:16px;box-shadow:var(--sh2);z-index:4}
+.auraform textarea{flex:1;min-height:48px;max-height:120px}
+.auraform button.primary{padding:13px 18px;flex:0 0 auto}
 </style></head><body>
 <header><img id="logo" src="logo.png" alt="Logotipo"><button id="back" style="display:none">← Atrás</button><h1 id="ttl">Test Celador Conductor</h1><button class="icobtn" id="search" aria-label="Buscar"></button><button class="icobtn" id="dark" aria-label="Modo oscuro"></button><span id="syncBadge" class="syncbadge" role="status" aria-live="polite"><span class="sdot"></span><span class="stxt"></span></span><button class="icobtn" id="profile" aria-label="Cuenta e inicio de sesión"></button></header>
 <main id="app">Cargando preguntas…</main><nav class="bottom" id="bottom"></nav>
@@ -463,7 +478,7 @@ function wmInvisible(){let bits='';for(const c of wmCode())bits+=parseInt(c,16).
  return '\u2060'+bits.split('').map(b=>b==='1'?'\u200c':'\u200b').join('')+'\u2060'}
 const wmText=t=>esc(t)+wmInvisible();
 const wmAttr=q=>' data-wm="'+wmCode()+'"'+(q&&q.id?' data-wmq="'+esc(q.id)+'"':'');
-const APP_VERSION='1.110';
+const APP_VERSION='1.111';
 const versionLine=()=>'<p class="mut" style="margin-top:4px">Versi\u00f3n de la app: <b>'+APP_VERSION+'</b></p>';
 const wmLine=()=>'<p class="mut" style="margin-top:10px">Marca de agua activa \u00b7\u00b7\u00b7\u00b7\u00b7'+wmCode().slice(-4)+'</p>';
 
@@ -490,10 +505,10 @@ $('#search').onclick=()=>routes.buscar();
 $('#profile').onclick=()=>routes.cuenta();
 $('#dark').onclick=()=>{document.body.classList.toggle('dark');localStorage.setItem('tcc-dark',document.body.classList.contains('dark')?'1':'0')};
 function go(fn,title){stack.push({fn,title});history.pushState({n:stack.length},'');render()}
-const IC={home:'<path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/>',book:'<path d="M5 4h13a1 1 0 0 1 1 1v15H6a1 1 0 0 1-1-1z"/><path d="M5 16a1 1 0 0 1 1-1h13"/>',doc:'<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>',clock:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2M9 2h6"/>',target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/>',hist:'<path d="M4 12a8 8 0 1 1 2.3 5.6M4 12V6m0 6h6"/><path d="M12 8v4l3 2"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/>',moon:'<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/>',shuffle:'<path d="M4 6h4l8 12h4m0 0-3-3m3 3-3 3M4 18h4l2.5-3.8M13.5 9.8 16 6h4m0 0-3-3m3 3-3 3"/>',bulb:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 1 3.5 10.9c-.7.5-1 1.2-1 2.1h-5c0-.9-.3-1.6-1-2.1A6 6 0 0 1 12 3z"/>',ban:'<circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/>',play:'<path d="M7 5l12 7-12 7z" fill="currentColor" stroke="none"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>',layers:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',chart:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',star:'<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>',note:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',vol:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>',pause:'<path d="M9 5v14M15 5v14"/>',stop:'<rect x="6" y="6" width="12" height="12" rx="2"/>',cards:'<rect x="3" y="6" width="13" height="15" rx="2"/><path d="M8 6V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-3M7 11h6M7 15h4"/>'};
+const IC={home:'<path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/>',book:'<path d="M5 4h13a1 1 0 0 1 1 1v15H6a1 1 0 0 1-1-1z"/><path d="M5 16a1 1 0 0 1 1-1h13"/>',doc:'<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>',clock:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2M9 2h6"/>',target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/>',hist:'<path d="M4 12a8 8 0 1 1 2.3 5.6M4 12V6m0 6h6"/><path d="M12 8v4l3 2"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/>',moon:'<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/>',shuffle:'<path d="M4 6h4l8 12h4m0 0-3-3m3 3-3 3M4 18h4l2.5-3.8M13.5 9.8 16 6h4m0 0-3-3m3 3-3 3"/>',bulb:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 1 3.5 10.9c-.7.5-1 1.2-1 2.1h-5c0-.9-.3-1.6-1-2.1A6 6 0 0 1 12 3z"/>',ban:'<circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/>',play:'<path d="M7 5l12 7-12 7z" fill="currentColor" stroke="none"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>',layers:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',chart:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',star:'<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>',note:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',vol:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>',pause:'<path d="M9 5v14M15 5v14"/>',stop:'<rect x="6" y="6" width="12" height="12" rx="2"/>',spark:'<path d="M12 3l1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',cards:'<rect x="3" y="6" width="13" height="15" rx="2"/><path d="M8 6V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-3M7 11h6M7 15h4"/>'};
 const ic=n=>`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${IC[n]}</svg>`;
 $('#search').innerHTML=ic('search');$('#dark').innerHTML=ic('moon');$('#profile').innerHTML=ic('user');
-const NAV=[['inicio','home','Inicio'],['temas','book','Temas'],['temario','layers','Temario'],['examenes','doc','Exámenes']];
+const NAV=[['inicio','home','Inicio'],['temas','book','Temas'],['temario','layers','Temario'],['examenes','doc','Exámenes'],['aura','spark','Aura']];
 function bottomNav(title){$('#bottom').innerHTML=NAV.map(n=>`<button data-nav="${n[0]}" class="${(n[0]==='inicio'&&stack.length===1)||(title.startsWith(n[2])||(n[0]==='temario'&&title.includes('· Temario')))?'on':''}">${ic(n[1])}${n[2]}</button>`).join('');
  $('#bottom').querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{const k=b.dataset.nav;if(k==='inicio'){stack=[stack[0]];history.pushState({},'');render()}else routes[k]()})}
 function render(){const cur=stack[stack.length-1];bottomNav(cur.title);$('#ttl').textContent=cur.title;const home1=stack.length===1;$('#ttl').style.display=home1?'none':'';$('#logo').style.display=home1?'none':'';$('#back').style.display=stack.length>1?'':'none';app.innerHTML='';if(typeof pararAudio==='function')pararAudio();cur.fn();if(typeof updateProfileIcon==='function')updateProfileIcon();if(typeof updateSyncBadge==='function')updateSyncBadge();window.scrollTo(0,0)}
@@ -588,6 +603,7 @@ function home(){
  ['temario','layers','Temario por temas','Los resúmenes completos de los 29 temas, sin conexión'],
  ['aleatorio','shuffle','Test aleatorio a medida','Elige temas y número de preguntas'],
  ['examenes','doc','Exámenes oficiales por año','13 exámenes completos, 1.648 preguntas'],
+ ['aura','spark','Aura · Pregúntale a tu temario','Busca tu duda en el temario y en los test, sin internet'],
  ['previsibles','bulb','Preguntas previsibles','1.078 inventadas al estilo oficial · no oficiales'],
  ['derogadas','ban','Derogadas y anuladas','193 derogadas y 36 anuladas, por tema · solo consulta'],
  ['simulacro','clock','Simulacro','75 preguntas · corrección inmediata o modo examen sin corregir'],
@@ -1908,6 +1924,144 @@ function queMirarteScreen(){
 }
 
 
+// ===== Aura: pregúntale a tu temario y a tus test =====
+// Pestaña inferior junto a Exámenes. Busca dentro de la app (temario +
+// banco de preguntas), sin internet ni IA externa: cita el fragmento
+// literal con tema/apartado y preguntas relacionadas con su correcta.
+// Si no encuentra nada claro, lo dice y no inventa.
+let auraChat=[];let auraQIndex=null;
+function auraPalabras(consulta){
+ const extra=new Set('aura dime explicame explica quiero saber busca buscame donde pone que dice sobre tema test pregunta preguntas examen oposicion cada cuanto cuanta cuantos cuantas pasa pasan pasar tiempo veces forma manera tipo tipos parte cosa cosas'.split(' '));
+ const kw=explPalabras(consulta).filter(w=>!extra.has(w));
+ // Sinónimos y siglas frecuentes: la consulta puede decir ITV y el
+ // temario «inspección técnica», o multa y el temario «sanción».
+ const norm=explNorm(consulta);
+ const sinon={itv:['inspeccion','tecnica','vehiculo'],rcp:['reanimacion','cardiopulmonar'],dea:['desfibrilador'],epi:['equipo','proteccion','individual'],multa:['sancion'],recurrir:['recurso'],recurrirla:['recurso']};
+ const expansion=new Set();
+ for(const k in sinon)if(new RegExp('\\b'+k+'\\b').test(norm)||kw.includes(k))sinon[k].forEach(w=>{if(!kw.includes(w)){kw.push(w);expansion.add(w)}});
+ const out=[...new Set(kw)];out.expansion=expansion;return out;
+}
+function auraSiglas(consulta){
+ return [...new Set((String(consulta).match(/\b[A-ZÁÉÍÓÚÑ]{2,6}\b/g)||[]).map(x=>explNorm(x)))];
+}
+function auraIndicePreguntas(){
+ if(auraQIndex)return auraQIndex;
+ auraQIndex=practicables().map(q=>({q,
+  en:new Set(explPalabras(q.enunciado)),
+  op:new Set(explPalabras(Object.values(q.opciones||{}).join(' '))),
+  ok:new Set(explPalabras((q.opciones||{})[q.correcta]||''))}));
+ return auraQIndex;
+}
+function auraBuscar(consulta,temas){
+ const kw=auraPalabras(consulta);
+ const big=new Set();const ws=explPalabras(consulta);
+ for(let i=0;i+1<ws.length;i++)big.add(ws[i]+' '+ws[i+1]);
+ const siglas=auraSiglas(consulta);
+ const frags=[];
+ for(const t of temas){
+  const {bloques,df}=explBloques(t);const N=bloques.length||1;
+  for(const b of bloques){
+   // Fuera los fragmentos meta sobre el banco/exámenes: no responden dudas.
+   if(/lo que ha caído|corpus primario|detalle de banco|peso en exámenes|ampliación: todos los test/i.test(b.apartado+' '+b.txt.slice(0,60)))continue;
+   let score=0,n=0;
+   for(const w of kw)if(b.ws.has(w)){score+=(kw.expansion&&kw.expansion.has(w)?0.4:1)*(0.5+Math.log(1+N/((df[w]||0)+1)));n++}
+   let nb=0;big.forEach(g=>{if(b.bg.has(g))nb++});
+   score+=nb*3;
+   let sigla=false;
+   if(siglas.length){const nt=explNorm(b.txt);for(const sg of siglas)if(new RegExp('\\b'+sg+'\\b').test(nt)){score+=4;n++;sigla=true}}
+   if(n)frags.push({score,n,nb,sigla,tema:t.tema,titulo:t.titulo,apartado:b.apartado,apartadoId:b.apartadoId,txt:b.txt});
+  }
+ }
+ frags.sort((a,b)=>b.score-a.score);
+ const minN=kw.length<=1?1:2;
+ const buenos=frags.filter(f=>(f.n>=Math.min(3,kw.length)&&f.score>=4)||(f.n>=2&&f.score>=9)||(f.sigla&&f.n>=2&&f.score>=6));
+ const selF=[];const vistos=new Set();
+ for(const f of buenos){const k=f.tema+'|'+f.apartado;if(vistos.has(k))continue;vistos.add(k);selF.push(f);if(selF.length>=3)break}
+ const qs=[];
+ for(const x of auraIndicePreguntas()){
+  let score=0,n=0;
+  for(const w of kw){let sc=0;if(x.en.has(w))sc+=3;if(x.ok.has(w))sc+=2;else if(x.op.has(w))sc+=1;if(sc){score+=sc*(kw.expansion&&kw.expansion.has(w)?0.4:1);n++}}
+  if(n>=minN&&score>=(kw.length<=1?3:5))qs.push({q:x.q,score,n});
+ }
+ qs.sort((a,b)=>b.score-a.score||b.n-a.n);
+ return {kw,frags:selF,preguntas:qs.slice(0,5)};
+}
+function auraFrag(f,kw){
+ let frag=f.txt;
+ if(frag.length>520){
+  const nf=explNorm(frag);let pos=-1;
+  for(const w of kw){const i=nf.indexOf(w);if(i>=0&&(pos<0||i<pos))pos=i}
+  const ini=Math.max(0,(pos<0?0:pos)-160);
+  frag=(ini?'…':'')+frag.slice(ini,ini+520).trim()+'…';
+ }
+ return frag.split(/(\s+)/).map(tok=>{
+  const limpio=tok.replace(/[^a-záéíóúüñ0-9]/gi,'');
+  const stem=limpio?explStem(explNorm(limpio)):'';
+  return kw.includes(stem)?'<mark>'+esc(tok)+'</mark>':esc(tok);
+ }).join('');
+}
+function auraRespuestaHtml(consulta,r){
+ if(!r.kw.length)return `<div class="expl auraans"><span class="ailab">✨ Respuesta generada con IA</span><h3>✨ Aura</h3><p>Pregúntame con alguna palabra clave de tu temario, por ejemplo: «¿cada cuánto se pasa la ITV de una ambulancia?».</p></div>`;
+ if(!r.frags.length&&!r.preguntas.length)return `<div class="expl auraans"><span class="ailab">✨ Respuesta generada con IA</span><h3>✨ Aura</h3><p>No he encontrado nada claro en tu temario ni en tus test sobre «${esc(consulta)}», así que no te invento la respuesta. Prueba con otras palabras clave o más concretas (un artículo, un plazo, un órgano…).</p></div>`;
+ let h=`<div class="expl auraans"><span class="ailab">✨ Respuesta generada con IA</span><h3>✨ Aura</h3>`;
+ if(r.frags.length){
+  h+=`<p>Esto es lo que dice tu temario sobre eso:</p>`;
+  r.frags.forEach((f,i)=>{
+   h+=`<p class="mut">${i?'También relacionado · ':''}Tema ${f.tema}. ${esc(f.titulo.replace(/^Tema \d+\.\s*/,''))}${f.apartado?' · '+esc(f.apartado):''}</p><blockquote>${auraFrag(f,r.kw)}</blockquote><div class="nav"><button data-aura-tem="${f.tema}" data-aura-ap="${esc(f.apartadoId||'')}">Ver en el temario</button></div>`;
+  });
+ }else{
+  h+=`<p>No he localizado un fragmento claro en tu temario, pero sí preguntas de tus test sobre eso:</p>`;
+ }
+ if(r.preguntas.length){
+  h+=`<h3 style="margin-top:16px">❓ Preguntas relacionadas de tus test</h3>`+r.preguntas.map(x=>{
+   const q=x.q;const ok=((q.opciones||{})[q.correcta]||'').replace(/^[a-e]\)\s*/i,'');
+   return `<div class="auraq"><div class="tag">Tema ${q.tema}</div><p${wmAttr(q)}>${wmText(q.enunciado)}</p><p class="auraok">✓ Correcta ${esc(q.correcta)}: ${esc(ok)}</p>${q.fuente?'<p class="mut">'+esc(q.fuente)+'</p>':''}<div class="nav"><button data-aura-q="${esc(q.id)}">Hacer esta pregunta</button></div></div>`;
+  }).join('');
+ }
+ h+=`<p class="ainote">Aura busca solo dentro de la app, en tu temario y en tus test, sin internet. Comprueba siempre el fragmento citado.</p></div>`;
+ return h;
+}
+function auraScreen(){
+ app.innerHTML=`<div class="card qmhero aurahead"><span class="ailab">✨ Respuesta generada con IA</span>
+ <h2>✨ Aura</h2>
+ <p>Pregúntame lo que quieras y lo busco en tu temario y en tus test, aquí dentro de la app y sin internet. Te cito el fragmento tal cual, con su tema y apartado, y las preguntas relacionadas. Si no lo encuentro, te lo digo: no me lo invento.</p>
+ <div class="aurachips">${['¿Qué dice el artículo 43 de la Constitución?','¿Cada cuánto se pasa la ITV de una ambulancia?','¿Qué funciones tiene el celador conductor?'].map(e=>`<button data-aura-ej="${esc(e)}">${esc(e)}</button>`).join('')}</div></div>
+ <div id="auraChat"></div>
+ <form id="auraForm" class="auraform"><textarea id="auraIn" rows="2" placeholder="Pregúntale a Aura… (ej.: plazo para recurrir, tacógrafo, RCP)" aria-label="Pregunta para Aura"></textarea><button class="primary" id="auraSend" type="submit">Preguntar</button></form>`;
+ const chat=$('#auraChat'),inp=$('#auraIn');
+ const pintar=()=>{
+  chat.innerHTML=auraChat.map(m=>m.de==='yo'
+   ?`<div class="auramsg yo"><p>${esc(m.txt)}</p></div>`
+   :`<div class="auramsg aura">${m.html}</div>`).join('');
+  chat.querySelectorAll('[data-aura-tem]').forEach(b=>b.onclick=()=>{
+   loadTemario().then(temas=>{const t=temas.find(x=>x.tema==b.dataset.auraTem);if(!t)return;
+    go(()=>{lector(t);setTimeout(()=>{const el=b.dataset.auraAp&&document.getElementById(b.dataset.auraAp);if(el)el.scrollIntoView({block:'start'})},90)},'Tema '+t.tema+' · Temario')})});
+  chat.querySelectorAll('[data-aura-q]').forEach(b=>b.onclick=()=>{
+   const q=byId()[b.dataset.auraQ];if(q)go(()=>quiz([q],'Tema '+q.tema,S.ans),'Pregunta')});
+ };
+ pintar();
+ const preguntar=consulta=>{
+  consulta=String(consulta||'').trim();if(!consulta)return;
+  auraChat.push({de:'yo',txt:consulta});
+  auraChat.push({de:'aura',html:'<div class="expl auraans"><h3>✨ Aura</h3><p>Buscando en tu temario y en tus test…</p></div>'});
+  pintar();window.scrollTo(0,document.body.scrollHeight);
+  const idx=auraChat.length-1;
+  loadTemario().then(temas=>{
+   const r=auraBuscar(consulta,temas);
+   auraChat[idx]={de:'aura',html:auraRespuestaHtml(consulta,r)};
+   pintar();
+   const els=chat.querySelectorAll('.auramsg');const ult=els[els.length-1];
+   if(ult)ult.scrollIntoView({block:'start'});
+  }).catch(()=>{
+   auraChat[idx]={de:'aura',html:'<div class="expl auraans"><span class="ailab">✨ Respuesta generada con IA</span><h3>✨ Aura</h3><p>No se pudo cargar el temario para buscar. Inténtalo otra vez.</p></div>'};
+   pintar();
+  });
+ };
+ $('#auraForm').onsubmit=e=>{e.preventDefault();const v=inp.value;inp.value='';preguntar(v)};
+ inp.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#auraForm').requestSubmit()}};
+ app.querySelectorAll('[data-aura-ej]').forEach(b=>b.onclick=()=>preguntar(b.dataset.auraEj));
+}
+
 const routes={
  cuenta:()=>go(cuentaScreen,'Cuenta y sincronización'),
  buscar:()=>go(buscarScreen,'Buscador global'),
@@ -1967,7 +2121,8 @@ const routes={
    go(()=>quiz(qs,'Test aleatorio · Temas '+sel.join(', '),S.ans,{aleatorio:true,posKey:'aleatorio'}),'Test aleatorio')}},'Test aleatorio a medida'),
  estadisticas:()=>go(estadisticasScreen,'Estadísticas y calculadora OPE'),
  quemirarte:()=>go(queMirarteScreen,'Qué mirarte'),
- favoritos:()=>go(favoritosScreen,'Favoritos y notas')
+ favoritos:()=>go(favoritosScreen,'Favoritos y notas'),
+ aura:()=>go(auraScreen,'Aura')
 };
 function derogadas(){
  let tab='der';

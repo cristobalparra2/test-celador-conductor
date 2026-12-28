@@ -1,0 +1,68 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Restablecer contraseña · Test Celador Conductor</title>
+<style>
+:root{--bg:#e9f2ec;--card:#fff;--tx:#0b2e21;--mut:#5d7166;--gr:#0a8a4d;--grd:#075e35;--gr2:#dff0e5;--red:#c0271d;--bd:#dbe7de;--sh:0 2px 10px rgba(11,61,46,.07)}
+*{box-sizing:border-box}body{margin:0;font-family:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx);-webkit-font-smoothing:antialiased}
+main{max-width:480px;margin:0 auto;padding:calc(28px + env(safe-area-inset-top,0px)) 16px 40px}
+.eyebrow{color:var(--gr);font-weight:800;font-size:13.5px;margin:14px 2px 6px}
+.hero{font-size:30px;line-height:1.1;font-weight:900;letter-spacing:-.02em;margin:0 2px 10px}
+.sub{color:var(--mut);font-size:15.5px;line-height:1.45;margin:0 2px 18px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:22px;padding:18px;margin:12px 0;box-shadow:var(--sh)}
+.card h2{margin:0 0 4px;font-size:18px;font-weight:800}.card p{margin:0;color:var(--mut);line-height:1.4}
+input[type=password]{font:inherit;width:100%;padding:12px;border-radius:14px;background:var(--card);color:var(--tx);border:1px solid var(--bd)}
+button{font:inherit;cursor:pointer;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:16px;padding:11px 15px;box-shadow:var(--sh)}
+button.primary{background:linear-gradient(180deg,#0d9a55,#078047);color:#fff;border-color:transparent;font-weight:800;border-radius:18px;padding:16px;font-size:16px;width:100%;margin-top:16px}
+button:disabled{opacity:.45;cursor:default}
+.mut{color:var(--mut);font-size:14px;margin-top:12px;line-height:1.45}
+.ok{color:var(--grd);font-weight:800}
+.err{color:var(--red);font-weight:700}
+</style></head><body><main>
+<p class="eyebrow">Celador/a-Conductor/a · Test Celador Conductor</p>
+<h1 class="hero">Restablecer contraseña</h1>
+<p class="sub">Escribe tu contraseña nueva dos veces y pulsa el botón. Después entra en la app con tu correo y esta contraseña.</p>
+<div class="card" id="box">
+ <h2>Contraseña nueva</h2>
+ <p style="margin-top:10px"><input type="password" id="p1" placeholder="Contraseña nueva" autocomplete="new-password"></p>
+ <p style="margin-top:8px"><input type="password" id="p2" placeholder="Repite la contraseña nueva" autocomplete="new-password"></p>
+ <p class="mut" id="msg"></p>
+ <button class="primary" id="go">Cambiar contraseña</button>
+</div>
+</main>
+<script>
+// Página pública de restablecimiento: el enlace del correo de Supabase llega
+// con #access_token=...&type=recovery en la URL. La clave anon es pública.
+var SUPABASE_URL="https://xdortackqlyncltmorbo.supabase.co";
+var SUPABASE_ANON="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inhkb3J0YWNrcWx5bmNsdG1vcmJvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg0NjA4NjMsImV4cCI6MjExNDAzNjg2M30.3FFw-KKpSgRLGH5yMaBVOVYFG8MQpopJsQDVR70Es-M";
+var params=new URLSearchParams((location.hash||"").replace(/^#/,""));
+var token=params.get("access_token"),type=params.get("type");
+var msg=document.getElementById("msg"),go=document.getElementById("go");
+function show(t,cls){msg.textContent=t;msg.className="mut "+(cls||"")}
+if(params.get("error_description")||params.get("error")){
+ show("Este enlace ya no vale ("+(params.get("error_description")||params.get("error"))+"). Vuelve a la app, toca tu icono de perfil y pide otro correo en «He olvidado mi contraseña».","err");
+ go.disabled=true;
+}else if(!token||type!=="recovery"){
+ show("Este enlace no es válido o ha caducado. Vuelve a la app, toca tu icono de perfil y pide otro correo en «He olvidado mi contraseña».","err");
+ go.disabled=true;
+}
+go.onclick=async function(){
+ var p1=document.getElementById("p1").value,p2=document.getElementById("p2").value;
+ if(!p1||p1.length<6){show("La contraseña debe tener al menos 6 caracteres.","err");return}
+ if(p1!==p2){show("Las dos contraseñas no coinciden. Escríbelas otra vez.","err");return}
+ go.disabled=true;show("Cambiando tu contraseña…");
+ try{
+  var r=await fetch(SUPABASE_URL+"/auth/v1/user",{method:"PUT",
+   headers:{"apikey":SUPABASE_ANON,"Authorization":"Bearer "+token,"Content-Type":"application/json"},
+   body:JSON.stringify({password:p1})});
+  var txt=await r.text(),data=null;try{data=txt?JSON.parse(txt):null}catch(e){}
+  if(!r.ok)throw new Error((data&&(data.msg||data.message||data.error_description||data.error))||("Error "+r.status));
+  document.getElementById("box").innerHTML='<h2>Contraseña cambiada</h2><p class="mut ok" style="margin-top:10px">Ya puedes volver a la app y entrar con tu correo y tu contraseña nueva.</p>';
+  history.replaceState(null,"",location.pathname);
+ }catch(e){
+  go.disabled=false;
+  var m=String(e&&e.message||e);
+  if(/at least 6/i.test(m))m="La contraseña debe tener al menos 6 caracteres.";
+  else if(/expired|invalid|token/i.test(m))m="Este enlace ha caducado o ya se ha usado. Vuelve a la app y pide otro correo en «He olvidado mi contraseña».";
+  else if(/failed to fetch|network/i.test(m))m="Sin conexión con el servidor. Revisa internet e inténtalo otra vez.";
+  show(m,"err");
+ }
+};
+</script></body></html>

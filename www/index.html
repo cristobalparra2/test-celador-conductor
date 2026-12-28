@@ -302,6 +302,17 @@ async function doLogout(){
  try{if(auth)await sbFetch('/auth/v1/logout',{method:'POST'})}catch(e){}
  auth=null;saveAuth();setSyncStatus('');render();
 }
+async function doRecover(){
+ const email=($('#accEmail').value||'').trim().toLowerCase();
+ const msg=$('#accMsg');
+ if(!email){msg.textContent='Escribe tu correo y pulsa otra vez «He olvidado mi contraseña».';$('#accEmail').focus();return}
+ msg.textContent='Enviando correo de recuperación…';
+ try{
+  await sbFetch('/auth/v1/recover?redirect_to='+encodeURIComponent('https://cristobalparra2.github.io/test-celador-conductor/reset.html'),
+   {method:'POST',body:JSON.stringify({email})});
+  msg.textContent='Te hemos enviado un correo para restablecer tu contraseña. Ábrelo, pulsa el enlace y escribe tu contraseña nueva; luego entra aquí con ella.';
+ }catch(e){msg.textContent=authErrorEs(e&&e.message)}
+}
 function updateProfileIcon(){
  const b=$('#profile');if(!b)return;
  if(auth&&auth.user&&auth.user.email){b.innerHTML='<span class="ini">'+esc(auth.user.email.trim().charAt(0).toUpperCase())+'</span><span class="dot"></span>';b.setAttribute('aria-label','Cuenta: '+auth.user.email)}
@@ -320,11 +331,12 @@ function cuentaHtml(){
   <p style="margin-top:10px"><input type="email" id="accEmail" placeholder="Tu correo" autocomplete="email" style="width:100%"></p>
   <p style="margin-top:8px"><input type="password" id="accPass" placeholder="Tu contraseña" autocomplete="current-password" style="width:100%"></p>
   <p class="mut" id="accMsg"></p>
-  <div class="nav"><button class="primary" id="accIn">Entrar</button><button id="accUp">Crear cuenta</button></div></div>`;
+  <div class="nav"><button class="primary" id="accIn">Entrar</button><button id="accUp">Crear cuenta</button></div>
+  <p style="margin-top:12px;text-align:center"><button id="accRec" style="background:none;border:none;color:var(--grd);font-weight:700;cursor:pointer;text-decoration:underline">He olvidado mi contraseña</button></p></div>`;
 }
 function bindCuenta(){
- const i=$('#accIn'),u=$('#accUp'),o=$('#accOut'),s=$('#accSync');
- if(i)i.onclick=()=>doAuth('in');if(u)u.onclick=()=>doAuth('up');
+ const i=$('#accIn'),u=$('#accUp'),o=$('#accOut'),s=$('#accSync'),r=$('#accRec');
+ if(i)i.onclick=()=>doAuth('in');if(u)u.onclick=()=>doAuth('up');if(r)r.onclick=doRecover;
  if(o)o.onclick=doLogout;if(s)s.onclick=()=>syncNow(true);
 }
 if(typeof window!=='undefined'){

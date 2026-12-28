@@ -42,7 +42,7 @@ summary{font-weight:900;font-size:17px;padding:13px 2px;cursor:pointer;letter-sp
 .nav{display:flex;gap:10px;margin-top:16px}.nav button{flex:1}
 .bar{height:7px;background:var(--gr2);border-radius:99px;overflow:hidden;margin:9px 0}.bar i{display:block;height:100%;background:var(--gr);border-radius:99px}
 label.chk{display:flex;gap:11px;align-items:center;padding:10px 2px}input[type=checkbox]{width:21px;height:21px;accent-color:var(--gr)}
-select,input[type=search]{font:inherit;padding:12px;border-radius:14px;background:var(--card);color:var(--tx);border:1px solid var(--bd)}
+select,input[type=search],input[type=email],input[type=password]{font:inherit;padding:12px;border-radius:14px;background:var(--card);color:var(--tx);border:1px solid var(--bd)}
 input[type=search]{width:100%}
 .tabs{display:flex;gap:8px}.tabs button{flex:1;font-weight:800}.tabs button.on{background:var(--gr);color:#fff;border-color:transparent}
 .bottom{position:fixed;left:50%;transform:translateX(-50%);width:min(760px,100%);bottom:0;background:var(--card);border-top:1px solid var(--bd);display:flex;z-index:6;padding:4px env(safe-area-inset-right,0px) calc(4px + env(safe-area-inset-bottom,0px)) env(safe-area-inset-left,0px)}
@@ -55,13 +55,13 @@ input[type=search]{width:100%}
 </style></head><body>
 <header><img id="logo" src="logo.png" alt="Logotipo"><button id="back" style="display:none">← Atrás</button><h1 id="ttl">Test Celador Conductor</h1><button class="icobtn" id="search" aria-label="Buscar"></button><button class="icobtn" id="dark" aria-label="Modo oscuro"></button></header>
 <main id="app">Cargando preguntas…</main><nav class="bottom" id="bottom"></nav>
-<script src="data/preguntas.js"></script><script src="data/examenes.js"></script><script src="data/derogadas-sindicatos.js"></script><script src="data/anuladas-por-tema.js"></script><script src="data/previsibles.js"></script>
+<script src="data/preguntas.js"></script><script src="data/examenes.js"></script><script src="data/derogadas-sindicatos.js"></script><script src="data/anuladas-por-tema.js"></script><script src="data/previsibles.js"></script><script src="sync-config.js"></script>
 <script>
 const $=s=>document.querySelector(s), app=$('#app');
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let D={}, stack=[];
 let S=JSON.parse(localStorage.getItem('tcc')||'{"ans":{},"prev":{},"exam":{},"sessions":[]}');
-const save=()=>localStorage.setItem('tcc',JSON.stringify(S));
+const save=()=>{localStorage.setItem('tcc',JSON.stringify(S));if(typeof markDirty==='function')markDirty()};
 if(localStorage.getItem('tcc-dark')==='1')document.body.classList.add('dark');
 $('#search').onclick=()=>routes.buscar();
 $('#dark').onclick=()=>{document.body.classList.toggle('dark');localStorage.setItem('tcc-dark',document.body.classList.contains('dark')?'1':'0')};
@@ -106,9 +106,9 @@ function home(){
   ['simulacro','clock','Simulacro','75 preguntas de todo el banco, como el examen'],
   ['fallos','target','Refuerzo de fallos',st.fails.length?st.fails.length+' fallos pendientes':'Sin fallos pendientes'],
   ['historial','hist','Historial','Tus sesiones, notas y últimas respuestas']]
- .map(x=>`<button class="card menu" data-go="${x[0]}"><span class="mi">${ic(x[1])}</span><span class="mt"><h2>${x[2]}</h2><p>${x[3]}</p></span><span class="chev">›</span></button>`).join('');
+ .map(x=>`<button class="card menu" data-go="${x[0]}"><span class="mi">${ic(x[1])}</span><span class="mt"><h2>${x[2]}</h2><p>${x[3]}</p></span><span class="chev">›</span></button>`).join('')+cuentaHtml();
  app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>routes[b.dataset.go]());
- $('#stAcierto').onclick=()=>routes.fallos();$('#stFallos').onclick=()=>routes.fallos();
+ $('#stAcierto').onclick=()=>routes.fallos();$('#stFallos').onclick=()=>routes.fallos();bindCuenta();
  $('#seguir').onclick=()=>{const L=S.last||{tema:11,bloque:0,prev:false};
    if(L.prev){const qs=D.prev.preguntas.filter(q=>q.tema===L.tema);
      go(()=>bloques({tema:L.tema,titulo:'Tema '+L.tema,preguntas:qs},S.prev,'Previsibles · Tema '+L.tema),'Previsibles · Tema '+L.tema)}
@@ -134,7 +134,7 @@ function bloques(t,store,tituloTema){
  app.querySelectorAll('[data-bl]').forEach(b=>b.onclick=()=>quiz(bl[+b.dataset.bl],tituloTema+' · Bloque '+(+b.dataset.bl+1),store,{seguir:{tema:t.tema,bloque:+b.dataset.bl,prev:store===S.prev}}));
  app.querySelectorAll('[data-score]').forEach(b=>b.onclick=()=>{const f=bl[+b.dataset.score].filter(q=>store[q.id]&&!store[q.id].ok);if(f.length)quiz(f,'Repetir falladas',store)});
 }
-function quiz(items,title,store,opts={}){if(opts.seguir){S.last=opts.seguir;save()}
+function quiz(items,title,store,opts={}){if(opts.seguir){S.last=opts.seguir;S.lastTs=Date.now();save()}
  let idx=0;const t0=Date.now();const sel={};items.forEach(q=>{if(store[q.id])sel[q.id]=store[q.id].sel});
  const total=items.length;
  function draw(){
@@ -152,7 +152,7 @@ function quiz(items,title,store,opts={}){if(opts.seguir){S.last=opts.seguir;save
    ${s!==q.correcta?'<button class="primary" id="retry" style="width:100%">Reintentar pregunta mal contestada</button>':''}`:'')+
   `<div class="nav"><button id="prev" ${idx?'':'disabled'}>← Anterior</button><button id="next">${idx<total-1?'Siguiente →':'Terminar'}</button></div>`;
   if(opts.simulacro){const upd=()=>{const e=$('#tm');if(!e)return;const s2=Math.floor((Date.now()-t0)/1000);e.textContent=String(Math.floor(s2/60)).padStart(2,'0')+':'+String(s2%60).padStart(2,'0')};upd();clearInterval(window._tm);window._tm=setInterval(upd,1000)}
-  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{sel[q.id]=b.dataset.k;store[q.id]={sel:b.dataset.k,ok:b.dataset.k===q.correcta};save();draw()});
+  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{sel[q.id]=b.dataset.k;store[q.id]={sel:b.dataset.k,ok:b.dataset.k===q.correcta,ts:Date.now()};save();draw()});
   const r=$('#retry');if(r)r.onclick=()=>{delete sel[q.id];draw()};
   $('#prev').onclick=()=>{if(idx>0){idx--;draw()}};
   $('#next').onclick=()=>{if(idx<total-1){idx++;draw()}else finish()};
@@ -162,7 +162,7 @@ function quiz(items,title,store,opts={}){if(opts.seguir){S.last=opts.seguir;save
   const bad=punt.filter(q=>sel[q.id]&&sel[q.id]!==q.correcta);const blank=punt.filter(q=>!sel[q.id]);
   let nota;if(opts.simulacro){const p=ok-bad.length/4;nota=`${p.toFixed(2)} / 75 · ${(p/75*100).toFixed(1)} / 100`}
   else nota=(punt.length?(ok/punt.length*10):0).toFixed(1).replace('.',',')+' / 10 · '+Math.round(ok/Math.max(punt.length,1)*100)+'%';
-  S.sessions.unshift({fecha:new Date().toLocaleString('es-ES'),titulo:title,ok,total:punt.length,nota});save();
+  S.sessions.unshift({fecha:new Date().toLocaleString('es-ES'),titulo:title,ok,total:punt.length,nota,ts:Date.now()});save();
   app.innerHTML=`<div class="card" style="text-align:center"><div class="big">${nota}</div>
    <p>${opts.simulacro?'Tiempo: '+mins+' min '+segs+' s · ':''}${ok} aciertos · ${bad.length} fallos · ${blank.length} en blanco</p></div>
    ${bad.length?`<button class="primary" id="rep" style="width:100%">Repetir las ${bad.length} falladas</button>`:''}
@@ -172,6 +172,128 @@ function quiz(items,title,store,opts={}){if(opts.seguir){S.last=opts.seguir;save
  }
  draw();
 }
+
+/*SYNC-START*/
+// ===== Sincronización con usuario y contraseña (Supabase) =====
+// Sin configurar (sync-config.js vacío) la app funciona en local como siempre.
+const SYNC_CFG=(typeof window!=='undefined'&&window.SYNC_CONFIG)||{};
+const syncConfigured=()=>!!(SYNC_CFG.supabaseUrl&&SYNC_CFG.supabaseAnonKey&&SYNC_CFG.supabaseUrl.startsWith('https://')&&SYNC_CFG.supabaseAnonKey.length>20);
+let auth=null;try{auth=JSON.parse(localStorage.getItem('tcc-auth')||'null')}catch(e){auth=null}
+let syncStatus=localStorage.getItem('tcc-sync-status')||'';
+let syncBusy=false,syncTimer=null,lastSyncTry=0;
+function setSyncStatus(t){syncStatus=t;try{localStorage.setItem('tcc-sync-status',t)}catch(e){}const el=document.querySelector('#syncStatus');if(el)el.textContent=t}
+function saveAuth(){if(auth)localStorage.setItem('tcc-auth',JSON.stringify(auth));else localStorage.removeItem('tcc-auth')}
+function markDirty(){try{localStorage.setItem('tcc-dirty','1')}catch(e){}
+ if(syncConfigured()&&auth){clearTimeout(syncTimer);syncTimer=setTimeout(()=>syncNow(),2500)}}
+function mergeProgress(local,remote){
+ const out={ans:{},prev:{},exam:{},sessions:[],last:null,lastTs:0};
+ for(const k of ['ans','prev','exam']){
+  const a=(local&&local[k])||{},b=(remote&&remote[k])||{};
+  for(const id of new Set([...Object.keys(a),...Object.keys(b)])){
+   const x=a[id],y=b[id];
+   out[k][id]=!y?x:!x?y:((y.ts||0)>(x.ts||0)?y:x);
+  }
+ }
+ const seen=new Map();
+ for(const s of [...((remote&&remote.sessions)||[]),...((local&&local.sessions)||[])]){
+  const key=[s.fecha,s.titulo,s.ok,s.total].join('|');
+  if(!seen.has(key))seen.set(key,s);
+ }
+ out.sessions=[...seen.values()].sort((p,q)=>(q.ts||0)-(p.ts||0));
+ const lt=(local&&local.lastTs)||0,rt=(remote&&remote.lastTs)||0;
+ if(rt>lt){out.last=remote.last||null;out.lastTs=rt}else{out.last=(local&&local.last)||null;out.lastTs=lt}
+ return out;
+}
+async function sbFetch(path,opts={}){
+ const headers=Object.assign({'apikey':SYNC_CFG.supabaseAnonKey,'Content-Type':'application/json'},opts.headers||{});
+ if(auth&&auth.access_token)headers['Authorization']='Bearer '+auth.access_token;
+ const r=await fetch(SYNC_CFG.supabaseUrl.replace(/\/$/,'')+path,Object.assign({},opts,{headers}));
+ const txt=await r.text();let data=null;try{data=txt?JSON.parse(txt):null}catch(e){data=txt}
+ if(!r.ok){const m=(data&&(data.msg||data.message||data.error_description||data.error))||('Error '+r.status);throw new Error(m)}
+ return data;
+}
+function storeSession(d,email){
+ if(!d||!d.access_token)return false;
+ auth={access_token:d.access_token,refresh_token:d.refresh_token,expires_at:d.expires_at||(Math.floor(Date.now()/1000)+(d.expires_in||3600)),
+  user:{id:(d.user&&d.user.id)||(auth&&auth.user&&auth.user.id),email:(d.user&&d.user.email)||email||(auth&&auth.user&&auth.user.email)}};
+ saveAuth();return true;
+}
+async function ensureToken(){
+ if(!auth)return false;
+ if(auth.expires_at&&auth.expires_at-60>Math.floor(Date.now()/1000))return true;
+ if(!auth.refresh_token)return false;
+ const d=await sbFetch('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:JSON.stringify({refresh_token:auth.refresh_token})});
+ return storeSession(d);
+}
+async function syncNow(manual){
+ if(!syncConfigured()||!auth||syncBusy)return;
+ if(typeof navigator!=='undefined'&&navigator.onLine===false){setSyncStatus('Sin conexión: se sincronizará al volver internet.');return}
+ syncBusy=true;lastSyncTry=Date.now();
+ try{
+  setSyncStatus('Sincronizando…');
+  await ensureToken();
+  const rows=await sbFetch('/rest/v1/progreso?select=data,updated_at&user_id=eq.'+encodeURIComponent(auth.user.id));
+  const remote=rows&&rows[0]?rows[0].data:null;
+  if(remote){S=mergeProgress(S,remote);localStorage.setItem('tcc',JSON.stringify(S))}
+  await sbFetch('/rest/v1/progreso',{method:'POST',headers:{'Prefer':'resolution=merge-duplicates,return=minimal'},
+   body:JSON.stringify({user_id:auth.user.id,data:S,updated_at:new Date().toISOString()})});
+  localStorage.removeItem('tcc-dirty');
+  setSyncStatus('Sincronizado el '+new Date().toLocaleString('es-ES'));
+  if(typeof stack!=='undefined'&&stack.length===1&&typeof render==='function')render();
+ }catch(e){
+  setSyncStatus('No se pudo sincronizar ('+(e&&e.message||e)+'). Tu progreso sigue guardado en este dispositivo y se reintentará.');
+ }finally{syncBusy=false}
+}
+function authErrorEs(m){
+ m=String(m||'');
+ if(/invalid login credentials/i.test(m))return 'Correo o contraseña incorrectos.';
+ if(/already registered|already exists/i.test(m))return 'Ese correo ya tiene cuenta. Pulsa «Entrar».';
+ if(/at least 6/i.test(m))return 'La contraseña debe tener al menos 6 caracteres.';
+ if(/email not confirmed/i.test(m))return 'Falta confirmar el correo: mira tu bandeja de entrada o desactiva «Confirm email» en Supabase.';
+ if(/failed to fetch|network/i.test(m))return 'Sin conexión con el servidor. Revisa internet e inténtalo otra vez.';
+ return m;
+}
+async function doAuth(mode){
+ const email=($('#accEmail').value||'').trim().toLowerCase(),pass=$('#accPass').value||'';
+ const msg=$('#accMsg');
+ if(!email||!pass){msg.textContent='Escribe tu correo y tu contraseña.';return}
+ msg.textContent=mode==='up'?'Creando cuenta…':'Entrando…';
+ try{
+  const d=await sbFetch(mode==='up'?'/auth/v1/signup':'/auth/v1/token?grant_type=password',
+   {method:'POST',body:JSON.stringify({email,password:pass})});
+  if(storeSession(d,email)){setSyncStatus('Sesión iniciada. Sincronizando…');render();syncNow(true)}
+  else msg.textContent='Cuenta creada. Si te llega un correo de confirmación, confírmalo y luego pulsa «Entrar».';
+ }catch(e){msg.textContent=authErrorEs(e&&e.message)}
+}
+async function doLogout(){
+ try{if(auth)await sbFetch('/auth/v1/logout',{method:'POST'})}catch(e){}
+ auth=null;saveAuth();setSyncStatus('');render();
+}
+function cuentaHtml(){
+ if(!syncConfigured())return `<div class="card"><h2>Cuenta y sincronización</h2>
+  <p>Falta conectar el servidor gratuito (Supabase) para compartir tu progreso entre el iPhone y el Android. Mientras tanto, todo se guarda en este dispositivo como hasta ahora.</p></div>`;
+ if(auth)return `<div class="card"><h2>Cuenta y sincronización</h2>
+  <p>Sesión iniciada como <b>${esc(auth.user.email||'')}</b>. Tu progreso se sincroniza solo, también al volver internet si estudias sin conexión.</p>
+  <p class="mut" id="syncStatus">${esc(syncStatus)}</p>
+  <div class="nav"><button id="accSync">Sincronizar ahora</button><button id="accOut">Cerrar sesión</button></div></div>`;
+ return `<div class="card"><h2>Cuenta y sincronización</h2>
+  <p>Entra con tu correo y contraseña para que tu progreso sea el mismo en el iPhone y en el Android. Si es tu primera vez, crea la cuenta con el mismo correo en los dos.</p>
+  <p style="margin-top:10px"><input type="email" id="accEmail" placeholder="Tu correo" autocomplete="email" style="width:100%"></p>
+  <p style="margin-top:8px"><input type="password" id="accPass" placeholder="Tu contraseña" autocomplete="current-password" style="width:100%"></p>
+  <p class="mut" id="accMsg"></p>
+  <div class="nav"><button class="primary" id="accIn">Entrar</button><button id="accUp">Crear cuenta</button></div></div>`;
+}
+function bindCuenta(){
+ const i=$('#accIn'),u=$('#accUp'),o=$('#accOut'),s=$('#accSync');
+ if(i)i.onclick=()=>doAuth('in');if(u)u.onclick=()=>doAuth('up');
+ if(o)o.onclick=doLogout;if(s)s.onclick=()=>syncNow(true);
+}
+if(typeof window!=='undefined'){
+ window.addEventListener('online',()=>syncNow());
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastSyncTry>30000)syncNow()});
+}
+/*SYNC-END*/
+
 const routes={
  buscar:()=>go(()=>{app.innerHTML='<input type="search" id="q" placeholder="Buscar en las 6.901 preguntas…"><div id="res"></div>';
    const inp=$('#q');inp.focus();
@@ -204,7 +326,7 @@ const routes={
    app.innerHTML=`<div class="card"><h2>${st.pct}% de acierto</h2><p>${st.ok} de ${st.total} preguntas dominadas · ${st.fails.length} fallos pendientes</p></div>`+
    (S.sessions.length?S.sessions.map(s=>`<div class="card"><b>${esc(s.titulo)}</b><p>${esc(s.fecha)} · ${s.ok}/${s.total} · Nota ${esc(s.nota)}</p></div>`).join(''):'<p class="mut">Todavía no hay sesiones.</p>')+
    `<h3>Últimas respuestas</h3>`+(Object.entries(S.ans).slice(-15).reverse().map(([id,a])=>{const q=byId()[id];return q?`<div class="card"><b>${a.ok?'✅':'❌'} Tema ${q.tema}</b><p>${esc(q.enunciado)}</p></div>`:''}).join('')||'<p class="mut">Sin respuestas todavía.</p>')+`<button id="wipe" style="width:100%">Borrar historial</button>`;
-   $('#wipe').onclick=()=>{if(confirm('¿Borrar todo tu historial y progreso?')){S={ans:{},prev:{},exam:{},sessions:[]};save();render()}}},'Historial')
+   $('#wipe').onclick=()=>{if(confirm('¿Borrar todo tu historial y progreso?')){S={ans:{},prev:{},exam:{},sessions:[],last:null,lastTs:Date.now()};save();render()}}},'Historial')
 };
 function derogadas(){
  let tab='der';
@@ -233,6 +355,6 @@ function derogadas(){
  else{const load=n=>Promise.race([fetch('data/'+n+'.json').then(r=>{if(!r.ok)throw new Error(n+' HTTP '+r.status);return r.json()}),new Promise((_,rej)=>setTimeout(()=>rej(new Error('Tiempo de espera agotado cargando '+n)),15000))]);
   const [banco,ex,der,anu,prev]=await Promise.all(['preguntas','examenes','derogadas-sindicatos','anuladas-por-tema','previsibles'].map(load));
   D={banco,ex,der,anu,prev}}
- stack=[{fn:home,title:'Test Celador Conductor'}];render();
+ stack=[{fn:home,title:'Test Celador Conductor'}];render();syncNow();
 }catch(e){app.innerHTML='<div class="card"><h2>Error cargando datos</h2><p>'+esc(e&&e.message||e)+'</p><p>Cierra y vuelve a abrir la app. Si sigue igual, reinstálala.</p></div>'}})();
 </script></body></html>

@@ -96,9 +96,25 @@ const byId=()=>Object.fromEntries(practicables().map(q=>[q.id,q]));
 function stats(){const a=Object.values(S.ans);const ok=a.filter(x=>x.ok).length;return{total:a.length,ok,pct:a.length?Math.round(ok/a.length*100):0,fails:Object.keys(S.ans).filter(id=>!S.ans[id].ok)}}
 function racha(){const dias=new Set(S.sessions.map(x=>x.fecha.split(',')[0]));let n=0;const d=new Date();
  for(;;){const k=d.toLocaleDateString('es-ES');if(dias.has(k)){n++;d.setDate(d.getDate()-1)}else if(n===0&&k===new Date().toLocaleDateString('es-ES')){d.setDate(d.getDate()-1)}else break}return n}
+function bloqueEnCurso(){
+ const cand=[];
+ const revisa=(tema,qs,store,prev)=>{for(let i=0;i<qs.length;i+=25){const b=qs.slice(i,i+25);
+   const resp=b.filter(q=>store[q.id]);
+   if(resp.length&&resp.length<b.length)cand.push({tema,bloque:i/25,prev,preguntas:b,store,
+     hechas:resp.length,total:b.length,ts:Math.max(...resp.map(q=>store[q.id].ts||0),0),
+     primera:b.findIndex(q=>!store[q.id])})}};
+ for(const t of D.banco.temas)revisa(t.tema,t.preguntas.filter(q=>!q.defectuosa),S.ans,false);
+ if(D.prev&&D.prev.preguntas)for(const n of [...new Set(D.prev.preguntas.map(q=>q.tema))])
+   revisa(n,D.prev.preguntas.filter(q=>q.tema===n&&!q.defectuosa),S.prev,true);
+ cand.sort((a,b)=>b.ts-a.ts);
+ if(S.last){const i=cand.findIndex(c=>c.tema===S.last.tema&&c.bloque===S.last.bloque&&!!c.prev===!!S.last.prev);
+   if(i>0)cand.unshift(cand.splice(i,1)[0])}
+ return cand[0]||null;
+}
 function home(){
  const st=stats();const r=racha();const ult=S.sessions[0];
- const seg=S.last?`Seguir: Tema ${S.last.tema} · Bloque ${S.last.bloque+1}`:'Empezar: Tema 11 · Bloque 1';
+ const enCurso=bloqueEnCurso();
+ const seg=enCurso?`Seguir: Tema ${enCurso.tema} · Bloque ${enCurso.bloque+1}`:'Empezar a estudiar';
  app.innerHTML=`<div class="eyebrow">Celador/a-Conductor/a · Servicio Andaluz de Salud · Subgrupo C2</div>
  <h2 class="hero">Tu plaza, pregunta a pregunta</h2>
  <p class="sub">6.901 preguntas practicables en 29 temas, de tu banco de 6.961. Bloques de 25 con corrección inmediata, simulacro de 75 y refuerzo de fallos. Tu historial y tus fallos son solo tuyos.</p>
@@ -126,11 +142,10 @@ function home(){
  .map(x=>`<button class="card menu" data-go="${x[0]}"><span class="mi">${ic(x[1])}</span><span class="mt"><h2>${x[2]}</h2><p>${x[3]}</p></span><span class="chev">›</span></button>`).join('')+cuentaHtml();
  app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>routes[b.dataset.go]());
  $('#stAcierto').onclick=()=>routes.fallos();$('#stFallos').onclick=()=>routes.fallos();bindCuenta();
- $('#seguir').onclick=()=>{const L=S.last||{tema:11,bloque:0,prev:false};
-   if(L.prev){const qs=D.prev.preguntas.filter(q=>q.tema===L.tema);
-     go(()=>bloques({tema:L.tema,titulo:'Tema '+L.tema,preguntas:qs},S.prev,'Previsibles · Tema '+L.tema),'Previsibles · Tema '+L.tema)}
-   else{const t=D.banco.temas.find(x=>x.tema===L.tema);
-     go(()=>bloques(t,S.ans,'Tema '+t.tema),'Tema '+t.tema)}};
+ $('#seguir').onclick=()=>{if(!enCurso){routes.temas();return}
+   const L=enCurso;
+   const titulo=(L.prev?'Previsibles · ':'')+'Tema '+L.tema+' · Bloque '+(L.bloque+1);
+   go(()=>quiz(L.preguntas,titulo,L.store,{seguir:{tema:L.tema,bloque:L.bloque,prev:L.prev},startIdx:L.primera}),titulo)};
 }
 function temaList(source,store,onTema){
  const temas=source==='prev'?[...new Set(D.prev.preguntas.map(q=>q.tema))].sort((a,b)=>a-b).map(n=>({tema:n,titulo:(D.banco.temas.find(t=>t.tema===n)||{}).titulo||('Tema '+n),preguntas:D.prev.preguntas.filter(q=>q.tema===n)})):D.banco.temas;
@@ -152,7 +167,7 @@ function bloques(t,store,tituloTema){
  app.querySelectorAll('[data-score]').forEach(b=>b.onclick=()=>{const f=bl[+b.dataset.score].filter(q=>store[q.id]&&!store[q.id].ok);if(f.length)quiz(f,'Repetir falladas',store)});
 }
 function quiz(items,title,store,opts={}){if(opts.seguir){S.last=opts.seguir;S.lastTs=Date.now();save()}
- let idx=0;const t0=Date.now();const sel={};items.forEach(q=>{if(store[q.id])sel[q.id]=store[q.id].sel});
+ let idx=Math.min(Math.max(opts.startIdx||0,0),Math.max(items.length-1,0));const t0=Date.now();const sel={};items.forEach(q=>{if(store[q.id])sel[q.id]=store[q.id].sel});
  const total=items.length;
  function draw(){
   const q=items[idx];const s=sel[q.id];const answered=s!==undefined;

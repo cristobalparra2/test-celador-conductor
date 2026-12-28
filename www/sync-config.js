@@ -1,11 +1,7 @@
 // Configuración de sincronización (Supabase, plan gratuito).
-// Rellena estos dos datos cuando crees tu proyecto en supabase.com:
-// - supabaseUrl: la "Project URL" (Project Settings -> API).
-// - supabaseAnonKey: la clave pública "anon" (Project Settings -> API).
-// La clave anon es pública y segura con las reglas de la tabla progreso.
+// La clave anon es pública y segura con las reglas RLS de la tabla progreso.
 // NUNCA pongas aquí la clave "service_role" ni ninguna contraseña.
-// Sin estos datos, la app funciona en local como siempre.
 window.SYNC_CONFIG = {
-  supabaseUrl: "",
-  supabaseAnonKey: ""
+  supabaseUrl: "https://xdortackqlyncltmorbo.supabase.co",
+  supabaseAnonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inhkb3J0YWNrcWx5bmNsdG1vcmJvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg0NjA4NjMsImV4cCI6MjExNDAzNjg2M30.3FFw-KKpSgRLGH5yMaBVOVYFG8MQpopJsQDVR70Es-M"
 };

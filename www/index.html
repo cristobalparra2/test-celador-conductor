@@ -249,11 +249,11 @@ async function syncNow(manual){
  try{
   setSyncStatus('Sincronizando…');
   await ensureToken();
-  const rows=await sbFetch('/rest/v1/progreso?select=data,updated_at&user_id=eq.'+encodeURIComponent(auth.user.id));
-  const remote=rows&&rows[0]?rows[0].data:null;
+  const rows=await sbFetch('/rest/v1/progreso?select=datos,actualizado_en&user_id=eq.'+encodeURIComponent(auth.user.id));
+  const remote=rows&&rows[0]?(rows[0].datos||rows[0].data):null;
   if(remote){S=mergeProgress(S,remote);localStorage.setItem('tcc',JSON.stringify(S))}
   await sbFetch('/rest/v1/progreso',{method:'POST',headers:{'Prefer':'resolution=merge-duplicates,return=minimal'},
-   body:JSON.stringify({user_id:auth.user.id,data:S,updated_at:new Date().toISOString()})});
+   body:JSON.stringify({user_id:auth.user.id,datos:S,actualizado_en:new Date().toISOString()})});
   localStorage.removeItem('tcc-dirty');
   setSyncStatus('Sincronizado el '+new Date().toLocaleString('es-ES'));
   if(typeof stack!=='undefined'&&stack.length===1&&typeof render==='function')render();

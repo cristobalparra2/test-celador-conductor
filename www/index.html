@@ -366,7 +366,7 @@ function wmInvisible(){let bits='';for(const c of wmCode())bits+=parseInt(c,16).
  return '\u2060'+bits.split('').map(b=>b==='1'?'\u200c':'\u200b').join('')+'\u2060'}
 const wmText=t=>esc(t)+wmInvisible();
 const wmAttr=q=>' data-wm="'+wmCode()+'"'+(q&&q.id?' data-wmq="'+esc(q.id)+'"':'');
-const APP_VERSION='1.105';
+const APP_VERSION='1.106';
 const versionLine=()=>'<p class="mut" style="margin-top:4px">Versi\u00f3n de la app: <b>'+APP_VERSION+'</b></p>';
 const wmLine=()=>'<p class="mut" style="margin-top:10px">Marca de agua activa \u00b7\u00b7\u00b7\u00b7\u00b7'+wmCode().slice(-4)+'</p>';
 
@@ -643,16 +643,24 @@ function quiz(items,title,store,opts={}){if(opts.seguir){S.last=opts.seguir;S.la
  // Retomar donde lo dejó (28-12-2026): posición guardada por bloque/test en
  // S.pos, sincronizada con su cuenta. Sin posición guardada, primera sin
  // responder si el test está a medias; si no, la primera.
- const posKey=clavePosicion(items,opts);
+ // Fallos pendientes sin responder (28-12-2026): al entrar en el Refuerzo
+ // de fallos cada pregunta aparece en blanco, sin la respuesta anterior
+ // marcada ni corregida, para contestarla de nuevo desde cero. Por eso en
+ // refuerzo no se precarga `sel` desde el historial ni se retoma una
+ // posición guardada: se empieza por la primera pendiente.
+ const posKeyRaw=clavePosicion(items,opts);
+ const posKey=opts.refuerzo?null:posKeyRaw;
+ if(opts.refuerzo&&posKeyRaw&&S.pos)delete S.pos[posKeyRaw];
  const guardada=posKey&&S.pos?S.pos[posKey]:null;
  let idx=0;
  if(guardada){
   const porId=guardada.qid?items.findIndex(q=>q.id===guardada.qid):-1;
   idx=porId>=0?porId:Math.min(Math.max(guardada.idx||0,0),Math.max(items.length-1,0));
- }else if(opts.startIdx!=null)idx=opts.startIdx;
- else{const primera=items.findIndex(q=>!store[q.id]);
+ }else if(opts.startIdx!=null&&!opts.refuerzo)idx=opts.startIdx;
+ else if(!opts.refuerzo){const primera=items.findIndex(q=>!store[q.id]);
   if(primera>0&&items.some(q=>store[q.id]))idx=primera}
- idx=Math.min(Math.max(idx,0),Math.max(items.length-1,0));const t0=Date.now();const sel={};items.forEach(q=>{if(store[q.id])sel[q.id]=store[q.id].sel});
+ idx=Math.min(Math.max(idx,0),Math.max(items.length-1,0));const t0=Date.now();const sel={};
+ if(!opts.refuerzo)items.forEach(q=>{if(store[q.id])sel[q.id]=store[q.id].sel});
  // Reintentadas: las que ya venían mal guardadas y las que falle en este
  // test; si luego las acierta reintentando, quedan pendientes en Fallos.
  const falladasEnTest=new Set(items.filter(q=>store[q.id]&&!store[q.id].ok).map(q=>q.id));

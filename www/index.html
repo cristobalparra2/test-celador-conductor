@@ -1,0 +1,179 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Test Celador Conductor</title><link rel="icon" href="favicon.png">
+<style>
+:root{--bg:#eef3ee;--card:#fff;--tx:#12261a;--mut:#5c6f62;--gr:#0a7a43;--gr2:#e3f2e7;--red:#b3261e;--redbg:#fdecea;--bd:#d7e2d9;--amber:#8a5a00;--amberbg:#fff4d6}
+body.dark{--bg:#0b1710;--card:#14241a;--tx:#e8f3ea;--mut:#9db8a6;--gr:#2fbf71;--gr2:#173d27;--red:#ff8a80;--redbg:#3d1a17;--bd:#24402e;--amber:#ffcf6b;--amberbg:#3a2d10}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--tx)}
+header{position:sticky;top:0;background:var(--bg);padding:14px 16px 8px;display:flex;align-items:center;gap:10px;z-index:5}
+header h1{font-size:20px;margin:0;flex:1}
+button{font:inherit;cursor:pointer;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:14px;padding:10px 14px}
+button.primary{background:var(--gr);color:#fff;border-color:var(--gr);font-weight:700}
+main{padding:8px 16px 90px;max-width:760px;margin:auto}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:16px;margin:10px 0;width:100%;text-align:left}
+.card h2{margin:0 0 4px;font-size:18px}.card p{margin:0;color:var(--mut)}
+.stats{display:flex;gap:10px}.stats .card{text-align:center}.big{font-size:26px;font-weight:800;color:var(--gr)}
+details{background:var(--card);border:1px solid var(--bd);border-radius:18px;margin:12px 0;padding:6px 14px}
+summary{font-weight:800;font-size:17px;padding:12px 2px;cursor:pointer}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;margin:8px 0}
+.mut{color:var(--mut);font-size:14px}.pill{background:var(--gr2);color:var(--gr);border-radius:999px;padding:3px 10px;font-weight:700;font-size:13px;white-space:nowrap}
+.opt{display:flex;gap:12px;width:100%;text-align:left;margin:10px 0;padding:16px;border-radius:16px;font-size:16px;line-height:1.35}
+.opt b{flex:0 0 28px;height:28px;border-radius:50%;background:var(--gr2);color:var(--gr);display:flex;align-items:center;justify-content:center}
+.opt.ok{border-color:var(--gr);background:var(--gr2)}.opt.bad{border-color:var(--red);background:var(--redbg)}
+.q{font-size:19px;font-weight:700;line-height:1.4;margin:8px 0 14px}
+.tag{color:var(--gr);font-weight:800;letter-spacing:.04em;font-size:13px;text-transform:uppercase}
+.panel{border-radius:14px;padding:14px;margin:12px 0;background:var(--gr2)}
+.panel.warn{background:var(--amberbg);color:var(--amber)}
+.nav{display:flex;gap:10px;margin-top:16px}.nav button{flex:1}
+.bar{height:8px;background:var(--bd);border-radius:99px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:var(--gr)}
+label.chk{display:flex;gap:10px;align-items:center;padding:9px 2px}input[type=checkbox]{width:20px;height:20px}
+select{font:inherit;padding:10px;border-radius:12px;background:var(--card);color:var(--tx);border:1px solid var(--bd)}
+.tabs{display:flex;gap:8px}.tabs button{flex:1}.tabs button.on{background:var(--gr);color:#fff}
+.bottom{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--bd);display:flex;z-index:6;padding-bottom:env(safe-area-inset-bottom)}.bottom button{flex:1;border:0;background:none;border-radius:0;padding:8px 2px;font-size:12px;color:var(--mut)}.bottom button.on{color:var(--gr);font-weight:800}.bottom span{display:block;font-size:20px}header img{width:40px;height:40px;border-radius:10px}.ctx{background:var(--amberbg);border-radius:14px;padding:14px;margin:10px 0;white-space:pre-wrap}
+</style></head><body>
+<header><img src="logo.png" alt="Logotipo"><button id="back" style="display:none">← Atrás</button><h1 id="ttl">Test Celador Conductor</h1><button id="dark">🌙</button></header>
+<main id="app">Cargando preguntas…</main><nav class="bottom" id="bottom"></nav>
+<script>
+const $=s=>document.querySelector(s), app=$('#app');
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let D={}, stack=[];
+let S=JSON.parse(localStorage.getItem('tcc')||'{"ans":{},"prev":{},"exam":{},"sessions":[]}');
+const save=()=>localStorage.setItem('tcc',JSON.stringify(S));
+if(localStorage.getItem('tcc-dark')==='1')document.body.classList.add('dark');
+$('#dark').onclick=()=>{document.body.classList.toggle('dark');localStorage.setItem('tcc-dark',document.body.classList.contains('dark')?'1':'0')};
+function go(fn,title){stack.push({fn,title});history.pushState({n:stack.length},'');render()}
+const NAV=[['inicio','🏠','Inicio'],['temas','📖','Temas'],['examenes','📄','Exámenes'],['simulacro','⏱️','Simulacro'],['fallos','🎯','Fallos'],['historial','🕘','Historial']];
+function bottomNav(title){$('#bottom').innerHTML=NAV.map(n=>`<button data-nav="${n[0]}" class="${(n[0]==='inicio'&&stack.length===1)||title.startsWith(n[2])?'on':''}"><span>${n[1]}</span>${n[2]}</button>`).join('');
+ $('#bottom').querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{const k=b.dataset.nav;if(k==='inicio'){stack=[stack[0]];history.pushState({},'');render()}else routes[k]()})}
+function render(){const cur=stack[stack.length-1];bottomNav(cur.title);$('#ttl').textContent=cur.title;$('#back').style.display=stack.length>1?'':'none';app.innerHTML='';cur.fn();window.scrollTo(0,0)}
+$('#back').onclick=()=>history.back();
+window.onpopstate=()=>{if(stack.length>1){stack.pop();render()}};
+const practicables=()=>D.banco.temas.flatMap(t=>t.preguntas.filter(q=>!q.defectuosa));
+const byId=()=>Object.fromEntries(practicables().map(q=>[q.id,q]));
+function stats(){const a=Object.values(S.ans);const ok=a.filter(x=>x.ok).length;return{total:a.length,ok,pct:a.length?Math.round(ok/a.length*100):0,fails:Object.keys(S.ans).filter(id=>!S.ans[id].ok)}}
+function home(){
+ const st=stats();
+ app.innerHTML=`<div class="stats">
+ <button class="card" id="stAcierto"><div class="big">${st.pct}%</div><div>Acierto<br><span class="mut">${st.ok} de ${st.total} dominadas</span></div></button>
+ <button class="card" id="stFallos"><div class="big">${st.fails.length}</div><div>Fallos pendientes<br><span class="mut">toca para repetirlos</span></div></button></div>`+
+ [['temas','Test por temas','6.901 preguntas en bloques de 25'],
+  ['aleatorio','Test aleatorio a medida','Elige temas y número de preguntas'],
+  ['examenes','Exámenes oficiales por año','13 exámenes completos, 1.648 preguntas'],
+  ['previsibles','Preguntas previsibles','1.078 inventadas al estilo oficial · no oficiales'],
+  ['derogadas','Derogadas y anuladas','194 derogadas y 17 anuladas, por tema · solo consulta'],
+  ['simulacro','Simulacro','75 preguntas de todo el banco, como el examen'],
+  ['fallos','Refuerzo de fallos',st.fails.length?st.fails.length+' fallos pendientes':'Sin fallos pendientes'],
+  ['historial','Historial','Tus sesiones, notas y últimas respuestas']]
+ .map(x=>`<button class="card" data-go="${x[0]}"><h2>${x[1]}</h2><p>${x[2]}</p></button>`).join('');
+ app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>routes[b.dataset.go]());
+ $('#stAcierto').onclick=()=>routes.fallos();$('#stFallos').onclick=()=>routes.fallos();
+}
+function temaList(source,store,onTema){
+ const temas=source==='prev'?[...new Set(D.prev.preguntas.map(q=>q.tema))].sort((a,b)=>a-b).map(n=>({tema:n,titulo:(D.banco.temas.find(t=>t.tema===n)||{}).titulo||('Tema '+n),preguntas:D.prev.preguntas.filter(q=>q.tema===n)})):D.banco.temas;
+ const grupo=(nom,arr)=>`<details open><summary>${nom}</summary>`+arr.map(t=>{
+   const qs=t.preguntas.filter(q=>!q.defectuosa);const resp=qs.filter(q=>store[q.id]).length;const ok=qs.filter(q=>store[q.id]?.ok).length;
+   return `<button class="row" data-tema="${t.tema}"><span><b>${esc(t.titulo)}</b><br><span class="mut">${qs.length} preguntas · ${resp} respondidas</span></span><span class="pill">${resp?ok+'/'+resp+' · '+Math.round(ok/resp*100)+'%':'sin hacer'}</span></button>`}).join('')+'</details>';
+ app.innerHTML=grupo('Temario común',temas.filter(t=>t.tema<=10))+grupo('Temario específico',temas.filter(t=>t.tema>10));
+ app.querySelectorAll('[data-tema]').forEach(b=>b.onclick=()=>onTema(temas.find(t=>t.tema==b.dataset.tema)));
+}
+function bloques(t,store,tituloTema){
+ const qs=t.preguntas.filter(q=>!q.defectuosa);const bl=[];
+ for(let i=0;i<qs.length;i+=25)bl.push(qs.slice(i,i+25));
+ app.innerHTML=`<p class="mut">${qs.length} preguntas · ${bl.length} bloques de 25. Toca los aciertos de un bloque para repetir solo las falladas.</p>`+
+ bl.map((b,i)=>{const resp=b.filter(q=>store[q.id]);const ok=b.filter(q=>store[q.id]?.ok).length;const fails=b.filter(q=>store[q.id]&&!store[q.id].ok);
+  return `<div class="card"><h2>Bloque ${i+1}</h2><p>Preguntas ${i*25+1}–${i*25+b.length} · ${resp.length===b.length?(fails.length?'Completado':'Dominado 100%'):resp.length?'En curso':'Sin hacer'}</p>
+  <div class="nav"><button class="primary" data-bl="${i}">${resp.length?'Continuar':'Empezar'}</button>
+  <button data-score="${i}" ${fails.length?'':'disabled'}>${ok}/${b.length} aciertos · ${Math.round(ok/b.length*100)}%${fails.length?' · repetir '+fails.length+' falladas':''}</button></div></div>`}).join('');
+ app.querySelectorAll('[data-bl]').forEach(b=>b.onclick=()=>quiz(bl[+b.dataset.bl],tituloTema+' · Bloque '+(+b.dataset.bl+1),store));
+ app.querySelectorAll('[data-score]').forEach(b=>b.onclick=()=>{const f=bl[+b.dataset.score].filter(q=>store[q.id]&&!store[q.id].ok);if(f.length)quiz(f,'Repetir falladas',store)});
+}
+function quiz(items,title,store,opts={}){
+ let idx=0;const t0=Date.now();const sel={};items.forEach(q=>{if(store[q.id])sel[q.id]=store[q.id].sel});
+ const total=items.length;
+ function draw(){
+  const q=items[idx];const s=sel[q.id];const answered=s!==undefined;
+  app.innerHTML=`<div class="tag">${esc(q.tag||title)} · Pregunta ${idx+1} de ${total}${opts.simulacro?' · ⏱️ <span id="tm">00:00</span>':''}</div>
+  <div class="bar"><i style="width:${(idx+1)/total*100}%"></i></div>
+  ${q.contexto?`<div class="ctx">${esc(q.contexto)}</div>`:''}
+  ${q.anulada?'<div class="panel warn"><b>Pregunta anulada</b> en su examen: no puntúa.</div>':''}
+  <div class="q">${esc(q.enunciado)}</div>`+
+  Object.entries(q.opciones).map(([k,v])=>`<button class="opt ${answered&&k===q.correcta?'ok':answered&&k===s?'bad':''}" data-k="${k}"><b>${k}</b><span>${esc(v)}</span></button>`).join('')+
+  (answered?`<div class="panel">${s===q.correcta?'<b>✅ Correcta.</b>':'<b>❌ Incorrecta.</b> La correcta es la '+q.correcta+': '+esc(q.opciones[q.correcta])}
+   ${q.explicacion?'<br><br>'+esc(q.explicacion):''}${q.referencia?'<br><span class="mut">'+esc(q.referencia)+'</span>':''}
+   ${q.fuente?'<br><span class="mut">Fuente: '+esc(q.fuente)+'</span>':''}
+   ${q.aviso_actualidad?'<br><br><b>Hoy ya no es así:</b> '+esc(q.aviso_actualidad):''}</div>
+   ${s!==q.correcta?'<button class="primary" id="retry" style="width:100%">Reintentar pregunta mal contestada</button>':''}`:'')+
+  `<div class="nav"><button id="prev" ${idx?'':'disabled'}>← Anterior</button><button id="next">${idx<total-1?'Siguiente →':'Terminar'}</button></div>`;
+  if(opts.simulacro){const upd=()=>{const e=$('#tm');if(!e)return;const s2=Math.floor((Date.now()-t0)/1000);e.textContent=String(Math.floor(s2/60)).padStart(2,'0')+':'+String(s2%60).padStart(2,'0')};upd();clearInterval(window._tm);window._tm=setInterval(upd,1000)}
+  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{sel[q.id]=b.dataset.k;store[q.id]={sel:b.dataset.k,ok:b.dataset.k===q.correcta};save();draw()});
+  const r=$('#retry');if(r)r.onclick=()=>{delete sel[q.id];draw()};
+  $('#prev').onclick=()=>{if(idx>0){idx--;draw()}};
+  $('#next').onclick=()=>{if(idx<total-1){idx++;draw()}else finish()};
+ }
+ function finish(){clearInterval(window._tm);const mins=Math.floor((Date.now()-t0)/60000),segs=Math.floor((Date.now()-t0)/1000)%60;
+  const punt=items.filter(q=>!q.anulada);const ok=punt.filter(q=>sel[q.id]===q.correcta).length;
+  const bad=punt.filter(q=>sel[q.id]&&sel[q.id]!==q.correcta);const blank=punt.filter(q=>!sel[q.id]);
+  let nota;if(opts.simulacro){const p=ok-bad.length/4;nota=`${p.toFixed(2)} / 75 · ${(p/75*100).toFixed(1)} / 100`}
+  else nota=(punt.length?(ok/punt.length*10):0).toFixed(1).replace('.',',')+' / 10 · '+Math.round(ok/Math.max(punt.length,1)*100)+'%';
+  S.sessions.unshift({fecha:new Date().toLocaleString('es-ES'),titulo:title,ok,total:punt.length,nota});save();
+  app.innerHTML=`<div class="card" style="text-align:center"><div class="big">${nota}</div>
+   <p>${opts.simulacro?'Tiempo: '+mins+' min '+segs+' s · ':''}${ok} aciertos · ${bad.length} fallos · ${blank.length} en blanco</p></div>
+   ${bad.length?`<button class="primary" id="rep" style="width:100%">Repetir las ${bad.length} falladas</button>`:''}
+   <div class="nav"><button id="home2">Inicio</button></div>`;
+  const rep=$('#rep');if(rep)rep.onclick=()=>quiz(bad,'Repetir falladas',store,opts);
+  $('#home2').onclick=()=>{stack=[stack[0]];history.pushState({},'');render()};
+ }
+ draw();
+}
+const routes={
+ temas:()=>go(()=>temaList('banco',S.ans,t=>go(()=>bloques(t,S.ans,'Tema '+t.tema),'Tema '+t.tema)),'Test por temas'),
+ previsibles:()=>go(()=>{app.innerHTML='<div class="panel warn"><b>Preguntas inventadas por Muse</b> al estilo de las oficiales, mirando lo que ha caído en las convocatorias. No son oficiales.</div><div id="pl"></div>';
+   const keep=app.innerHTML;temaList('prev',S.prev,t=>go(()=>bloques(t,S.prev,'Previsibles · Tema '+t.tema),'Previsibles · Tema '+t.tema));app.insertAdjacentHTML('afterbegin',keep.split('<div id="pl">')[0])},'Preguntas previsibles'),
+ examenes:()=>go(()=>{app.innerHTML=D.ex.examenes.map((e,i)=>`<button class="card" data-ex="${i}"><h2>${e.anio} · ${esc(e.turno)}</h2><p>${esc(e.convocatoria)} · ${e.total} preguntas · ${[...new Set(e.preguntas.map(q=>q.parte))].join(', ')} · ${e.preguntas.filter(q=>q.anulada).length} anuladas · ${e.preguntas.filter(q=>q.aviso_actualidad).length} derogadas</p></button>`).join('');
+   app.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{const e=D.ex.examenes[+b.dataset.ex];
+     const items=e.preguntas.map(q=>({...q,id:e.id+'-'+q.numero,tag:e.anio+' · '+e.turno+' · '+(q.parte||''),fuente:e.fuente}));
+     go(()=>quiz(items,'Examen '+e.anio+' '+e.turno,S.exam),'Examen '+e.anio)})},'Exámenes oficiales por año'),
+ derogadas:()=>go(derogadas,'Derogadas y anuladas'),
+ simulacro:()=>{const qs=[...practicables()].sort(()=>Math.random()-.5).slice(0,75);go(()=>quiz(qs,'Simulacro',S.ans,{simulacro:true}),'Simulacro')},
+ fallos:()=>{const m=byId();const f=stats().fails.map(id=>m[id]).filter(Boolean);
+   if(!f.length){go(()=>{app.innerHTML='<div class="card"><h2>Sin fallos pendientes 🎉</h2><p>Todas tus últimas respuestas son correctas.</p></div>'},'Refuerzo de fallos')}
+   else go(()=>quiz(f,'Repetir falladas',S.ans),'Refuerzo de fallos')},
+ aleatorio:()=>go(()=>{const g=(nom,arr)=>`<details open><summary>${nom}</summary>`+arr.map(t=>`<label class="chk"><input type="checkbox" value="${t.tema}"> ${esc(t.titulo)}</label>`).join('')+'</details>';
+   app.innerHTML=g('Temario común',D.banco.temas.filter(t=>t.tema<=10))+g('Temario específico',D.banco.temas.filter(t=>t.tema>10))+
+   `<p>Número de preguntas: <select id="n"><option>10</option><option selected>25</option><option>50</option><option>75</option><option>100</option></select></p>
+    <button class="primary" id="start" style="width:100%">Generar test</button>`;
+   $('#start').onclick=()=>{const sel=[...app.querySelectorAll('input:checked')].map(x=>+x.value);
+     if(!sel.length){alert('Elige al menos un tema');return}
+     const qs=practicables().filter(q=>sel.includes(q.tema)).sort(()=>Math.random()-.5).slice(0,+$('#n').value);
+     go(()=>quiz(qs,'Test aleatorio · Temas '+sel.join(', '),S.ans),'Test aleatorio')}},'Test aleatorio a medida'),
+ historial:()=>go(()=>{const st=stats();
+   app.innerHTML=`<div class="card"><h2>${st.pct}% de acierto</h2><p>${st.ok} de ${st.total} preguntas dominadas · ${st.fails.length} fallos pendientes</p></div>`+
+   (S.sessions.length?S.sessions.map(s=>`<div class="card"><b>${esc(s.titulo)}</b><p>${esc(s.fecha)} · ${s.ok}/${s.total} · Nota ${esc(s.nota)}</p></div>`).join(''):'<p class="mut">Todavía no hay sesiones.</p>')+
+   `<h3>Últimas respuestas</h3>`+(Object.entries(S.ans).slice(-15).reverse().map(([id,a])=>{const q=byId()[id];return q?`<div class="card"><b>${a.ok?'✅':'❌'} Tema ${q.tema}</b><p>${esc(q.enunciado)}</p></div>`:''}).join('')||'<p class="mut">Sin respuestas todavía.</p>')+`<button id="wipe" style="width:100%">Borrar historial</button>`;
+   $('#wipe').onclick=()=>{if(confirm('¿Borrar todo tu historial y progreso?')){S={ans:{},prev:{},exam:{},sessions:[]};save();render()}}},'Historial')
+};
+function derogadas(){
+ let tab='der';
+ function draw(){
+  const TEMA_DER={'2003-teorico-16':22,'2003-teorico-19':2,'2003-teorico-22':2,'2009-teorico-11':8,'2009-teorico-54':5,'2009-teorico-56':12,'2009-teorico-57':12,'2009-teorico-59':12,'2009-teorico-64':5,'2009-teorico-82':4,'2009-teorico-103':3,'2009-teorico-104':3,'2009-supuesto-a-7':8,'2009-supuesto-a-9':8,'2009-supuesto-a-17':8,'2009-supuesto-a-35':8,'2009-supuesto-a-41':26,'2009-supuesto-a-46':26,'2009-supuesto-b-7':21,'2009-supuesto-b-4':21,'2009-supuesto-b-9':29,'2009-supuesto-b-13':28,'2009-supuesto-c-40':8};
+  const der=[...D.der.preguntas.map(q=>({...q,origen:'Sindicatos · '+(q.sindicato||'')+' · '+q.fuente,motivo2:q.motivo})),
+   ...D.ex.examenes.flatMap(e=>e.preguntas.filter(q=>q.aviso_actualidad).map(q=>({tema:q.tema||TEMA_DER[e.anio+'-'+q.parte+'-'+q.numero],enunciado:q.enunciado,opciones:q.opciones,correcta:q.correcta,origen:'Examen oficial '+e.anio+' '+e.turno,motivo2:q.aviso_actualidad})))];
+  const items=tab==='der'?der:D.anu.anuladas.map(q=>({...q,origen:'Examen '+q.anio+' '+q.turno+' · pregunta '+q.numero,motivo2:'Pregunta anulada en su examen.'}));
+  const grupo=(nom,arr)=>`<details open><summary>${nom} (${arr.length})</summary>`+
+   [...new Set(arr.map(q=>q.tema??'—'))].sort((a,b)=>(a==='—'?99:a)-(b==='—'?99:b)).map(t=>{
+     const qs=arr.filter(q=>(q.tema??'—')==t);
+     return `<h3>Tema ${t} · ${qs.length}</h3>`+qs.map(q=>`<div class="card"><div class="q" style="font-size:16px">${esc(q.enunciado)}</div>
+      ${Object.entries(q.opciones||{}).map(([k,v])=>`<p style="${k===q.correcta?'color:var(--gr);font-weight:700':''}">${k}. ${esc(v)}</p>`).join('')}
+      <p class="mut">${esc(q.origen)}</p><p><b>${tab==='der'?'Hoy ya no es así:':'Anulada:'}</b> ${esc(q.motivo2||'')}</p>
+      ${q.dato_vigente?'<p><b>Dato vigente:</b> '+esc(q.dato_vigente)+'</p>':''}</div>`).join('');}).join('')+'</details>';
+  app.innerHTML=`<div class="tabs"><button id="tder" class="${tab==='der'?'on':''}">Derogadas (${der.length})</button><button id="tanu" class="${tab==='anu'?'on':''}">Anuladas (${D.anu.anuladas.length})</button></div>
+   <p class="mut">Solo consulta: no puntúan ni salen en los test.</p>`+
+   grupo('Temario común',items.filter(q=>q.tema&&q.tema<=10))+grupo('Temario específico',items.filter(q=>q.tema&&q.tema>10))+
+   (items.some(q=>!q.tema)?grupo('Sin tema asignado',items.filter(q=>!q.tema)):'');
+  $('#tder').onclick=()=>{tab='der';draw()};$('#tanu').onclick=()=>{tab='anu';draw()};
+ }
+ draw();
+}
+(async()=>{try{
+ const [banco,ex,der,anu,prev]=await Promise.all(['preguntas','examenes','derogadas-sindicatos','anuladas-por-tema','previsibles'].map(n=>fetch('data/'+n+'.json').then(r=>r.json())));
+ D={banco,ex,der,anu,prev};stack=[{fn:home,title:'Test Celador Conductor'}];render();
+}catch(e){app.innerHTML='<div class="card"><h2>Error cargando datos</h2><p>'+esc(e.message)+'</p></div>'}})();
+</script></body></html>

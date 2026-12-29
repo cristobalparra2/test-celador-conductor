@@ -615,6 +615,15 @@ details.auraexpl{scroll-margin-top:calc(72px + env(safe-area-inset-top,0px))}
 .segfinal button{width:100%;font-weight:900;padding:12px;margin-top:8px}
 .segfinal.grande{margin:16px 0;padding:16px}
 .segfinal .ult{font-weight:800}
+/* Notificación diaria de repaso (perfil) */
+.notifrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0}
+.notifrow input[type=time]{font:inherit;font-weight:800;padding:9px 12px;border:1px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--tx)}
+.switch{position:relative;flex:0 0 56px;width:56px;height:32px}
+.switch input{opacity:0;width:100%;height:100%;margin:0;cursor:pointer;position:absolute;inset:0;z-index:2}
+.switch .pista{position:absolute;inset:0;border-radius:999px;background:var(--bd);transition:background .2s}
+.switch .pista::after{content:'';position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3);transition:left .2s}
+.switch input:checked+.pista{background:var(--gr)}
+.switch input:checked+.pista::after{left:27px}
 </style></head><body>
 <header><img id="logo" src="logo.png" alt="Logotipo"><button id="back" style="display:none">← Atrás</button><h1 id="ttl">Test Celador Conductor</h1><button class="icobtn" id="search" aria-label="Buscar"></button><button class="icobtn" id="dark" aria-label="Modo oscuro"></button><span id="syncBadge" class="syncbadge" role="status" aria-live="polite"><span class="sdot"></span><span class="stxt"></span></span><button class="icobtn" id="profile" aria-label="Cuenta e inicio de sesión"></button></header>
 <main id="app">Cargando preguntas…</main><nav class="bottom" id="bottom"></nav>
@@ -643,16 +652,16 @@ function wmInvisible(){let bits='';for(const c of wmCode())bits+=parseInt(c,16).
  return '\u2060'+bits.split('').map(b=>b==='1'?'\u200c':'\u200b').join('')+'\u2060'}
 const wmText=t=>esc(t)+wmInvisible();
 const wmAttr=q=>' data-wm="'+wmCode()+'"'+(q&&q.id?' data-wmq="'+esc(q.id)+'"':'');
-const APP_VERSION='1.121';
+const APP_VERSION='1.122';
 const versionLine=()=>'<p class="mut" style="margin-top:4px">Versi\u00f3n de la app: <b>'+APP_VERSION+'</b></p>';
 const wmLine=()=>'<p class="mut" style="margin-top:10px">Marca de agua activa \u00b7\u00b7\u00b7\u00b7\u00b7'+wmCode().slice(-4)+'</p>';
 
 let D={}, stack=[];
 let S=JSON.parse(localStorage.getItem('tcc')||'{"ans":{},"prev":{},"exam":{},"sessions":[]}');
-S.pos=S.pos||{};S.estudio=S.estudio||{};S.finales=S.finales||{};S.rapida=S.rapida||{};S.reint=S.reint||{};S.fav=S.fav||{};S.notas=S.notas||{};S.cards=S.cards||{};S.metaSemanal=S.metaSemanal&&S.metaSemanal.n?S.metaSemanal:{n:250,ts:0};S.respuestasOrden=S.respuestasOrden&&(S.respuestasOrden.modo==='aleatorias'||S.respuestasOrden.modo==='fijas')?S.respuestasOrden:{modo:'fijas',ts:0};
+S.pos=S.pos||{};S.estudio=S.estudio||{};S.finales=S.finales||{};S.rapida=S.rapida||{};S.reint=S.reint||{};S.fav=S.fav||{};S.notas=S.notas||{};S.cards=S.cards||{};S.metaSemanal=S.metaSemanal&&S.metaSemanal.n?S.metaSemanal:{n:250,ts:0};S.respuestasOrden=S.respuestasOrden&&(S.respuestasOrden.modo==='aleatorias'||S.respuestasOrden.modo==='fijas')?S.respuestasOrden:{modo:'fijas',ts:0};S.notif=S.notif&&typeof S.notif.on==='boolean'&&/^\d{2}:\d{2}$/.test(S.notif.hora||'')?S.notif:{on:true,hora:'09:00',ts:0};
 // Primero siempre en local (síncrono): aunque se cierre la app justo después,
 // la respuesta queda guardada y marcada pendiente hasta que suba.
-const save=()=>{localStorage.setItem('tcc',JSON.stringify(S));if(typeof markDirty==='function')markDirty()};
+const save=()=>{localStorage.setItem('tcc',JSON.stringify(S));if(typeof markDirty==='function')markDirty();if(typeof programarNotifDebounced==='function')programarNotifDebounced()};
 // ===== Orden de las respuestas: fijas o aleatorias =====
 // La preferencia vive en el progreso (S.respuestasOrden) y se sincroniza con
 // la cuenta como el objetivo semanal: en la fusión gana el cambio más reciente.
@@ -1361,7 +1370,7 @@ function markDirty(){
  syncNow();
 }
 function mergeProgress(local,remote){
- const out={ans:{},prev:{},exam:{},rapida:{},sessions:[],last:null,lastTs:0,fav:{},notas:{},cards:{},pos:{},reint:{},estudio:{},finales:{},simulacroActivo:null,aleatorioActivo:null,sesionRapidaActivo:null,metaSemanal:{n:250,ts:0},respuestasOrden:{modo:'fijas',ts:0}};
+ const out={ans:{},prev:{},exam:{},rapida:{},sessions:[],last:null,lastTs:0,fav:{},notas:{},cards:{},pos:{},reint:{},estudio:{},finales:{},simulacroActivo:null,aleatorioActivo:null,sesionRapidaActivo:null,metaSemanal:{n:250,ts:0},respuestasOrden:{modo:'fijas',ts:0},notif:{on:true,hora:'09:00',ts:0}};
  for(const k of ['ans','prev','exam','rapida']){
  const a=(local&&local[k])||{},b=(remote&&remote[k])||{};
  for(const id of new Set([...Object.keys(a),...Object.keys(b)])){
@@ -1386,6 +1395,8 @@ function mergeProgress(local,remote){
  out.metaSemanal=!rm?lm||out.metaSemanal:!lm?rm:((rm.ts||0)>(lm.ts||0)?rm:lm);
  const lo=(local&&local.respuestasOrden)||null,ro=(remote&&remote.respuestasOrden)||null;
  out.respuestasOrden=!ro?lo||out.respuestasOrden:!lo?ro:((ro.ts||0)>(lo.ts||0)?ro:lo);
+ const ln=(local&&local.notif)||null,rn=(remote&&remote.notif)||null;
+ out.notif=!rn?ln||out.notif:!ln?rn:((rn.ts||0)>(ln.ts||0)?rn:ln);
  for(const k of ['simulacroActivo','aleatorioActivo','sesionRapidaActivo']){
  const x=(local&&local[k])||null,y=(remote&&remote[k])||null;
  out[k]=!y?x:!x?y:((y.ts||0)>(x.ts||0)?y:x);
@@ -1426,7 +1437,7 @@ function aplicarFusion(remote){
  for(const id of Object.keys(S[k]))if(!(id in merged[k]))delete S[k][id];
  Object.assign(S[k],merged[k]);
  }
- S.sessions=merged.sessions;S.last=merged.last;S.lastTs=merged.lastTs;S.metaSemanal=merged.metaSemanal;S.respuestasOrden=merged.respuestasOrden;S.simulacroActivo=merged.simulacroActivo;S.aleatorioActivo=merged.aleatorioActivo;S.sesionRapidaActivo=merged.sesionRapidaActivo;
+ S.sessions=merged.sessions;S.last=merged.last;S.lastTs=merged.lastTs;S.metaSemanal=merged.metaSemanal;S.respuestasOrden=merged.respuestasOrden;S.notif=merged.notif;if(typeof programarNotifDebounced==='function')programarNotifDebounced();S.simulacroActivo=merged.simulacroActivo;S.aleatorioActivo=merged.aleatorioActivo;S.sesionRapidaActivo=merged.sesionRapidaActivo;
  localStorage.setItem('tcc',JSON.stringify(S));
  return JSON.stringify(S)!==antes;
 }
@@ -1517,9 +1528,9 @@ function updateProfileIcon(){
  if(auth&&auth.user&&auth.user.email){b.innerHTML='<span class="ini">'+esc(auth.user.email.trim().charAt(0).toUpperCase())+'</span><span class="dot"></span>';b.setAttribute('aria-label','Cuenta: '+auth.user.email)}
  else{b.innerHTML=ic('user');b.setAttribute('aria-label','Cuenta e inicio de sesión')}
 }
-function cuentaScreen(){app.innerHTML='<div class="narrow">'+cuentaHtml()+
+function cuentaScreen(){app.innerHTML='<div class="narrow">'+cuentaHtml()+notifHtml()+
  `<div class="card"><h2>Respuestas</h2><p>En <b>fijas</b> las opciones salen en su orden original. En <b>aleatorias</b> se mezclan en cada pregunta y las letras cambian de sitio, para que no te aprendas la letra. La respuesta correcta es la misma.</p>${ordenHtml()}</div>`+
- '</div>';bindCuenta();bindOrden(cuentaScreen)}
+ '</div>';bindCuenta();bindNotif();bindOrden(cuentaScreen)}
 function cuentaHtml(){
  if(!syncConfigured())return `<div class="card"><h2>Cuenta y sincronización</h2>
  <p>Falta conectar el servidor gratuito (Supabase) para compartir tu progreso entre el iPhone y el Android. Mientras tanto, todo se guarda en este dispositivo como hasta ahora.</p>${wmLine()}${versionLine()}</div>`;
@@ -1550,6 +1561,116 @@ if(typeof window!=='undefined'){
  else if(isDirty()||Date.now()-lastSyncTry>30000)syncNow()});
  window.addEventListener('pagehide',()=>{if(isDirty())syncNow()});
 }
+
+/*NOTIF-START*/
+// ===== Notificación diaria de repaso (29-12-2026) =====
+// Cada día a la hora elegida avisa de qué repasar: repasos pendientes del
+// seguimiento, fallos pendientes y siguiente punto sin estudiar. Se puede
+// quitar y cambiar la hora en el perfil (icono de arriba); el ajuste vive
+// en S.notif={on,hora,ts} y se sincroniza con la cuenta como el objetivo
+// semanal (gana el cambio más reciente).
+// Plataformas: en el APK la programa Android de verdad (alarma diaria +
+// notificación nativa, llega con la app cerrada y tras reiniciar); en el
+// IPA la programa el plugin oficial de notificaciones locales de
+// Capacitor (también con la app cerrada, si da permiso); en la web/PWA el
+// navegador no deja programar avisos con la app cerrada sin servidor, así
+// que solo avisa si la app está abierta a esa hora (y se dice en el perfil).
+const notifCfg=()=>S.notif||{on:true,hora:'09:00',ts:0};
+const notifNativo=()=>typeof window!=='undefined'&&window.AndroidNotif?window.AndroidNotif:null;
+const notifPlugin=()=>{try{return window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.LocalNotifications||null}catch(e){return null}};
+async function notifTexto(){
+ const partes=[];
+ try{
+  const temas=await loadTemario();
+  const todos=temas.flatMap(t=>t.apartados.map(a=>({t,a})));
+  const repasos=todos.filter(x=>segRepaso(x.a.id));
+  const flojos=todos.filter(x=>segHecho(x.a.id)&&segDe(x.a.id).conf==='flojo'&&!segRepaso(x.a.id));
+  if(repasos.length)partes.push(repasos.length+(repasos.length===1?' repaso pendiente':' repasos pendientes')+' (empieza por Tema '+repasos[0].t.tema+': '+repasos[0].a.titulo+')');
+  if(flojos.length)partes.push(flojos.length+(flojos.length===1?' punto flojo':' puntos flojos'));
+  const siguiente=todos.find(x=>!segHecho(x.a.id));
+  if(siguiente)partes.push('Siguiente punto: Tema '+siguiente.t.tema+' · '+siguiente.a.titulo);
+  else if(!repasos.length)partes.push('Temario completo: toca examen final completo');
+ }catch(e){}
+ try{const f=D.banco?stats().fails.length:0;if(f)partes.splice(partes.length?1:0,0,f+(f===1?' fallo por repasar':' fallos por repasar'))}catch(e){}
+ if(!partes.length)partes.push('Sin repasos pendientes: sigue con el siguiente punto del seguimiento');
+ return{titulo:'Hoy toca repasar 📚',texto:partes.join(' · ')};
+}
+let notifTimer=null,notifWebTimer=null;
+function programarNotifDebounced(){clearTimeout(notifTimer);notifTimer=setTimeout(()=>programarNotif(false),8000)}
+async function programarNotif(pedirPermiso){
+ const cfg=notifCfg(),nat=notifNativo(),plug=notifPlugin();
+ clearTimeout(notifWebTimer);
+ if(!cfg.on){
+  try{if(nat)nat.cancelar()}catch(e){}
+  try{if(plug)await plug.cancel({notifications:[{id:7701}]})}catch(e){}
+  return;
+ }
+ const{ titulo,texto }=await notifTexto();
+ const[hh,mm]=cfg.hora.split(':').map(Number);
+ if(nat){try{nat.programar(cfg.hora,titulo,texto,pedirPermiso?1:0)}catch(e){}return}
+ if(plug){
+  try{
+   let perm=await plug.checkPermissions();
+   if(perm.display!=='granted'&&pedirPermiso)perm=await plug.requestPermissions();
+   await plug.cancel({notifications:[{id:7701}]});
+   if(perm.display==='granted')await plug.schedule({notifications:[{id:7701,title:titulo,body:texto,schedule:{on:{hour:hh,minute:mm},repeats:true,allowWhileIdle:true}}]});
+  }catch(e){}
+  return;
+ }
+ // Web/PWA: aviso solo con la app abierta a esa hora.
+ if(typeof Notification!=='undefined'&&Notification.permission==='granted'){
+  const ahora=new Date(),cuando=new Date(ahora.getFullYear(),ahora.getMonth(),ahora.getDate(),hh,mm);
+  if(cuando<=ahora)cuando.setDate(cuando.getDate()+1);
+  notifWebTimer=setTimeout(async()=>{
+   try{
+    const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();
+    if(reg&&reg.showNotification)await reg.showNotification(titulo,{body:texto,icon:'logo.png'});
+    else new Notification(titulo,{body:texto,icon:'logo.png'});
+   }catch(e){}
+   programarNotif(false);
+  },cuando-ahora);
+ }
+}
+function notifPlataformaNota(){
+ if(notifNativo())return 'En este Android la notificación llega cada día aunque la app esté cerrada. Android te pedirá permiso la primera vez; si lo deniegas, puedes darlo en Ajustes del móvil → Aplicaciones → Test Celador Conductor → Notificaciones.';
+ if(notifPlugin())return 'En este iPhone la notificación llega cada día aunque la app esté cerrada, si le das permiso cuando te lo pida.';
+ return 'Ojo: en la web y en la versión instalable el navegador no deja enviar el aviso con la app cerrada, así que aquí solo salta si la tienes abierta a esa hora. Con la app cerrada sí llega en el APK de Android y en el IPA de iPhone.';
+}
+function notifHtml(){
+ const cfg=notifCfg();
+ return `<div class="card"><h2>🔔 Notificación diaria de repaso</h2>
+ <p>Cada día te avisa de qué repasar: repasos pendientes del seguimiento, fallos por repasar y el siguiente punto sin estudiar.</p>
+ <div class="notifrow"><span><b>Activada</b></span><label class="switch"><input type="checkbox" id="notifOn" ${cfg.on?'checked':''} aria-label="Notificación diaria de repaso"><span class="pista"></span></label></div>
+ <div class="notifrow"><span><b>Hora</b></span><input type="time" id="notifHora" value="${esc(cfg.hora)}" ${cfg.on?'':'disabled'} aria-label="Hora de la notificación"></div>
+ <p class="mut" id="notifPreview">Calculando qué te diría hoy…</p>
+ <p class="mut">${notifPlataformaNota()}</p>
+ <div class="nav"><button id="notifPermiso">Permitir notificaciones y probar</button></div>
+ <p class="mut" id="notifMsg"></p></div>`;
+}
+function bindNotif(){
+ const on=$('#notifOn'),hora=$('#notifHora'),perm=$('#notifPermiso'),msg=$('#notifMsg'),prev=$('#notifPreview');
+ notifTexto().then(({titulo,texto})=>{if(prev)prev.textContent='Hoy te diría: «'+titulo+' — '+texto+'»'}).catch(()=>{});
+ const guardar=pedir=>{S.notif={on:on.checked,hora:hora.value||'09:00',ts:Date.now()};save();programarNotif(pedir);
+  if(msg)msg.textContent=on.checked?'Guardado: te avisará cada día a las '+S.notif.hora+'.':'Notificación diaria quitada. No te avisará.'};
+ if(on)on.onchange=()=>{hora.disabled=!on.checked;guardar(on.checked)};
+ if(hora)hora.onchange=()=>guardar(false);
+ if(perm)perm.onclick=async()=>{
+  if(!on.checked){on.checked=true;hora.disabled=false}
+  guardar(true);
+  if(!notifNativo()&&!notifPlugin()&&typeof Notification!=='undefined'&&Notification.permission==='default'){
+   try{await Notification.requestPermission();programarNotif(false)}catch(e){}
+  }
+  if(msg)msg.textContent='Permiso pedido y notificación programada para las '+(hora.value||'09:00')+'. Si no te ha salido el permiso, míralo en los ajustes del móvil.';
+ };
+}
+// Al abrir la app se (re)programa con el texto de hoy; la primera vez se
+// pide el permiso solo en las versiones nativas (APK/IPA).
+function notifAlAbrir(){
+ let pedir=false;
+ try{if(!localStorage.getItem('tcc-notif-permiso')){pedir=true;localStorage.setItem('tcc-notif-permiso','1')}}catch(e){}
+ programarNotif(pedir&&(!!notifNativo()||!!notifPlugin()));
+}
+/*NOTIF-END*/
 /*SYNC-END*/
 
 /*TEMARIO-START*/
@@ -3125,6 +3246,6 @@ function derogadas(){
  else{const load=n=>Promise.race([fetch('data/'+n+'.json').then(r=>{if(!r.ok)throw new Error(n+' HTTP '+r.status);return r.json()}),new Promise((_,rej)=>setTimeout(()=>rej(new Error('Tiempo de espera agotado cargando '+n)),15000))]);
  const [banco,ex,der,anu,prev]=await Promise.all(['preguntas','examenes','derogadas-sindicatos','anuladas-por-tema','previsibles'].map(load));
  D={banco,ex,der,anu,prev}}
- stack=[{fn:home,title:'Test Celador Conductor',nav:'inicio'}];render();syncNow();
+ stack=[{fn:home,title:'Test Celador Conductor',nav:'inicio'}];render();syncNow();notifAlAbrir();
 }catch(e){app.innerHTML='<div class="card"><h2>Error cargando datos</h2><p>'+esc(e&&e.message||e)+'</p><p>Cierra y vuelve a abrir la app. Si sigue igual, reinstálala.</p></div>'}})();
 </script></body></html>

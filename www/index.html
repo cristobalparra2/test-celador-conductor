@@ -797,7 +797,7 @@ function wmInvisible(){let bits='';for(const c of wmCode())bits+=parseInt(c,16).
  return '\u2060'+bits.split('').map(b=>b==='1'?'\u200c':'\u200b').join('')+'\u2060'}
 const wmText=t=>esc(t)+wmInvisible();
 const wmAttr=q=>' data-wm="'+wmCode()+'"'+(q&&q.id?' data-wmq="'+esc(q.id)+'"':'');
-const APP_VERSION='1.129';
+const APP_VERSION='1.130';
 const versionLine=()=>'<p class="mut" style="margin-top:4px">Versi\u00f3n de la app: <b>'+APP_VERSION+'</b></p>';
 const wmLine=()=>'<p class="mut" style="margin-top:10px">Marca de agua activa \u00b7\u00b7\u00b7\u00b7\u00b7'+wmCode().slice(-4)+'</p>';
 
@@ -1355,6 +1355,8 @@ function ajustarPregunta(){
  if(alto*esc2>disp)esc2=disp/alto;
  wrap.style.transform='scale('+esc2+')';
  wrap.style.height=Math.ceil(alto*esc2)+'px';
+ const sobra=document.scrollingElement.scrollHeight-window.innerHeight;
+ if(sobra>0){esc2*=(disp-sobra-2)/disp;wrap.style.transform='scale('+esc2+')';wrap.style.height=Math.ceil(alto*esc2)+'px'}
 }
 function programarAjuste(){
  if(!document.querySelector('.qfitwrap'))return;
@@ -1389,7 +1391,10 @@ function clavePosicion(items,opts){
  for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))>>>0;
  return 'lista:'+h.toString(36)+':'+items.length;
 }
-function quiz(items,title,store,opts={}){if(opts.seguir){S.last=opts.seguir;S.lastTs=Date.now();save()}
+// Texto pegado al extraer los PDF (instrucciones del examen u otras preguntas
+// dentro de una opción): se recorta solo al mostrar; los datos no cambian.
+function limpiarOpciones(items){for(const q of items)for(const k in q.opciones||{}){const v=String(q.opciones[k]),c=v.split(/\s+(?:INSTRUCCIONES PARA LAS PERSONAS|Pregunta \d+\s*:)/)[0];if(c&&c!==v)q.opciones[k]=c}}
+function quiz(items,title,store,opts={}){limpiarOpciones(items);if(opts.seguir){S.last=opts.seguir;S.lastTs=Date.now();save()}
  // Retomar donde lo dejó (28-12-2026): posición guardada por bloque/test en
  // S.pos, sincronizada con su cuenta. Sin posición guardada, primera sin
  // responder si el test está a medias; si no, la primera.

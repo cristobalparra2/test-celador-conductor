@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Test Celador Conductor</title><link rel="icon" href="favicon.png">
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#075e35"><meta name="description" content="Test de Celador Conductor: preguntas por temas, temario, exámenes oficiales, seguimiento de estudio y turnos."><title>Test Celador Conductor</title><link rel="icon" href="favicon.png"><link rel="preconnect" href="https://xdortackqlyncltmorbo.supabase.co" crossorigin>
 <style>
 :root{--bg:#e9f2ec;--card:#fff;--tx:#0b2e21;--mut:#5d7166;--gr:#0a8a4d;--grd:#075e35;--gr2:#dff0e5;--red:#c0271d;--redbg:#fdecea;--bd:#dbe7de;--amber:#8a5a00;--amberbg:#fff3d4;--sh:0 2px 10px rgba(11,61,46,.07)}
 body.dark{--bg:#08130d;--card:#12231a;--tx:#e9f5ec;--mut:#9db8a6;--gr:#2fbf71;--grd:#2fbf71;--gr2:#173d27;--red:#ff8a80;--redbg:#3d1a17;--bd:#213c2c;--amber:#ffcf6b;--amberbg:#3a2d10;--sh:none}
@@ -696,10 +696,63 @@ header h1{flex:1 1 auto;min-width:0;overflow:visible;text-overflow:clip;white-sp
  header h1{font-size:19px}
  #back{white-space:nowrap}
 }
+
+/* ===== Optimización 1.127 (Cristobal: «optimízamela toda») =====
+   Rendimiento: sin fondo fijo ni desenfoques caros al hacer scroll,
+   listas largas con content-visibility y navegación sin animación.
+   Responsive/accesibilidad: barra de 7 pestañas legible en móvil
+   estrecho, objetivos táctiles mayores, contraste reforzado y sin
+   zoom automático de iOS al tocar un campo. No cambia funciones. */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-behavior:auto}
+body{background-attachment:scroll;text-rendering:auto;overscroll-behavior-y:contain}
+body.dark{background-attachment:scroll}
+button,a,summary,input,select,textarea,label{touch-action:manipulation}
+header{background:color-mix(in srgb,var(--bg) 90%,transparent);-webkit-backdrop-filter:blur(8px) saturate(1.25);backdrop-filter:blur(8px) saturate(1.25)}
+.bottom{background:color-mix(in srgb,var(--card) 94%,transparent);-webkit-backdrop-filter:blur(8px) saturate(1.25);backdrop-filter:blur(8px) saturate(1.25)}
+.auraform{background:color-mix(in srgb,var(--card) 96%,transparent);-webkit-backdrop-filter:blur(8px) saturate(1.25);backdrop-filter:blur(8px) saturate(1.25)}
+.eyebrow,.tag{color:var(--grd)}
+body.dark .eyebrow,body.dark .tag{color:var(--gr)}
+.segrow{content-visibility:auto;contain-intrinsic-size:auto 64px}
+details.segtema{content-visibility:auto;contain-intrinsic-size:auto 96px}
+.grid2>.card,.auraq,.planmini{content-visibility:auto;contain-intrinsic-size:auto 140px}
+.twrap{-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.cara{overscroll-behavior:contain}
+.bottom button{font-size:clamp(8.5px,2.75vw,11px);font-weight:700;color:#43584c;min-height:48px}
+body.dark .bottom button{color:var(--mut)}
+.bottom button.on{color:#fff}
+.tabs button{min-height:44px}
+.segcheck{flex-basis:36px;width:36px;height:36px}
+.segrep,.segconf,.segmin{min-height:40px}
+.plantipo{min-height:44px}
+.indice button{min-height:44px}
+button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gr);outline-offset:2px}
+@media (max-width:599px){
+ .icobtn{width:40px;height:40px}
+ #back{width:40px;height:40px}
+ .syncbadge{height:40px}
+ input,select,textarea{font-size:16px}
+}
+@media (max-width:360px){
+ header h1{font-size:15px}
+ .icobtn{width:38px;height:38px}
+ #back{width:38px;height:38px}
+ .syncbadge{height:38px}
+}
+@media (min-width:600px){
+ .bottom button{font-size:11.5px;min-height:52px}
+}
+@media (orientation:landscape) and (max-height:500px){
+ .bottom button{min-height:40px}
+ .icobtn{width:38px;height:38px}
+}
+@media (forced-colors:active){
+ button{border:1px solid ButtonText}
+ .bottom button.on{outline:2px solid Highlight;outline-offset:-2px}
+}
 </style></head><body>
-<header><img id="logo" src="logo.png" alt="Logotipo"><button id="back" style="display:none" aria-label="Atrás">← Atrás</button><h1 id="ttl">Test Celador Conductor</h1><button class="icobtn" id="search" aria-label="Buscar"></button><button class="icobtn" id="dark" aria-label="Modo oscuro"></button><span id="syncBadge" class="syncbadge" role="status" aria-live="polite"><span class="sdot"></span><span class="stxt"></span></span><button class="icobtn" id="profile" aria-label="Cuenta e inicio de sesión"></button></header>
+<header><img id="logo" src="logo.png" alt="Logotipo" width="38" height="38" decoding="async"><button id="back" style="display:none" aria-label="Atrás">← Atrás</button><h1 id="ttl">Test Celador Conductor</h1><button class="icobtn" id="search" aria-label="Buscar"></button><button class="icobtn" id="dark" aria-label="Modo oscuro"></button><span id="syncBadge" class="syncbadge" role="status" aria-live="polite"><span class="sdot"></span><span class="stxt"></span></span><button class="icobtn" id="profile" aria-label="Cuenta e inicio de sesión"></button></header>
 <main id="app">Cargando preguntas…</main><nav class="bottom" id="bottom"></nav>
-<script src="data/preguntas.js"></script><script src="data/examenes.js"></script><script src="data/derogadas-sindicatos.js"></script><script src="data/anuladas-por-tema.js"></script><script src="data/previsibles.js"></script><script src="sync-config.js"></script>
+<script src="data/preguntas.js"></script><script src="data/previsibles.js"></script><script src="sync-config.js"></script>
 <script>
 const $=s=>document.querySelector(s), app=$('#app');
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -724,7 +777,7 @@ function wmInvisible(){let bits='';for(const c of wmCode())bits+=parseInt(c,16).
  return '\u2060'+bits.split('').map(b=>b==='1'?'\u200c':'\u200b').join('')+'\u2060'}
 const wmText=t=>esc(t)+wmInvisible();
 const wmAttr=q=>' data-wm="'+wmCode()+'"'+(q&&q.id?' data-wmq="'+esc(q.id)+'"':'');
-const APP_VERSION='1.126';
+const APP_VERSION='1.127';
 const versionLine=()=>'<p class="mut" style="margin-top:4px">Versi\u00f3n de la app: <b>'+APP_VERSION+'</b></p>';
 const wmLine=()=>'<p class="mut" style="margin-top:10px">Marca de agua activa \u00b7\u00b7\u00b7\u00b7\u00b7'+wmCode().slice(-4)+'</p>';
 
@@ -760,15 +813,21 @@ const IC={home:'<path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-
 const ic=n=>`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${IC[n]}</svg>`;
 $('#search').innerHTML=ic('search');$('#dark').innerHTML=ic('moon');$('#profile').innerHTML=ic('user');
 const NAV=[['inicio','home','Inicio'],['temas','book','Temas'],['temario','layers','Temario'],['seguimiento','target','Seguimiento'],['turnos','cal','Turnos'],['examenes','doc','Exámenes'],['aura','spark','Aura']];
-function bottomNav(activa){$('#bottom').innerHTML=NAV.map(n=>`<button data-nav="${n[0]}" class="${n[0]===activa?'on':''}"${n[0]===activa?' aria-current="page"':''}>${ic(n[1])}${n[2]}</button>`).join('');
- $('#bottom').querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{const k=b.dataset.nav;if(k==='inicio'){stack=[stack[0]];history.pushState({},'');render()}else routes[k]()})}
+let _navBuilt=false;
+function bottomNav(activa){const nav=$('#bottom');
+ if(!_navBuilt){nav.innerHTML=NAV.map(n=>`<button data-nav="${n[0]}">${ic(n[1])}${n[2]}</button>`).join('');
+  nav.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{const k=b.dataset.nav;if(k==='inicio'){stack=[stack[0]];history.pushState({},'');render()}else routes[k]()});
+  _navBuilt=true}
+ nav.querySelectorAll('[data-nav]').forEach(b=>{const on=b.dataset.nav===activa;
+  if(b.classList.contains('on')!==on)b.classList.toggle('on',on);
+  if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
 function render(){const cur=stack[stack.length-1];bottomNav(cur.nav);$('#ttl').textContent=cur.title;const home1=stack.length===1;$('#ttl').style.display=home1?'none':'';$('#logo').style.display='';$('#back').style.display=stack.length>1?'':'none';document.querySelector('header').classList.toggle('conatras',stack.length>1);app.innerHTML='';document.body.classList.remove('quizfit');app.style.minHeight='';if(typeof pararAudio==='function')pararAudio();cur.fn();if(typeof updateProfileIcon==='function')updateProfileIcon();if(typeof updateSyncBadge==='function')updateSyncBadge();window.scrollTo(0,0)}
 $('#back').onclick=()=>history.back();
 window.onpopstate=()=>{if(stack.length>1){stack.pop();render()}};
 // Gesto atrás: deslizar desde el borde izquierdo hacia la derecha (iPhone,
 // Android y PWA). Solo desde el borde, para no romper scroll ni respuestas.
 (function(){
- let sx=0,sy=0,dx=0,activo=false;
+ let sx=0,sy=0,dx=0,activo=false,raf=0;
  const appEl=document.getElementById('app');
  document.addEventListener('touchstart',e=>{
    if(stack.length<=1||e.touches.length!==1){activo=false;return}
@@ -781,11 +840,12 @@ window.onpopstate=()=>{if(stack.length>1){stack.pop();render()}};
    const t=e.touches[0];dx=t.clientX-sx;const dy=t.clientY-sy;
    if(dx>12&&dx>Math.abs(dy)*1.5){
      e.preventDefault();
-     if(appEl){appEl.style.transition='none';appEl.style.transform='translateX('+Math.min(dx,140)+'px)';appEl.style.opacity=String(1-Math.min(dx,140)/700)}
+     if(appEl&&!raf)raf=requestAnimationFrame(()=>{raf=0;const d2=Math.min(dx,140);
+      appEl.style.transition='none';appEl.style.transform='translateX('+d2+'px)';appEl.style.opacity=String(1-d2/700)});
    }
  },{passive:false});
  const fin=()=>{
-   if(!activo)return;activo=false;
+   if(!activo)return;activo=false;if(raf){cancelAnimationFrame(raf);raf=0}
    if(appEl){appEl.style.transition='transform .18s ease,opacity .18s ease';appEl.style.transform='';appEl.style.opacity=''}
    if(dx>=70)history.back();
    dx=0;
@@ -794,8 +854,9 @@ window.onpopstate=()=>{if(stack.length>1){stack.pop();render()}};
  document.addEventListener('touchcancel',fin,{passive:true});
 })();
 
-const practicables=()=>D.banco.temas.flatMap(t=>t.preguntas.filter(q=>!q.defectuosa));
-const byId=()=>Object.fromEntries(practicables().map(q=>[q.id,q]));
+let _pract=null,_byId=null;
+const practicables=()=>_pract||(_pract=D.banco.temas.flatMap(t=>t.preguntas.filter(q=>!q.defectuosa)));
+const byId=()=>_byId||(_byId=Object.fromEntries(practicables().map(q=>[q.id,q])));
 // Reintentadas pendientes (28-12-2026): preguntas que falló y luego acertó
 // reintentando en el mismo test. Cuentan en «Fallos pendientes» hasta que
 // las acierta desde el Refuerzo de fallos; entonces salen y el contador
@@ -1771,12 +1832,16 @@ function temarioList(){
  const abrir=(t,q)=>go(()=>lector(t,q),'Tema '+t.tema+' · Temario');
  app.querySelectorAll('[data-tem]').forEach(b=>b.onclick=()=>abrir(temas.find(t=>t.tema==b.dataset.tem)));
  const inp=$('#tq'),res=$('#tres');
- inp.oninput=()=>{const v=inp.value.trim().toLowerCase();
+ let tTimer=null;
+ inp.oninput=()=>{clearTimeout(tTimer);tTimer=setTimeout(()=>{
+  const v=inp.value.trim().toLowerCase();
   if(v.length<3){res.innerHTML='';return}
-  const hits=temas.map(t=>{const txt=(t.titulo+' '+stripHtml(t.html)).toLowerCase();
+  const cache=temarioList._tc||(temarioList._tc=new Map());
+  const hits=temas.map(t=>{let txt=cache.get(t.tema);
+   if(!txt){txt=(t.titulo+' '+stripHtml(t.html)).toLowerCase();cache.set(t.tema,txt)}
    let c=0,p=txt.indexOf(v);while(p>=0&&c<999){c++;p=txt.indexOf(v,p+v.length)}return{t,c}}).filter(x=>x.c);
   res.innerHTML=hits.length?hits.map(x=>`<button class="card" data-hit="${x.t.tema}"><b>Tema ${x.t.tema}. ${esc(x.t.titulo)}</b><p>${x.c} ${x.c===1?'vez':'veces'} «${esc(inp.value.trim())}» · toca para ir a la primera</p></button>`).join(''):'<p class="mut">Sin resultados en el temario.</p>';
-  res.querySelectorAll('[data-hit]').forEach(b=>b.onclick=()=>abrir(temas.find(t=>t.tema==b.dataset.hit),inp.value.trim()))};
+  res.querySelectorAll('[data-hit]').forEach(b=>b.onclick=()=>abrir(temas.find(t=>t.tema==b.dataset.hit),inp.value.trim()))},160)};
  }).catch(e=>{app.innerHTML='<div class="card"><h2>Error cargando el temario</h2><p>'+esc(e&&e.message||e)+'</p></div>'});
 }
 function lector(t,busca){
@@ -1991,7 +2056,7 @@ function seguimientoScreen(){
     const aband=abandonado(t);
     const tp=t.apartados.length?Math.round(h/t.apartados.length*100):0;
     const abierto=abiertos.has(t.tema)||filtro!=='todos'||!!busca;
-    return `<details class="segtema" data-seg-tema="${t.tema}"${abierto?' open':''}>
+    return `<details class="segtema" data-seg-tema="${t.tema}"${abierto?' open data-rendered="1"':''}>
      <summary><span class="segsum"><span>Tema ${t.tema}. ${esc(t.titulo)}</span><span class="pill ${h===t.apartados.length?'done':h?'doing':''}">${h}/${t.apartados.length} · ${tp}%</span></span>
      <span class="bar"><i style="width:${tp}%"></i></span>
      ${r||mins||aband?`<span class="segmeta">${r?`<span class="rep">🔁 ${r} repaso${r===1?'':'s'} pendiente${r===1?'':'s'}</span>`:''}${r&&(mins||aband)?' · ':''}${mins?'⏱ '+segFmtMins(mins):''}${mins&&aband?' · ':''}${aband?`<span class="aband">⚠️ Sin tocar desde hace ${aband} días</span>`:''}</span>`:''}</summary>
@@ -2001,7 +2066,7 @@ function seguimientoScreen(){
       ${h<t.apartados.length?`<button data-seg-todo="${t.tema}">✓ Marcar todo</button>`:''}
       ${h?`<button data-seg-nada="${t.tema}">Desmarcar todo</button>`:''}
      </div>
-     ${aps.map(fila).join('')||'<p class="mut">Ningún apartado con este filtro.</p>'}
+     ${abierto?(aps.map(fila).join('')||'<p class="mut">Ningún apartado con este filtro.</p>'):''}
      ${filtro==='todos'&&!busca?finalCard('tema-'+t.tema,finalTema(t)):''}
     </details>`;
    };
@@ -2033,11 +2098,14 @@ function seguimientoScreen(){
     el.innerHTML=html&&html.trim()?html:'<p class="mut">Este punto no tiene texto propio en el resumen; ábrelo en el lector.</p>';
    });
    const guardarAbiertos=()=>{abiertos.clear();app.querySelectorAll('details.segtema[open]').forEach(d=>abiertos.add(+d.dataset.segTema))};
-   app.querySelectorAll('details.segtema').forEach(d=>d.ontoggle=()=>{if(d.open)abiertos.add(+d.dataset.segTema);else abiertos.delete(+d.dataset.segTema)});
-   const inp=$('#segQ');
-   inp.oninput=()=>{busca=inp.value.trim().toLowerCase();const pos=inp.selectionStart;guardarAbiertos();draw();
-    const n=$('#segQ');n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}};
-   const redraw=()=>{guardarAbiertos();draw();window.scrollTo(0,scrollY)};
+   const redraw=()=>{const y=window.scrollY;guardarAbiertos();draw();window.scrollTo(0,y)};
+   app.querySelectorAll('details.segtema').forEach(d=>d.ontoggle=()=>{
+    if(d.open){abiertos.add(+d.dataset.segTema);if(!d.dataset.rendered)redraw()}
+    else abiertos.delete(+d.dataset.segTema)});
+   const inp=$('#segQ');let segTimer=null;
+   inp.oninput=()=>{clearTimeout(segTimer);const v=inp.value,pos=inp.selectionStart;
+    segTimer=setTimeout(()=>{busca=v.trim().toLowerCase();guardarAbiertos();draw();
+     const n=$('#segQ');if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}},160)};
    app.querySelectorAll('[data-seg-filtro]').forEach(b=>b.onclick=()=>{filtro=b.dataset.segFiltro;guardarAbiertos();draw()});
    app.querySelectorAll('[data-seg-check]').forEach(b=>b.onclick=()=>{segMarcar(b.dataset.segCheck,!segHecho(b.dataset.segCheck));redraw()});
    app.querySelectorAll('[data-seg-punto]').forEach(b=>b.onclick=()=>{
@@ -2675,8 +2743,8 @@ function buscarScreen(){
  const res=$('#res');if(!res)return;
  if(v.length<3){res.innerHTML='<p class="mut">Escribe al menos 3 letras.</p>';return}
  const nv=norm(v);
- const hitsQ=practicables().filter(q=>norm(q.enunciado).includes(nv)||
-  Object.values(q.opciones||{}).some(o=>norm(o).includes(nv)));
+ if(!buscarScreen._idx)buscarScreen._idx=practicables().map(q=>({q,n:norm(q.enunciado+' '+Object.values(q.opciones||{}).join(' '))}));
+ const hitsQ=buscarScreen._idx.filter(x=>x.n.includes(nv)).map(x=>x.q);
  const shownQ=hitsQ.slice(0,30);
  res.innerHTML=`<h3>❓ Preguntas del banco (${hitsQ.length})</h3>`+
   (shownQ.length?'<div class="grid2">'+shownQ.map(q=>`<button class="card" data-id="${q.id}">
@@ -2689,8 +2757,10 @@ function buscarScreen(){
  loadTemario().then(temas=>{
   if(miSeq!==seq)return;
   const zona=$('#resTem');if(!zona)return;
+  const cache=buscarScreen._tc||(buscarScreen._tc=new Map());
   const hits=temas.map(t=>{
-  const txt=stripHtml(t.html);const ntxt=norm(txt);
+  let c0=cache.get(t.tema);if(!c0){const tx=stripHtml(t.html);c0={txt:tx,ntxt:norm(tx)};cache.set(t.tema,c0)}
+  const txt=c0.txt,ntxt=c0.ntxt;
   let c=0,p=ntxt.indexOf(nv),primera=p;
   while(p>=0&&c<999){c++;p=ntxt.indexOf(nv,p+nv.length)}
   const snip=primera>=0?txt.slice(Math.max(0,primera-90),primera+nv.length+110).trim():'';
@@ -3431,14 +3501,14 @@ const routes={
  temario:()=>go(temarioList,'Temario por temas','temario'),
  previsibles:()=>go(()=>{app.innerHTML='<div class="panel warn"><b>Preguntas inventadas</b> al estilo de las oficiales, mirando lo que ha caído en las convocatorias. No son oficiales.</div><div id="pl"></div>';
   const keep=app.innerHTML;temaList('prev',S.prev,t=>go(()=>bloques(t,S.prev,'Previsibles · Tema '+t.tema),'Previsibles · Tema '+t.tema));app.insertAdjacentHTML('afterbegin',keep.split('<div id="pl">')[0])},'Preguntas previsibles',null),
- examenes:()=>go(()=>{app.innerHTML='<div class="examgrid">'+D.ex.examenes.map((e,i)=>{const resp=e.preguntas.filter(q=>S.exam[e.id+'-'+q.numero]).length;const tot=e.preguntas.length;
+ examenes:()=>go(conExtra(()=>{app.innerHTML='<div class="examgrid">'+D.ex.examenes.map((e,i)=>{const resp=e.preguntas.filter(q=>S.exam[e.id+'-'+q.numero]).length;const tot=e.preguntas.length;
   const clase=resp===tot&&tot?'done':resp?'doing':'';
   const etiqueta=clase==='done'?'<span class="estado done">✓ Completado</span>':clase==='doing'?`<span class="estado doing">▶ Seguir · ${resp}/${tot}</span>`:'<span class="estado todo">Sin empezar</span>';
   return `<button class="card ${clase}" data-ex="${i}"><div class="cardhead"><h2>${e.anio} · ${esc(e.turno)}</h2>${etiqueta}</div><p>${esc(e.convocatoria)} · ${e.total} preguntas · ${[...new Set(e.preguntas.map(q=>q.parte))].join(', ')} · ${e.preguntas.filter(q=>q.anulada).length} anuladas · ${e.preguntas.filter(q=>q.aviso_actualidad).length} derogadas${resp?' · '+resp+' de '+tot+' respondidas':''}</p></button>`}).join('')+'</div>';
   app.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{const e=D.ex.examenes[+b.dataset.ex];
    const items=e.preguntas.map(q=>({...q,id:e.id+'-'+q.numero,tag:e.anio+' · '+e.turno+' · '+(q.parte||''),fuente:e.fuente}));
-   go(()=>quiz(items,'Examen '+e.anio+' '+e.turno,S.exam,{posKey:'examen:'+e.id}),'Examen '+e.anio)})},'Exámenes oficiales por año','examenes'),
- derogadas:()=>go(derogadas,'Derogadas y anuladas',null),
+   go(()=>quiz(items,'Examen '+e.anio+' '+e.turno,S.exam,{posKey:'examen:'+e.id}),'Examen '+e.anio)})}),'Exámenes oficiales por año','examenes'),
+ derogadas:()=>go(conExtra(derogadas),'Derogadas y anuladas',null),
  simulacro:()=>go(()=>{
   const m=byId();const act=S.simulacroActivo;
   const qsAct=act&&!act.terminado&&act.ids?act.ids.map(id=>m[id]).filter(Boolean):[];
@@ -3481,8 +3551,8 @@ const routes={
    if(S.pos)delete S.pos['aleatorio'];save();
    go(()=>quiz(qs,'Test aleatorio · Temas '+sel.join(', '),S.ans,{aleatorio:true,posKey:'aleatorio'}),'Test aleatorio')}},'Test aleatorio a medida',null),
  estadisticas:()=>go(estadisticasScreen,'Estadísticas y calculadora OPE',null),
- quemirarte:()=>go(queMirarteScreen,'Qué mirarte',null),
- favoritos:()=>go(favoritosScreen,'Favoritos y notas',null),
+ quemirarte:()=>go(conExtra(queMirarteScreen),'Qué mirarte',null),
+ favoritos:()=>go(conExtra(favoritosScreen),'Favoritos y notas',null),
  seguimiento:()=>go(seguimientoScreen,'Seguimiento de estudio','seguimiento'),
  turnos:()=>go(turnosScreen,'Calendario de turnos','turnos'),
  aura:()=>go(auraScreen,'Aura','aura')
@@ -3509,11 +3579,41 @@ function derogadas(){
  }
  draw();
 }
+/* Datos secundarios (exámenes por año, derogadas y anuladas, ~1,3 MB):
+   no hacen falta en la portada, así que no bloquean el arranque. Se
+   precargan en reposo tras pintar y, si Cristobal entra antes en una
+   pantalla que los necesita, conExtra espera a que lleguen. */
+let extraPromise=null;
+function ensureExtra(){
+ if(D.ex&&D.der&&D.anu)return Promise.resolve();
+ if(!extraPromise)extraPromise=(async()=>{
+  for(const [f,k] of [['examenes','ex'],['derogadas-sindicatos','der'],['anuladas-por-tema','anu']]){
+   if(D[k])continue;
+   if(window.__D&&__D[k]){D[k]=__D[k];continue}
+   await new Promise((res,rej)=>{
+    const sc=document.createElement('script');sc.src='data/'+f+'.js';
+    sc.onload=()=>window.__D&&__D[k]?(D[k]=__D[k],res()):rej(new Error('Datos vacíos: '+f));
+    sc.onerror=()=>rej(new Error('No se pudieron cargar los datos: '+f));
+    document.head.appendChild(sc)});
+  }
+ })().catch(e=>{extraPromise=null;throw e});
+ return extraPromise}
+function conExtra(fn){return()=>{
+ if(D.ex&&D.der&&D.anu){fn();return}
+ app.innerHTML='<p class="mut">Cargando…</p>';
+ const cur=stack[stack.length-1];
+ ensureExtra().then(()=>{if(stack[stack.length-1]===cur)fn()})
+ .catch(e=>{if(stack[stack.length-1]===cur)app.innerHTML='<div class="card"><h2>Error cargando datos</h2><p>'+esc(e&&e.message||e)+'</p><p>Vuelve atrás e inténtalo otra vez.</p></div>'})}}
+function precargarExtra(){
+ const go2=()=>{ensureExtra().catch(()=>{})};
+ if(window.requestIdleCallback)requestIdleCallback(go2,{timeout:2500});
+ else setTimeout(go2,900)}
 (async()=>{try{
- if(window.__D&&__D.banco&&__D.ex&&__D.der&&__D.anu&&__D.prev){D=__D}
+ if(window.__D&&__D.banco&&__D.prev){D={banco:__D.banco,prev:__D.prev};
+  if(__D.ex)D.ex=__D.ex;if(__D.der)D.der=__D.der;if(__D.anu)D.anu=__D.anu}
  else{const load=n=>Promise.race([fetch('data/'+n+'.json').then(r=>{if(!r.ok)throw new Error(n+' HTTP '+r.status);return r.json()}),new Promise((_,rej)=>setTimeout(()=>rej(new Error('Tiempo de espera agotado cargando '+n)),15000))]);
- const [banco,ex,der,anu,prev]=await Promise.all(['preguntas','examenes','derogadas-sindicatos','anuladas-por-tema','previsibles'].map(load));
- D={banco,ex,der,anu,prev}}
- if(migrarRapida()||sembrarTurnos())save();stack=[{fn:home,title:'Test Celador Conductor',nav:'inicio'}];render();syncNow();notifAlAbrir();
+ const [banco,prev]=await Promise.all(['preguntas','previsibles'].map(load));
+ D={banco,prev}}
+ if(migrarRapida()||sembrarTurnos())save();stack=[{fn:home,title:'Test Celador Conductor',nav:'inicio'}];render();syncNow();notifAlAbrir();precargarExtra();
 }catch(e){app.innerHTML='<div class="card"><h2>Error cargando datos</h2><p>'+esc(e&&e.message||e)+'</p><p>Cierra y vuelve a abrir la app. Si sigue igual, reinstálala.</p></div>'}})();
 </script></body></html>

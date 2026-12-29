@@ -668,8 +668,36 @@ details.card summary{cursor:pointer;padding:4px 0}
 .switch .pista::after{content:'';position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3);transition:left .2s}
 .switch input:checked+.pista{background:var(--gr)}
 .switch input:checked+.pista::after{left:27px}
+
+/* Cabecera organizada (captura de Cristobal: título «S..» truncado).
+   El título ya no se recorta nunca: se parte en dos líneas si hace falta.
+   En pantallas estrechas «Atrás» es solo la flecha, el logo desaparece
+   cuando hay botón atrás y la sincronización queda como punto de estado
+   (verde sincronizado, parpadeante sincronizando, ámbar pendiente; el
+   texto completo sigue en el título accesible y en Cuenta). En tablet
+   ancha se mantiene la pastilla con texto. */
+header{flex-wrap:nowrap}
+header>*{flex:0 0 auto}
+header h1{flex:1 1 auto;min-width:0;overflow:visible;text-overflow:clip;white-space:normal;line-height:1.15;overflow-wrap:break-word}
+@media (max-width:760px){
+ .syncbadge{width:30px;height:36px;padding:0;justify-content:center;border-radius:12px}
+ .syncbadge .stxt{display:none}
+ .syncbadge .sdot{width:10px;height:10px}
+}
+@media (max-width:599px){
+ header{gap:5px}
+ header.conatras #logo{display:none}
+ header h1{font-size:15.5px}
+ #back{width:38px;height:36px;padding:0;font-size:0;display:flex;align-items:center;justify-content:center}
+ #back::before{content:'\2190';font-size:19px;font-weight:900;line-height:1}
+}
+@media (min-width:600px){
+ header{gap:8px}
+ header h1{font-size:19px}
+ #back{white-space:nowrap}
+}
 </style></head><body>
-<header><img id="logo" src="logo.png" alt="Logotipo"><button id="back" style="display:none">← Atrás</button><h1 id="ttl">Test Celador Conductor</h1><button class="icobtn" id="search" aria-label="Buscar"></button><button class="icobtn" id="dark" aria-label="Modo oscuro"></button><span id="syncBadge" class="syncbadge" role="status" aria-live="polite"><span class="sdot"></span><span class="stxt"></span></span><button class="icobtn" id="profile" aria-label="Cuenta e inicio de sesión"></button></header>
+<header><img id="logo" src="logo.png" alt="Logotipo"><button id="back" style="display:none" aria-label="Atrás">← Atrás</button><h1 id="ttl">Test Celador Conductor</h1><button class="icobtn" id="search" aria-label="Buscar"></button><button class="icobtn" id="dark" aria-label="Modo oscuro"></button><span id="syncBadge" class="syncbadge" role="status" aria-live="polite"><span class="sdot"></span><span class="stxt"></span></span><button class="icobtn" id="profile" aria-label="Cuenta e inicio de sesión"></button></header>
 <main id="app">Cargando preguntas…</main><nav class="bottom" id="bottom"></nav>
 <script src="data/preguntas.js"></script><script src="data/examenes.js"></script><script src="data/derogadas-sindicatos.js"></script><script src="data/anuladas-por-tema.js"></script><script src="data/previsibles.js"></script><script src="sync-config.js"></script>
 <script>
@@ -696,7 +724,7 @@ function wmInvisible(){let bits='';for(const c of wmCode())bits+=parseInt(c,16).
  return '\u2060'+bits.split('').map(b=>b==='1'?'\u200c':'\u200b').join('')+'\u2060'}
 const wmText=t=>esc(t)+wmInvisible();
 const wmAttr=q=>' data-wm="'+wmCode()+'"'+(q&&q.id?' data-wmq="'+esc(q.id)+'"':'');
-const APP_VERSION='1.125';
+const APP_VERSION='1.126';
 const versionLine=()=>'<p class="mut" style="margin-top:4px">Versi\u00f3n de la app: <b>'+APP_VERSION+'</b></p>';
 const wmLine=()=>'<p class="mut" style="margin-top:10px">Marca de agua activa \u00b7\u00b7\u00b7\u00b7\u00b7'+wmCode().slice(-4)+'</p>';
 
@@ -734,7 +762,7 @@ $('#search').innerHTML=ic('search');$('#dark').innerHTML=ic('moon');$('#profile'
 const NAV=[['inicio','home','Inicio'],['temas','book','Temas'],['temario','layers','Temario'],['seguimiento','target','Seguimiento'],['turnos','cal','Turnos'],['examenes','doc','Exámenes'],['aura','spark','Aura']];
 function bottomNav(activa){$('#bottom').innerHTML=NAV.map(n=>`<button data-nav="${n[0]}" class="${n[0]===activa?'on':''}"${n[0]===activa?' aria-current="page"':''}>${ic(n[1])}${n[2]}</button>`).join('');
  $('#bottom').querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{const k=b.dataset.nav;if(k==='inicio'){stack=[stack[0]];history.pushState({},'');render()}else routes[k]()})}
-function render(){const cur=stack[stack.length-1];bottomNav(cur.nav);$('#ttl').textContent=cur.title;const home1=stack.length===1;$('#ttl').style.display=home1?'none':'';$('#logo').style.display=home1?'none':'';$('#back').style.display=stack.length>1?'':'none';app.innerHTML='';document.body.classList.remove('quizfit');app.style.minHeight='';if(typeof pararAudio==='function')pararAudio();cur.fn();if(typeof updateProfileIcon==='function')updateProfileIcon();if(typeof updateSyncBadge==='function')updateSyncBadge();window.scrollTo(0,0)}
+function render(){const cur=stack[stack.length-1];bottomNav(cur.nav);$('#ttl').textContent=cur.title;const home1=stack.length===1;$('#ttl').style.display=home1?'none':'';$('#logo').style.display='';$('#back').style.display=stack.length>1?'':'none';document.querySelector('header').classList.toggle('conatras',stack.length>1);app.innerHTML='';document.body.classList.remove('quizfit');app.style.minHeight='';if(typeof pararAudio==='function')pararAudio();cur.fn();if(typeof updateProfileIcon==='function')updateProfileIcon();if(typeof updateSyncBadge==='function')updateSyncBadge();window.scrollTo(0,0)}
 $('#back').onclick=()=>history.back();
 window.onpopstate=()=>{if(stack.length>1){stack.pop();render()}};
 // Gesto atrás: deslizar desde el borde izquierdo hacia la derecha (iPhone,

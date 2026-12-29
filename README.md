@@ -45,3 +45,4 @@ con la misma web app y datos en `ios/App/App/public`. Para obtener el IPA:
 <!-- Relanzamiento de la compilación del IPA (3): 2026-12-28 -->
 <!-- Relanzamiento de la compilación del IPA (4): 2026-12-28 -->
 <!-- Relanzamiento de la compilación del IPA (5): 2026-12-28 -->
+<!-- Relanzamiento de la compilación del IPA (6): 2026-12-28 -->

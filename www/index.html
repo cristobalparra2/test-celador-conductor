@@ -717,7 +717,23 @@ details.segtema{content-visibility:auto;contain-intrinsic-size:auto 96px}
 .grid2>.card,.auraq,.planmini{content-visibility:auto;contain-intrinsic-size:auto 140px}
 .twrap{-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
 .cara{overscroll-behavior:contain}
-.bottom button{font-size:clamp(8.5px,2.75vw,11px);font-weight:700;color:#43584c;min-height:48px}
+.bottom{padding:5px 4px}
+.bottom button{font-size:clamp(9px,2.9vw,11px);letter-spacing:-.4px;padding:6px 0;margin:0 1px;font-weight:700;color:#43584c;min-height:50px}
+.bottom button svg{width:23px;height:23px}
+.tematabs{margin:0 0 14px}
+.turnocard{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin:14px 0 0;padding:13px 16px;border-radius:18px;font-weight:800}
+.turnocard svg{width:24px;height:24px;flex:0 0 24px}
+.turnocard>span:first-of-type{flex:1}
+.turnocard small{display:block;font-weight:600;color:var(--mut);font-size:13px;margin-top:2px}
+.turnocard .chev{margin-left:auto;font-size:22px;line-height:1}
+.barrarow{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--bd)}
+.barrarow:last-of-type{border-bottom:0}
+.barrarow .bnom{flex:1;font-weight:800;display:flex;align-items:center;gap:9px;min-width:0}
+.barrarow .bnom svg{width:22px;height:22px;flex:0 0 22px;color:var(--grd)}
+.barrarow .bord{display:flex;gap:6px}
+.barrarow .bord button{min-width:44px;min-height:44px;padding:6px 10px;font-weight:900}
+.barrarow .bord button:disabled{opacity:.35}
+.barraaviso{font-weight:800;color:var(--grd);min-height:1.4em}
 body.dark .bottom button{color:var(--mut)}
 .bottom button.on{color:#fff}
 .tabs button{min-height:44px}
@@ -777,13 +793,13 @@ function wmInvisible(){let bits='';for(const c of wmCode())bits+=parseInt(c,16).
  return '\u2060'+bits.split('').map(b=>b==='1'?'\u200c':'\u200b').join('')+'\u2060'}
 const wmText=t=>esc(t)+wmInvisible();
 const wmAttr=q=>' data-wm="'+wmCode()+'"'+(q&&q.id?' data-wmq="'+esc(q.id)+'"':'');
-const APP_VERSION='1.127';
+const APP_VERSION='1.128';
 const versionLine=()=>'<p class="mut" style="margin-top:4px">Versi\u00f3n de la app: <b>'+APP_VERSION+'</b></p>';
 const wmLine=()=>'<p class="mut" style="margin-top:10px">Marca de agua activa \u00b7\u00b7\u00b7\u00b7\u00b7'+wmCode().slice(-4)+'</p>';
 
 let D={}, stack=[];
 let S=JSON.parse(localStorage.getItem('tcc')||'{"ans":{},"prev":{},"exam":{},"sessions":[]}');
-S.pos=S.pos||{};S.estudio=S.estudio||{};S.finales=S.finales||{};S.rapida=S.rapida||{};S.reint=S.reint||{};S.fav=S.fav||{};S.notas=S.notas||{};S.cards=S.cards||{};S.metaSemanal=S.metaSemanal&&S.metaSemanal.n?S.metaSemanal:{n:250,ts:0};S.respuestasOrden=S.respuestasOrden&&(S.respuestasOrden.modo==='aleatorias'||S.respuestasOrden.modo==='fijas')?S.respuestasOrden:{modo:'fijas',ts:0};S.notif=S.notif&&typeof S.notif.on==='boolean'&&/^\d{2}:\d{2}$/.test(S.notif.hora||'')?S.notif:{on:true,hora:'09:00',ts:0};S.plan=S.plan&&typeof S.plan==='object'?S.plan:{turnos:{},clases:{1:'ambas',2:'especifico'},horas:3,dias:{},ts:0};
+S.pos=S.pos||{};S.estudio=S.estudio||{};S.finales=S.finales||{};S.rapida=S.rapida||{};S.reint=S.reint||{};S.fav=S.fav||{};S.notas=S.notas||{};S.cards=S.cards||{};S.metaSemanal=S.metaSemanal&&S.metaSemanal.n?S.metaSemanal:{n:250,ts:0};S.respuestasOrden=S.respuestasOrden&&(S.respuestasOrden.modo==='aleatorias'||S.respuestasOrden.modo==='fijas')?S.respuestasOrden:{modo:'fijas',ts:0};S.notif=S.notif&&typeof S.notif.on==='boolean'&&/^\d{2}:\d{2}$/.test(S.notif.hora||'')?S.notif:{on:true,hora:'09:00',ts:0};S.plan=S.plan&&typeof S.plan==='object'?S.plan:{turnos:{},clases:{1:'ambas',2:'especifico'},horas:3,dias:{},ts:0};S.barra=S.barra&&Array.isArray(S.barra.orden)?S.barra:{orden:['inicio','temas','seguimiento','turnos','aura'],ts:0};
 // Primero siempre en local (síncrono): aunque se cierre la app justo después,
 // la respuesta queda guardada y marcada pendiente hasta que suba.
 const save=()=>{localStorage.setItem('tcc',JSON.stringify(S));if(typeof markDirty==='function')markDirty();if(typeof programarNotifDebounced==='function')programarNotifDebounced()};
@@ -812,12 +828,30 @@ function go(fn,title,nav){const prev=stack[stack.length-1];stack.push({fn,title,
 const IC={home:'<path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/>',book:'<path d="M5 4h13a1 1 0 0 1 1 1v15H6a1 1 0 0 1-1-1z"/><path d="M5 16a1 1 0 0 1 1-1h13"/>',doc:'<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>',clock:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2M9 2h6"/>',target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/>',hist:'<path d="M4 12a8 8 0 1 1 2.3 5.6M4 12V6m0 6h6"/><path d="M12 8v4l3 2"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/>',moon:'<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/>',shuffle:'<path d="M4 6h4l8 12h4m0 0-3-3m3 3-3 3M4 18h4l2.5-3.8M13.5 9.8 16 6h4m0 0-3-3m3 3-3 3"/>',bulb:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 1 3.5 10.9c-.7.5-1 1.2-1 2.1h-5c0-.9-.3-1.6-1-2.1A6 6 0 0 1 12 3z"/>',ban:'<circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/>',play:'<path d="M7 5l12 7-12 7z" fill="currentColor" stroke="none"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>',layers:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',chart:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',star:'<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>',note:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',vol:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>',pause:'<path d="M9 5v14M15 5v14"/>',stop:'<rect x="6" y="6" width="12" height="12" rx="2"/>',spark:'<path d="M12 3l1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',cards:'<rect x="3" y="6" width="13" height="15" rx="2"/><path d="M8 6V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-3M7 11h6M7 15h4"/>'};
 const ic=n=>`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${IC[n]}</svg>`;
 $('#search').innerHTML=ic('search');$('#dark').innerHTML=ic('moon');$('#profile').innerHTML=ic('user');
-const NAV=[['inicio','home','Inicio'],['temas','book','Temas'],['temario','layers','Temario'],['seguimiento','target','Seguimiento'],['turnos','cal','Turnos'],['examenes','doc','Exámenes'],['aura','spark','Aura']];
-let _navBuilt=false;
+// Barra inferior despejada y personalizable (29-12-2026): por defecto 5
+// secciones (Inicio, Temas, Seguimiento, Turnos, Aura; Turnos tiene que
+// estar, pidió Cristobal). En el perfil
+// (icono de arriba) Cristobal elige cuáles van y en qué orden, entre 3 y
+// 5 de las 7 secciones; la elección vive en S.barra={orden,ts} y se
+// sincroniza con su cuenta como el resto de preferencias. Las secciones
+// fuera de la barra siguen a un toque: Temario desde Temas (selector
+// Test/Temario), Exámenes desde Inicio y desde Temas (tarjeta visible),
+// Turnos desde Inicio (tarjeta de turno de hoy) y todas desde el perfil.
+const NAV_ALL=[['inicio','home','Inicio'],['temas','book','Temas'],['temario','layers','Temario'],['seguimiento','target','Seguimiento'],['turnos','cal','Turnos'],['examenes','doc','Exámenes'],['aura','spark','Aura']];
+const NAV_DEF=['inicio','temas','seguimiento','turnos','aura'];
+function barraOrden(){
+ const ids=NAV_ALL.map(n=>n[0]);
+ let o=(S.barra&&Array.isArray(S.barra.orden)?S.barra.orden:[]).filter((x,i,a)=>ids.includes(x)&&a.indexOf(x)===i);
+ if(o.length<3)o=[...NAV_DEF];
+ return o.slice(0,5);
+}
+function barraGuardar(orden){S.barra={orden:orden.slice(0,5),ts:Date.now()};save();bottomNav(stack.length?stack[stack.length-1].nav:null)}
+let _navSig='';
 function bottomNav(activa){const nav=$('#bottom');
- if(!_navBuilt){nav.innerHTML=NAV.map(n=>`<button data-nav="${n[0]}">${ic(n[1])}${n[2]}</button>`).join('');
-  nav.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{const k=b.dataset.nav;if(k==='inicio'){stack=[stack[0]];history.pushState({},'');render()}else routes[k]()});
-  _navBuilt=true}
+ const orden=barraOrden(),sig=orden.join(',');
+ if(sig!==_navSig){_navSig=sig;
+  nav.innerHTML=orden.map(id=>{const n=NAV_ALL.find(x=>x[0]===id);return `<button data-nav="${n[0]}" aria-label="${n[2]}">${ic(n[1])}${n[2]}</button>`}).join('');
+  nav.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{const k=b.dataset.nav;if(k==='inicio'){stack=[stack[0]];history.pushState({},'');render()}else routes[k]()})}
  nav.querySelectorAll('[data-nav]').forEach(b=>{const on=b.dataset.nav===activa;
   if(b.classList.contains('on')!==on)b.classList.toggle('on',on);
   if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
@@ -949,6 +983,9 @@ function home(){
  <button class="primary seguir" id="seguir">${ic('play')}<span>${seg}</span><span class="chev">›</span></button>
  <button class="sesionrapida" id="sesionRapida">${ic('clock')}<span>${sesionAct?'Seguir la sesión rápida de hoy':'Sesión rápida de hoy'}<small>10 preguntas nuevas de tus temas clave · unos 5 minutos</small></span><span class="chev">›</span></button>
  <button class="syncnote" id="syncNote"><span>🔄 ${auth?'Sesión iniciada: tu progreso se sincroniza en tus diferentes dispositivos.':'Iniciando sesión, tu progreso se sincroniza en tus diferentes dispositivos.'}</span><span class="chev">›</span></button></div>
+ ${(()=>{const hoy=new Date(),id=planCfg().turnos[planFecha(hoy)],t=id?planTipo(id):null;
+  const man=new Date(hoy.getFullYear(),hoy.getMonth(),hoy.getDate()+1),idM=planCfg().turnos[planFecha(man)],tM=idM?planTipo(idM):null;
+  return `<button class="card turnocard" id="turnoHoy">${ic('cal')}<span>Tu turno de hoy: ${t?esc(planTipoLabel(id)):'Libre'}<small>${esc(hoy.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'}))} · mañana: ${tM?esc(planTipoLabel(idM)):'Libre'} · toca para abrir tu calendario de turnos</small></span><span class="chev">›</span></button>`})()}
  <div class="stats">
  <div class="card stat"><div class="lab">Respondidas</div><div class="num">${st.total} <small>/ 6.920</small></div>
   <div class="bar"><i style="width:${Math.min(100,st.total/6920*100)}%"></i></div>
@@ -987,9 +1024,12 @@ function home(){
  grupo('Tu progreso',[
  ['estadisticas','chart','Estadísticas y calculadora OPE','Tu nota estimada, calculadora de examen y acierto por tema'],
  ['quemirarte','bulb','Qué mirarte','Tus fallos cruzados con lo que más ha caído en las OPE'],
- ['favoritos','star','Favoritos y notas','Tus preguntas marcadas y tus notas personales']]);
+ ['favoritos','star','Favoritos y notas','Tus preguntas marcadas y tus notas personales'],
+ ['seguimiento','target','Seguimiento de estudio','Cada punto del temario con su check, repaso y confianza'],
+ ['turnos','cal','Calendario de turnos','Tus turnos, resumen de horas y año completo']]);
  app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>routes[b.dataset.go]());
  $('#syncNote').onclick=()=>routes.cuenta();
+ $('#turnoHoy').onclick=()=>routes.turnos();
  $('#sesionRapida').onclick=()=>sesionRapida();
  $('#notaCard').onclick=()=>routes.estadisticas();
  $('#stAcierto').onclick=()=>routes.fallos();$('#stFallos').onclick=()=>routes.fallos();
@@ -1503,7 +1543,7 @@ function markDirty(){
  syncNow();
 }
 function mergeProgress(local,remote){
- const out={ans:{},prev:{},exam:{},rapida:{},sessions:[],last:null,lastTs:0,fav:{},notas:{},cards:{},pos:{},reint:{},estudio:{},finales:{},simulacroActivo:null,aleatorioActivo:null,sesionRapidaActivo:null,metaSemanal:{n:250,ts:0},respuestasOrden:{modo:'fijas',ts:0},notif:{on:true,hora:'09:00',ts:0},plan:{turnos:{},clases:{1:'ambas',2:'especifico'},horas:3,dias:{},ts:0}};
+ const out={ans:{},prev:{},exam:{},rapida:{},sessions:[],last:null,lastTs:0,fav:{},notas:{},cards:{},pos:{},reint:{},estudio:{},finales:{},simulacroActivo:null,aleatorioActivo:null,sesionRapidaActivo:null,metaSemanal:{n:250,ts:0},respuestasOrden:{modo:'fijas',ts:0},barra:{orden:['inicio','temas','seguimiento','turnos','aura'],ts:0},notif:{on:true,hora:'09:00',ts:0},plan:{turnos:{},clases:{1:'ambas',2:'especifico'},horas:3,dias:{},ts:0}};
  for(const k of ['ans','prev','exam','rapida']){
  const a=(local&&local[k])||{},b=(remote&&remote[k])||{};
  for(const id of new Set([...Object.keys(a),...Object.keys(b)])){
@@ -1528,6 +1568,8 @@ function mergeProgress(local,remote){
  out.metaSemanal=!rm?lm||out.metaSemanal:!lm?rm:((rm.ts||0)>(lm.ts||0)?rm:lm);
  const lo=(local&&local.respuestasOrden)||null,ro=(remote&&remote.respuestasOrden)||null;
  out.respuestasOrden=!ro?lo||out.respuestasOrden:!lo?ro:((ro.ts||0)>(lo.ts||0)?ro:lo);
+ const lb=(local&&local.barra)||null,rb=(remote&&remote.barra)||null;
+ out.barra=!rb?lb||out.barra:!lb?rb:((rb.ts||0)>(lb.ts||0)?rb:lb);
  const ln=(local&&local.notif)||null,rn=(remote&&remote.notif)||null;
  out.notif=!rn?ln||out.notif:!ln?rn:((rn.ts||0)>(ln.ts||0)?rn:ln);
  const lp=(local&&local.plan)||null,rp=(remote&&remote.plan)||null;
@@ -1573,7 +1615,7 @@ function aplicarFusion(remote){
  Object.assign(S[k],merged[k]);
  }
  migrarRapida();sembrarTurnos();
- S.sessions=merged.sessions;S.last=merged.last;S.lastTs=merged.lastTs;S.metaSemanal=merged.metaSemanal;S.respuestasOrden=merged.respuestasOrden;S.notif=merged.notif;S.plan=merged.plan;if(typeof programarNotifDebounced==='function')programarNotifDebounced();S.simulacroActivo=merged.simulacroActivo;S.aleatorioActivo=merged.aleatorioActivo;S.sesionRapidaActivo=merged.sesionRapidaActivo;
+ S.sessions=merged.sessions;S.last=merged.last;S.lastTs=merged.lastTs;S.metaSemanal=merged.metaSemanal;S.respuestasOrden=merged.respuestasOrden;S.barra=merged.barra;S.notif=merged.notif;S.plan=merged.plan;if(typeof programarNotifDebounced==='function')programarNotifDebounced();S.simulacroActivo=merged.simulacroActivo;S.aleatorioActivo=merged.aleatorioActivo;S.sesionRapidaActivo=merged.sesionRapidaActivo;
  localStorage.setItem('tcc',JSON.stringify(S));
  return JSON.stringify(S)!==antes;
 }
@@ -1664,9 +1706,47 @@ function updateProfileIcon(){
  if(auth&&auth.user&&auth.user.email){b.innerHTML='<span class="ini">'+esc(auth.user.email.trim().charAt(0).toUpperCase())+'</span><span class="dot"></span>';b.setAttribute('aria-label','Cuenta: '+auth.user.email)}
  else{b.innerHTML=ic('user');b.setAttribute('aria-label','Cuenta e inicio de sesión')}
 }
-function cuentaScreen(){app.innerHTML='<div class="narrow">'+cuentaHtml()+notifHtml()+
+function barraHtml(){
+ const orden=barraOrden();
+ const fila=n=>{const i=orden.indexOf(n[0]),on=i>=0;
+  return `<div class="barrarow"><span class="bnom">${ic(n[1])}${n[2]}${on?' <span class="mut">· '+(i+1)+'ª</span>':''}</span>
+  <span class="bord"><button data-barra-sube="${n[0]}" ${on&&i>0?'':'disabled'} aria-label="Subir ${n[2]} en la barra">↑</button><button data-barra-baja="${n[0]}" ${on&&i<orden.length-1?'':'disabled'} aria-label="Bajar ${n[2]} en la barra">↓</button></span>
+  <label class="switch"><input type="checkbox" data-barra="${n[0]}" ${on?'checked':''} aria-label="${n[2]} en la barra inferior"><span class="pista"></span></label></div>`};
+ return `<div class="card"><h2>Barra inferior</h2>
+ <p>Elige qué secciones van abajo y en qué orden, con las flechas. Entre 3 y 5, para que no se apriete. Se guarda en tu cuenta y se sincroniza en tus dispositivos. Las que quites siguen accesibles: el Temario desde Temas, los Exámenes desde Inicio y desde Temas, los Turnos desde Inicio y todas desde aquí abajo.</p>
+ ${NAV_ALL.map(fila).join('')}
+ <p class="barraaviso" id="barraAviso" role="status" aria-live="polite">${orden.length} de 5 en la barra</p>
+ <div class="nav"><button id="barraDefecto">Volver a la de siempre (Inicio, Temas, Seguimiento, Turnos, Aura)</button></div>
+ <h3 style="margin-top:16px">Todas las secciones</h3>
+ <div class="nav" style="flex-wrap:wrap">${NAV_ALL.map(n=>`<button data-seccion="${n[0]}">${n[2]}</button>`).join('')}</div></div>`;
+}
+function bindBarra(){
+ const aviso=()=>$('#barraAviso');
+ app.querySelectorAll('[data-barra]').forEach(c=>c.onchange=()=>{
+  const orden=barraOrden(),id=c.dataset.barra;
+  if(c.checked){
+   if(orden.length>=5){c.checked=false;if(aviso())aviso().textContent='La barra ya tiene 5 secciones, el máximo para que no se apriete. Quita una antes de añadir otra.';return}
+   orden.push(id);
+  }else{
+   if(orden.length<=3){c.checked=true;if(aviso())aviso().textContent='La barra necesita al menos 3 secciones. Añade otra antes de quitar esta.';return}
+   orden.splice(orden.indexOf(id),1);
+  }
+  barraGuardar(orden);cuentaScreen();
+  if(aviso())aviso().textContent='Guardado: '+barraOrden().length+' de 5 en la barra.';
+ });
+ const mover=(id,d)=>{const orden=barraOrden(),i=orden.indexOf(id),j=i+d;
+  if(i<0||j<0||j>=orden.length)return;
+  [orden[i],orden[j]]=[orden[j],orden[i]];barraGuardar(orden);cuentaScreen()};
+ app.querySelectorAll('[data-barra-sube]').forEach(b=>b.onclick=()=>mover(b.dataset.barraSube,-1));
+ app.querySelectorAll('[data-barra-baja]').forEach(b=>b.onclick=()=>mover(b.dataset.barraBaja,1));
+ const bd=$('#barraDefecto');if(bd)bd.onclick=()=>{barraGuardar([...NAV_DEF]);cuentaScreen()};
+ app.querySelectorAll('[data-seccion]').forEach(b=>b.onclick=()=>{
+  const k=b.dataset.seccion;
+  if(k==='inicio'){stack=[stack[0]];history.pushState({},'');render()}else routes[k]()});
+}
+function cuentaScreen(){app.innerHTML='<div class="narrow">'+cuentaHtml()+barraHtml()+notifHtml()+
  `<div class="card"><h2>Respuestas</h2><p>En <b>fijas</b> las opciones salen en su orden original. En <b>aleatorias</b> se mezclan en cada pregunta y las letras cambian de sitio, para que no te aprendas la letra. La respuesta correcta es la misma.</p>${ordenHtml()}</div>`+
- '</div>';bindCuenta();bindNotif();bindOrden(cuentaScreen)}
+ '</div>';bindCuenta();bindBarra();bindNotif();bindOrden(cuentaScreen)}
 function cuentaHtml(){
  if(!syncConfigured())return `<div class="card"><h2>Cuenta y sincronización</h2>
  <p>Falta conectar el servidor gratuito (Supabase) para compartir tu progreso entre el iPhone y el Android. Mientras tanto, todo se guarda en este dispositivo como hasta ahora.</p>${wmLine()}${versionLine()}</div>`;
@@ -1827,8 +1907,9 @@ function temarioList(){
  loadTemario().then(temas=>{
  const grupo=(nom,arr)=>`<details open><summary>${nom}</summary><div class="grid2">`+arr.map(t=>
   {const h=t.apartados.filter(a=>segHecho(a.id)).length;return `<button class="row" data-tem="${t.tema}"><span><b>Tema ${t.tema}. ${esc(t.titulo)}</b><br><span class="mut">${t.apartados.length} apartados${h?' · ✓ '+h+' estudiados':''}</span></span><span class="pill ${h===t.apartados.length?'done':h?'doing':''}">${h}/${t.apartados.length}</span></button>`}).join('')+'</div></details>';
- app.innerHTML=`<input type="search" id="tq" placeholder="Buscar en los 29 temas del temario…"><div id="tres"></div>`+
+ app.innerHTML='<div class="tabs tematabs"><button id="aTest" aria-pressed="false">Test</button><button class="on" aria-pressed="true">Temario</button></div>'+`<input type="search" id="tq" placeholder="Buscar en los 29 temas del temario…"><div id="tres"></div>`+
   grupo('Temario común',temas.filter(t=>t.tema<=10))+grupo('Temario específico',temas.filter(t=>t.tema>10));
+ const at=$('#aTest');if(at)at.onclick=()=>routes.temas();
  const abrir=(t,q)=>go(()=>lector(t,q),'Tema '+t.tema+' · Temario');
  app.querySelectorAll('[data-tem]').forEach(b=>b.onclick=()=>abrir(temas.find(t=>t.tema==b.dataset.tem)));
  const inp=$('#tq'),res=$('#tres');
@@ -3497,7 +3578,9 @@ const routes={
  cuenta:()=>go(cuentaScreen,'Cuenta y sincronización',null),
  buscar:()=>go(buscarScreen,'Buscador global',null),
  tarjetas:()=>go(tarjetasScreen,'Tarjetas de datos clave',null),
- temas:()=>go(()=>temaList('banco',S.ans,t=>go(()=>bloques(t,S.ans,'Tema '+t.tema),'Tema '+t.tema)),'Test por temas','temas'),
+ temas:()=>go(()=>{temaList('banco',S.ans,t=>go(()=>bloques(t,S.ans,'Tema '+t.tema),'Tema '+t.tema));
+  app.insertAdjacentHTML('afterbegin','<div class="tabs tematabs"><button class="on" aria-pressed="true">Test</button><button id="aTemario" aria-pressed="false">Temario</button></div><button class="card turnocard" id="aExamenes" style="margin:0 0 14px">'+ic('doc')+'<span>Exámenes oficiales por año<small>13 exámenes completos, 1.648 preguntas · toca para abrirlos</small></span><span class="chev">›</span></button>');
+  $('#aTemario').onclick=()=>routes.temario();$('#aExamenes').onclick=()=>routes.examenes()},'Test por temas','temas'),
  temario:()=>go(temarioList,'Temario por temas','temario'),
  previsibles:()=>go(()=>{app.innerHTML='<div class="panel warn"><b>Preguntas inventadas</b> al estilo de las oficiales, mirando lo que ha caído en las convocatorias. No son oficiales.</div><div id="pl"></div>';
   const keep=app.innerHTML;temaList('prev',S.prev,t=>go(()=>bloques(t,S.prev,'Previsibles · Tema '+t.tema),'Previsibles · Tema '+t.tema));app.insertAdjacentHTML('afterbegin',keep.split('<div id="pl">')[0])},'Preguntas previsibles',null),

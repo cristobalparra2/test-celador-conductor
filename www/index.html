@@ -615,6 +615,36 @@ details.auraexpl{scroll-margin-top:calc(72px + env(safe-area-inset-top,0px))}
 .segfinal button{width:100%;font-weight:900;padding:12px;margin-top:8px}
 .segfinal.grande{margin:16px 0;padding:16px}
 .segfinal .ult{font-weight:800}
+/* Plan diario inteligente con Aura */
+.planhero h2{margin:6px 0}
+.plantarea{display:flex;gap:12px;align-items:flex-start}
+.plantarea.hecha{opacity:.72}
+.plantarea.hecha h3{text-decoration:line-through}
+.planmain{flex:1;min-width:0}
+.planmain h3{margin:2px 0 6px;font-size:17px;line-height:1.35}
+.planrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--bd)}
+.planrow:last-child{border-bottom:0}
+.planrow select{font:inherit;font-weight:700;padding:9px 10px;border:1px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--tx);max-width:58%}
+details.card summary{cursor:pointer;padding:4px 0}
+.plancalhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0}
+.plancalhead select,.plancalhead input{font:inherit;font-weight:700;padding:9px 10px;border:1px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--tx)}
+.plancalhead .mes{flex:1;text-align:center;font-weight:900;font-size:18px;text-transform:capitalize}
+.plancal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.plancal .cab{text-align:center;font-weight:900;color:var(--mut);font-size:13px;padding:4px 0}
+.plandia{min-height:58px;border-radius:12px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;box-shadow:none;color:var(--tx);background:var(--card)}
+.plandia b{font-size:16px;line-height:1}
+.plandia .tip{font-size:11px;font-weight:900;line-height:1.1;text-align:center;word-break:break-word}
+.plandia.hoy{outline:3px solid var(--gr);outline-offset:1px}
+.plandia.sel{outline:3px solid var(--tx);outline-offset:1px}
+.plandia.vacio{visibility:hidden}
+.planpaleta{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.plantipo{border-radius:999px;padding:9px 14px;font-weight:900;color:#17301f;box-shadow:none;border:2px solid transparent}
+.plantipo.on{border-color:var(--tx)}
+.plantipo.borrar{background:var(--card);color:var(--red);border-color:var(--bd)}
+.planadd{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.planadd input[type=text]{flex:1;min-width:140px;font:inherit;padding:10px;border:1px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--tx)}
+.planadd select{font:inherit;font-weight:700;padding:10px;border:1px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--tx)}
+.planadd input[type=color]{width:52px;height:44px;border:1px solid var(--bd);border-radius:12px;background:var(--bg);padding:4px}
 /* Notificación diaria de repaso (perfil) */
 .notifrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0}
 .notifrow input[type=time]{font:inherit;font-weight:800;padding:9px 12px;border:1px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--tx)}
@@ -652,13 +682,13 @@ function wmInvisible(){let bits='';for(const c of wmCode())bits+=parseInt(c,16).
  return '\u2060'+bits.split('').map(b=>b==='1'?'\u200c':'\u200b').join('')+'\u2060'}
 const wmText=t=>esc(t)+wmInvisible();
 const wmAttr=q=>' data-wm="'+wmCode()+'"'+(q&&q.id?' data-wmq="'+esc(q.id)+'"':'');
-const APP_VERSION='1.122';
+const APP_VERSION='1.123';
 const versionLine=()=>'<p class="mut" style="margin-top:4px">Versi\u00f3n de la app: <b>'+APP_VERSION+'</b></p>';
 const wmLine=()=>'<p class="mut" style="margin-top:10px">Marca de agua activa \u00b7\u00b7\u00b7\u00b7\u00b7'+wmCode().slice(-4)+'</p>';
 
 let D={}, stack=[];
 let S=JSON.parse(localStorage.getItem('tcc')||'{"ans":{},"prev":{},"exam":{},"sessions":[]}');
-S.pos=S.pos||{};S.estudio=S.estudio||{};S.finales=S.finales||{};S.rapida=S.rapida||{};S.reint=S.reint||{};S.fav=S.fav||{};S.notas=S.notas||{};S.cards=S.cards||{};S.metaSemanal=S.metaSemanal&&S.metaSemanal.n?S.metaSemanal:{n:250,ts:0};S.respuestasOrden=S.respuestasOrden&&(S.respuestasOrden.modo==='aleatorias'||S.respuestasOrden.modo==='fijas')?S.respuestasOrden:{modo:'fijas',ts:0};S.notif=S.notif&&typeof S.notif.on==='boolean'&&/^\d{2}:\d{2}$/.test(S.notif.hora||'')?S.notif:{on:true,hora:'09:00',ts:0};
+S.pos=S.pos||{};S.estudio=S.estudio||{};S.finales=S.finales||{};S.rapida=S.rapida||{};S.reint=S.reint||{};S.fav=S.fav||{};S.notas=S.notas||{};S.cards=S.cards||{};S.metaSemanal=S.metaSemanal&&S.metaSemanal.n?S.metaSemanal:{n:250,ts:0};S.respuestasOrden=S.respuestasOrden&&(S.respuestasOrden.modo==='aleatorias'||S.respuestasOrden.modo==='fijas')?S.respuestasOrden:{modo:'fijas',ts:0};S.notif=S.notif&&typeof S.notif.on==='boolean'&&/^\d{2}:\d{2}$/.test(S.notif.hora||'')?S.notif:{on:true,hora:'09:00',ts:0};S.plan=S.plan&&typeof S.plan==='object'?S.plan:{turnos:{},clases:{1:'ambas',2:'especifico'},horas:3,dias:{},ts:0};
 // Primero siempre en local (síncrono): aunque se cierre la app justo después,
 // la respuesta queda guardada y marcada pendiente hasta que suba.
 const save=()=>{localStorage.setItem('tcc',JSON.stringify(S));if(typeof markDirty==='function')markDirty();if(typeof programarNotifDebounced==='function')programarNotifDebounced()};
@@ -814,6 +844,7 @@ function home(){
  <p class="sub">6.920 preguntas practicables en 29 temas, de tu banco de 6.961. Bloques de 25 con corrección inmediata, simulacro de 75 y refuerzo de fallos. Tu progreso y tus fallos son solo tuyos.</p>
  <button class="primary seguir" id="seguir">${ic('play')}<span>${seg}</span><span class="chev">›</span></button>
  <button class="sesionrapida" id="sesionRapida">${ic('clock')}<span>${sesionAct?'Seguir la sesión rápida de hoy':'Sesión rápida de hoy'}<small>10 preguntas nuevas de tus temas clave · unos 5 minutos · independiente de Temas</small></span><span class="chev">›</span></button>
+ <button class="sesionrapida" id="planHoy">${ic('spark')}<span>✨ Aura te organiza hoy<small id="planHoyTxt">Tu bloque de hoy según turnos, clases, repasos y fallos</small></span><span class="chev">›</span></button>
  <button class="syncnote" id="syncNote"><span>🔄 ${auth?'Sesión iniciada: tu progreso se sincroniza en tus diferentes dispositivos.':'Iniciando sesión, tu progreso se sincroniza en tus diferentes dispositivos.'}</span><span class="chev">›</span></button></div>
  <div class="stats">
  <div class="card stat"><div class="lab">Respondidas</div><div class="num">${st.total} <small>/ 6.920</small></div>
@@ -851,12 +882,17 @@ function home(){
  ['aleatorio','shuffle','Test aleatorio a medida','Elige temas y número de preguntas'],
  ['fallos','target','Refuerzo de fallos',st.fails.length?st.fails.length+' fallos pendientes':'Sin fallos pendientes']])+
  grupo('Tu progreso',[
+ ['plan','spark','✨ Plan de hoy con Aura','Aura te organiza el día según turnos, clases, seguimiento, fallos y peso en examen'],
  ['seguimiento','target','Seguimiento de estudio',(Object.values(S.estudio||{}).filter(x=>x&&x.ok).length?Object.values(S.estudio).filter(x=>x&&x.ok).length+' apartados estudiados · ':'')+'Índice de cada punto de los 29 temas con check, fecha, repaso pendiente y examen final por tema, común, específico y completo'],
  ['estadisticas','chart','Estadísticas y calculadora OPE','Tu nota estimada, calculadora de examen y acierto por tema'],
  ['quemirarte','bulb','Qué mirarte','Tus fallos cruzados con lo que más ha caído en las OPE'],
  ['favoritos','star','Favoritos y notas','Tus preguntas marcadas y tus notas personales']]);
  app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>routes[b.dataset.go]());
  $('#syncNote').onclick=()=>routes.cuenta();
+ $('#planHoy').onclick=()=>routes.plan();
+ loadTemario().then(temas=>{const el=$('#planHoyTxt');if(!el)return;const pl=auraPlan(temas);planSnapshot(pl);
+  const pend=pl.tareas.filter(t=>!t.hecha);
+  el.textContent=pl.cap.titulo+' · '+(pend.length?pend[0].titulo:'todo hecho hoy 🎉')+' · '+pl.hechasN+'/'+pl.tareas.length+' hecho'}).catch(()=>{});
  $('#sesionRapida').onclick=()=>sesionRapida();
  $('#notaCard').onclick=()=>routes.estadisticas();
  $('#stAcierto').onclick=()=>routes.fallos();$('#stFallos').onclick=()=>routes.fallos();
@@ -1370,7 +1406,7 @@ function markDirty(){
  syncNow();
 }
 function mergeProgress(local,remote){
- const out={ans:{},prev:{},exam:{},rapida:{},sessions:[],last:null,lastTs:0,fav:{},notas:{},cards:{},pos:{},reint:{},estudio:{},finales:{},simulacroActivo:null,aleatorioActivo:null,sesionRapidaActivo:null,metaSemanal:{n:250,ts:0},respuestasOrden:{modo:'fijas',ts:0},notif:{on:true,hora:'09:00',ts:0}};
+ const out={ans:{},prev:{},exam:{},rapida:{},sessions:[],last:null,lastTs:0,fav:{},notas:{},cards:{},pos:{},reint:{},estudio:{},finales:{},simulacroActivo:null,aleatorioActivo:null,sesionRapidaActivo:null,metaSemanal:{n:250,ts:0},respuestasOrden:{modo:'fijas',ts:0},notif:{on:true,hora:'09:00',ts:0},plan:{turnos:{},clases:{1:'ambas',2:'especifico'},horas:3,dias:{},ts:0}};
  for(const k of ['ans','prev','exam','rapida']){
  const a=(local&&local[k])||{},b=(remote&&remote[k])||{};
  for(const id of new Set([...Object.keys(a),...Object.keys(b)])){
@@ -1397,6 +1433,8 @@ function mergeProgress(local,remote){
  out.respuestasOrden=!ro?lo||out.respuestasOrden:!lo?ro:((ro.ts||0)>(lo.ts||0)?ro:lo);
  const ln=(local&&local.notif)||null,rn=(remote&&remote.notif)||null;
  out.notif=!rn?ln||out.notif:!ln?rn:((rn.ts||0)>(ln.ts||0)?rn:ln);
+ const lp=(local&&local.plan)||null,rp=(remote&&remote.plan)||null;
+ out.plan=!rp?lp||out.plan:!lp?rp:((rp.ts||0)>(lp.ts||0)?rp:lp);
  for(const k of ['simulacroActivo','aleatorioActivo','sesionRapidaActivo']){
  const x=(local&&local[k])||null,y=(remote&&remote[k])||null;
  out[k]=!y?x:!x?y:((y.ts||0)>(x.ts||0)?y:x);
@@ -1437,7 +1475,7 @@ function aplicarFusion(remote){
  for(const id of Object.keys(S[k]))if(!(id in merged[k]))delete S[k][id];
  Object.assign(S[k],merged[k]);
  }
- S.sessions=merged.sessions;S.last=merged.last;S.lastTs=merged.lastTs;S.metaSemanal=merged.metaSemanal;S.respuestasOrden=merged.respuestasOrden;S.notif=merged.notif;if(typeof programarNotifDebounced==='function')programarNotifDebounced();S.simulacroActivo=merged.simulacroActivo;S.aleatorioActivo=merged.aleatorioActivo;S.sesionRapidaActivo=merged.sesionRapidaActivo;
+ S.sessions=merged.sessions;S.last=merged.last;S.lastTs=merged.lastTs;S.metaSemanal=merged.metaSemanal;S.respuestasOrden=merged.respuestasOrden;S.notif=merged.notif;S.plan=merged.plan;if(typeof programarNotifDebounced==='function')programarNotifDebounced();S.simulacroActivo=merged.simulacroActivo;S.aleatorioActivo=merged.aleatorioActivo;S.sesionRapidaActivo=merged.sesionRapidaActivo;
  localStorage.setItem('tcc',JSON.stringify(S));
  return JSON.stringify(S)!==antes;
 }
@@ -1587,6 +1625,8 @@ async function notifTexto(){
   const flojos=todos.filter(x=>segHecho(x.a.id)&&segDe(x.a.id).conf==='flojo'&&!segRepaso(x.a.id));
   if(repasos.length)partes.push(repasos.length+(repasos.length===1?' repaso pendiente':' repasos pendientes')+' (empieza por Tema '+repasos[0].t.tema+': '+repasos[0].a.titulo+')');
   if(flojos.length)partes.push(flojos.length+(flojos.length===1?' punto flojo':' puntos flojos'));
+  try{const pl=auraPlan(temas);const pend=pl.tareas.filter(t=>!t.hecha&&t.tipo!=='clase');
+   if(pend.length)partes.unshift('✨ Plan de hoy: '+pend[0].titulo)}catch(e){}
   const siguiente=todos.find(x=>!segHecho(x.a.id));
   if(siguiente)partes.push('Siguiente punto: Tema '+siguiente.t.tema+' · '+siguiente.a.titulo);
   else if(!repasos.length)partes.push('Temario completo: toca examen final completo');
@@ -1941,6 +1981,7 @@ function seguimientoScreen(){
     ${siguiente?'<br>Siguiente sin estudiar: Tema '+siguiente.t.tema+' · '+esc(siguiente.a.titulo)+'.':'<br>🎉 Temario completo: los 29 temas estudiados.'}</p>
     <p class="mut" style="margin-top:6px">Toca el círculo para marcar estudiado y el título para desplegar el temario de ese punto aquí mismo, con tu confianza, nota y tiempo. Al final de cada tema tienes su examen final, y al final del temario común, del específico y de todos los temas, los suyos. Se guarda con fecha y se sincroniza en tus dispositivos iniciando sesión.</p>
    </div>
+   <button class="primary" data-seg-plan style="width:100%;margin-bottom:10px">✨ Aura te organiza hoy según este seguimiento</button>
    <input type="search" id="segQ" placeholder="Buscar un punto… (ej.: tacógrafo, excedencia, artículo 43)" value="${esc(busca)}">
    <div class="tabs" style="margin:10px 0;flex-wrap:wrap">
     ${[['todos','Todos'],['pendientes','Sin estudiar'],['estudiados','Estudiados'],['repaso','🔁 Repaso ('+repasos.length+')'],['flojos','🟠 Flojos ('+flojos.length+')']].map(f=>`<button data-seg-filtro="${f[0]}" class="${filtro===f[0]?'on':''}">${f[1]}</button>`).join('')}
@@ -1963,6 +2004,7 @@ function seguimientoScreen(){
    inp.oninput=()=>{busca=inp.value.trim().toLowerCase();const pos=inp.selectionStart;guardarAbiertos();draw();
     const n=$('#segQ');n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}};
    const redraw=()=>{guardarAbiertos();draw();window.scrollTo(0,scrollY)};
+   const bp=app.querySelector('[data-seg-plan]');if(bp)bp.onclick=()=>routes.plan();
    app.querySelectorAll('[data-seg-filtro]').forEach(b=>b.onclick=()=>{filtro=b.dataset.segFiltro;guardarAbiertos();draw()});
    app.querySelectorAll('[data-seg-check]').forEach(b=>b.onclick=()=>{segMarcar(b.dataset.segCheck,!segHecho(b.dataset.segCheck));redraw()});
    app.querySelectorAll('[data-seg-punto]').forEach(b=>b.onclick=()=>{
@@ -3118,7 +3160,7 @@ function auraScreen(){
  app.innerHTML=`<div class="card qmhero aurahead"><span class="ailab">✨ Respuesta generada con IA</span>
  <h2>✨ Aura</h2>
  <p>Pregúntame lo que quieras, como se lo preguntarías a una persona: entiendo plazos, artículos, cifras, siglas y hasta dos o tres preguntas a la vez, y recuerdo de qué estábamos hablando. Busco en tu temario, tus tarjetas y tus test, aquí dentro y sin internet, y te cito el fragmento tal cual. En las preguntas relacionadas te explico por qué la correcta lo es y por qué las incorrectas no. Si no lo encuentro, te lo digo: no me lo invento.</p>
- <div class="aurachips">${['¿Qué dice el artículo 43 de la Constitución?','¿Cada cuánto se pasa la ITV de una ambulancia?','¿Qué funciones tiene el celador conductor?','Diferencia entre excedencia voluntaria y forzosa'].map(e=>`<button data-aura-ej="${esc(e)}">${esc(e)}</button>`).join('')}</div></div>
+ <div class="aurachips"><button data-aura-plan>✨ ¿Qué me veo hoy? Organízame el día</button>${['¿Qué dice el artículo 43 de la Constitución?','¿Cada cuánto se pasa la ITV de una ambulancia?','¿Qué funciones tiene el celador conductor?','Diferencia entre excedencia voluntaria y forzosa'].map(e=>`<button data-aura-ej="${esc(e)}">${esc(e)}</button>`).join('')}</div></div>
  <div id="auraChat"></div>
  <form id="auraForm" class="auraform"><textarea id="auraIn" rows="2" placeholder="Pregúntale a Aura… (ej.: plazo para recurrir, tacógrafo, RCP)" aria-label="Pregunta para Aura"></textarea><button class="primary" id="auraSend" type="submit">Preguntar</button></form>`;
  const chat=$('#auraChat'),inp=$('#auraIn');
@@ -3154,7 +3196,294 @@ function auraScreen(){
  $('#auraForm').onsubmit=e=>{e.preventDefault();const v=inp.value;inp.value='';preguntar(v)};
  inp.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#auraForm').requestSubmit()}};
  app.querySelectorAll('[data-aura-ej]').forEach(b=>b.onclick=()=>preguntar(b.dataset.auraEj));
+ const bplan=app.querySelector('[data-aura-plan]');if(bplan)bplan.onclick=()=>routes.plan();
 }
+
+/*PLAN-START*/
+// ===== Plan diario inteligente con Aura (29-12-2026) =====
+// Aura organiza el día: cruza tus turnos y clases (editables), el
+// seguimiento de estudio (repasos pendientes, flojos y siguiente punto),
+// tus fallos pendientes y el peso histórico de cada tema en las OPE, y te
+// propone el bloque de hoy con enlaces directos a leer, test y repaso.
+// Día libre: bloque largo. Turno de día/mañana/tarde/noche: sesión corta.
+// Después de una noche: solo repaso ligero. La clase cuenta como estudio.
+// Lo que no hagas hoy pasa a mañana sin doblar: el plan se recalcula cada
+// día desde tu progreso real, nunca acumula deuda.
+// Estado en S.plan={turnos:{fecha:tipo},clases:{diaSemana:tipo},horas,
+// dias:{fecha:{tareas,hechas}},ts}; se sincroniza con la cuenta (gana el
+// cambio más reciente, como la notificación diaria).
+function planFecha(d){d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function planCfg(){
+ if(!S.plan||typeof S.plan!=='object')S.plan={};
+ const p=S.plan;
+ if(!p.turnos||typeof p.turnos!=='object')p.turnos={};
+ if(!p.clases||typeof p.clases!=='object')p.clases={1:'ambas',2:'especifico'};
+ if(!p.dias||typeof p.dias!=='object')p.dias={};
+ if(!(p.horas>=1&&p.horas<=6))p.horas=3;
+ if(!Array.isArray(p.tiposCustom))p.tiposCustom=[];
+ return p;
+}
+// Tipos de día como en su calendario de turnos, cada uno con su color.
+// carga: cómo lo usa Aura para organizar el estudio (libre/corto/ligero/
+// noche/descanso). Se pueden añadir tipos personalizados con su color.
+const PLAN_TIPOS=[
+ {id:'M',label:'M',desc:'Mañana',color:'#f7d154',carga:'corto',mins:75},
+ {id:'T',label:'T',desc:'Tarde',color:'#f4a7c3',carga:'corto',mins:75},
+ {id:'N',label:'N',desc:'Noche',color:'#39c2b8',carga:'noche',mins:45},
+ {id:'MT',label:'M/T',desc:'Mañana y tarde',color:'#b79ced',carga:'ligero',mins:45},
+ {id:'libre',label:'Libre',desc:'Libre',color:'#a8e063',carga:'libre'},
+ {id:'cumple',label:'Cumple',desc:'Cumpleaños',color:'#8fd0f2',carga:'libre'},
+ {id:'vac',label:'Vac',desc:'Vacaciones',color:'#ffb59e',carga:'libre'},
+ {id:'D2',label:'D2',desc:'D2 (12H) NOCHE',color:'#f2994a',carga:'noche',mins:45},
+ {id:'D1',label:'D1',desc:'D1 (12H) DÍA',color:'#8e6cc8',carga:'corto',mins:60},
+ {id:'F',label:'F',desc:'F',color:'#2fbfa5',carga:'libre'},
+ {id:'TN',label:'T/N',desc:'Tarde y noche',color:'#4a90d9',carga:'noche',mins:30}
+];
+const PLAN_LEGACY={dia:'D1',manana:'M',tarde:'T',noche:'N'};
+function planTipos(){return[...PLAN_TIPOS,...planCfg().tiposCustom]}
+function planTipo(id){
+ id=PLAN_LEGACY[id]||id;
+ return planTipos().find(t=>t.id===id)||PLAN_TIPOS.find(t=>t.id==='libre');
+}
+const planTipoLabel=id=>{const t=planTipo(id);return t.desc===t.label?t.label:t.label+' · '+t.desc};
+const PLAN_CLASES={ninguna:'Sin clase',comun:'Común 11:15–13:15',especifico:'Específico 16:00–17:30',ambas:'Común + específico'};
+const planClaseMins=c=>c==='ambas'?210:c==='comun'?120:c==='especifico'?90:0;
+function planCapacidad(fecha){
+ const p=planCfg(),iso=planFecha(fecha);
+ const ayer=new Date(fecha);ayer.setDate(ayer.getDate()-1);
+ const turno=p.turnos[iso]||'libre',turnoAyer=p.turnos[planFecha(ayer)]||'libre';
+ const td=planTipo(turno),tdAyer=planTipo(turnoAyer);
+ const clase=p.clases[fecha.getDay()]||'ninguna',claseMins=planClaseMins(clase);
+ let tipo,mins,titulo,motivo;
+ if(tdAyer.carga==='noche'&&td.carga!=='noche'){tipo='recuperacion';mins=30;titulo='Día de recuperación';motivo='Anoche trabajaste ('+planTipoLabel(turnoAyer)+'): hoy solo repaso ligero, sin tema nuevo y sin culpa.'}
+ else if(td.carga==='noche'){tipo='ligero';mins=td.mins||45;titulo='Antes de la noche';motivo='Hoy tienes '+planTipoLabel(turno)+': sesión corta y ligera antes del turno.'}
+ else if(td.carga==='descanso'){tipo='recuperacion';mins=20;titulo='Día de descanso';motivo='Hoy es '+planTipoLabel(turno)+': solo un repaso muy ligero si te apetece.'}
+ else if(td.carga==='ligero'){tipo='ligero';mins=td.mins||45;titulo='Día cargado';motivo='Hoy tienes '+planTipoLabel(turno)+': bloque ligero, lo importante y a descansar.'}
+ else if(td.carga==='corto'){tipo='corto';mins=td.mins||75;titulo='Día de turno';motivo='Hoy tienes '+planTipoLabel(turno)+': bloque corto que encaja con el turno.'}
+ else if(claseMins){tipo='clase';mins=clase==='ambas'?75:105;titulo='Día de clase';motivo='La clase de hoy ('+PLAN_CLASES[clase].toLowerCase()+') ya cuenta como estudio: Aura te pone solo el repaso y el test de lo visto.'}
+ else{tipo='largo';mins=Math.round(p.horas*60);titulo=turno==='vac'?'Vacaciones':turno==='cumple'?'Cumpleaños':'Día libre';
+  motivo=(turno==='vac'?'Estás de vacaciones':turno==='cumple'?'Hoy es Cumple':'Día libre sin clase')+': bloque largo de tema nuevo más test, a tu ritmo de '+String(p.horas).replace('.',',')+' h. Si hoy toca descansar, mañana Aura lo recalcula sin doblar.'}
+ if(claseMins&&td.carga!=='libre')motivo+=' Y tienes clase ('+PLAN_CLASES[clase].toLowerCase()+'), que también cuenta como estudio.';
+ return{iso,turno,turnoLabel:planTipoLabel(turno),color:td.color,clase,claseMins,tipo,mins,titulo,motivo};
+}
+function planTemaPrincipal(temas){
+ const pesos=pesoHistorico(),ult=respuestasBanco();
+ let mejor=null;
+ for(const t of temas){
+  const total=t.apartados.length,hechos=t.apartados.filter(a=>segHecho(a.id)).length;
+  if(hechos>=total)continue;
+  const bt=D.banco?D.banco.temas.find(x=>x.tema===t.tema):null;
+  const qs=bt?bt.preguntas.filter(q=>!q.defectuosa):[];
+  const resp=qs.filter(q=>ult[q.id]),ok=resp.filter(q=>ult[q.id].ok).length;
+  const fallos=resp.length-ok;
+  const pct=resp.length?ok/resp.length:null;
+  const peso=pesos[t.tema]?pesos[t.tema].peso:0;
+  const enCurso=hechos>0&&hechos<total;
+  // Manda el peso en examen, con empujón si el tema está empezado (no
+  // dispersarse) y si es donde más fallas.
+  const score=peso*(0.45+0.55*(1-hechos/total))*(enCurso?1.35:1)+(pct!=null?peso*(1-pct)*0.7:0)+Math.min(fallos,20)*0.08;
+  if(!mejor||score>mejor.score)mejor={t,score,peso,hechos,total,fallos,pct,enCurso,
+   siguientes:t.apartados.filter(a=>!segHecho(a.id))};
+ }
+ return mejor;
+}
+function auraPlan(temas,fecha){
+ fecha=fecha||new Date();
+ const cap=planCapacidad(fecha),p=planCfg();
+ const todos=temas.flatMap(t=>t.apartados.map(a=>({t,a})));
+ const repasos=todos.filter(x=>segRepaso(x.a.id))
+  .sort((x,y)=>((segDe(y.a.id).conf==='flojo')-(segDe(x.a.id).conf==='flojo'))||((segDe(x.a.id).fecha||0)-(segDe(y.a.id).fecha||0)));
+ const flojos=todos.filter(x=>segHecho(x.a.id)&&segDe(x.a.id).conf==='flojo'&&!segRepaso(x.a.id));
+ const fallos=D.banco?stats().fails.length:0;
+ const principal=planTemaPrincipal(temas);
+ const tareas=[];
+ if(cap.claseMins)tareas.push({id:'clase',tipo:'clase',mins:cap.claseMins,icono:'🎓',
+  titulo:'Clase: '+PLAN_CLASES[cap.clase],detalle:'Cuenta como estudio. Al salir, marca en el seguimiento los puntos que hayáis visto.',act:'seguimiento',actTxt:'Abrir seguimiento'});
+ const nRep=cap.tipo==='largo'?3:cap.mins>=75?2:1;
+ if(repasos.length){
+  const sel=repasos.slice(0,nRep);
+  tareas.push({id:'repaso:'+sel.map(x=>x.a.id).join(','),tipo:'repaso',mins:15*sel.length,icono:'🔁',
+   titulo:'Repasar '+sel.length+(sel.length===1?' punto pendiente':' puntos pendientes'),
+   detalle:sel.map(x=>'Tema '+x.t.tema+' · '+x.a.titulo+(segDe(x.a.id).conf==='flojo'?' (flojo)':'')).join(' · ')+
+    (repasos.length>sel.length?' · quedan '+(repasos.length-sel.length)+' para los próximos días, sin doblar':''),
+   act:'leer:'+sel[0].t.tema+':'+sel[0].a.id,actTxt:'📖 Leer el primero'});
+ }else if(flojos.length&&cap.tipo!=='recuperacion'){
+  tareas.push({id:'flojo:'+flojos[0].a.id,tipo:'repaso',mins:15,icono:'🟠',
+   titulo:'Reforzar un punto flojo',detalle:'Tema '+flojos[0].t.tema+' · '+flojos[0].a.titulo,
+   act:'leer:'+flojos[0].t.tema+':'+flojos[0].a.id,actTxt:'📖 Leerlo'});
+ }
+ if(fallos&&cap.tipo!=='recuperacion'){
+  const n=Math.min(fallos,cap.tipo==='largo'?25:10);
+  tareas.push({id:'fallos',tipo:'fallos',mins:Math.round(n*1.2),icono:'🎯',
+   titulo:'Repasar '+n+(n===1?' fallo pendiente':' fallos pendientes'),
+   detalle:'De tus '+fallos+' fallos pendientes, los de hoy. Al acertarlos desde ahí salen de la lista.',
+   act:'fallos',actTxt:'🎯 Repasar fallos'});
+ }
+ if(principal&&cap.tipo!=='recuperacion'){
+  const nAp=cap.tipo==='largo'?4:cap.mins>=100?3:cap.mins>=60?2:1;
+  const sel=principal.siguientes.slice(0,nAp);
+  tareas.push({id:'nuevo:'+sel.map(a=>a.id).join(','),tipo:'nuevo',mins:20*sel.length,icono:'📖',
+   titulo:(principal.enCurso?'Seguir con el Tema ':'Empezar el Tema ')+principal.t.tema+': '+sel.length+(sel.length===1?' punto nuevo':' puntos nuevos'),
+   detalle:sel.map(a=>a.titulo).join(' · ')+' — Tema '+principal.t.tema+' ('+principal.t.titulo+') pesa un '+
+    principal.peso.toFixed(1).replace('.',',')+' % en los exámenes y llevas '+principal.hechos+'/'+principal.total+' puntos'+
+    (principal.pct!=null?', con un '+Math.round(principal.pct*100)+' % de acierto':'')+'.',
+   act:'leer:'+principal.t.tema+':'+sel[0].id,actTxt:'📖 Leer el primero'});
+  const bt=D.banco?D.banco.temas.find(x=>x.tema===principal.t.tema):null;
+  if(bt){
+   const qs=bt.preguntas.filter(q=>!q.defectuosa);
+   let bloque=0;for(let i=0;i<qs.length;i+=25){if(qs.slice(i,i+25).some(q=>!S.ans[q.id])){bloque=i/25;break}bloque=i/25}
+   const nTest=cap.tipo==='largo'?25:10;
+   tareas.push({id:'test:'+principal.t.tema+':'+bloque,tipo:'test',mins:Math.round(nTest*1.2),icono:'✏️',
+    titulo:'Test del Tema '+principal.t.tema+' · Bloque '+(bloque+1),
+    detalle:(cap.tipo==='largo'?'Bloque completo de 25':'Las primeras '+nTest+' del bloque')+' con corrección inmediata, para fijar lo de hoy.',
+    act:'bloque:'+principal.t.tema+':'+bloque,actTxt:'✏️ Hacer el test'});
+  }
+ }
+ if(cap.tipo==='recuperacion'||cap.tipo==='ligero'){
+  tareas.push({id:'tarjetas',tipo:'tarjetas',mins:10,icono:'🃏',
+   titulo:'Tarjetas de datos clave, 10 minutos',detalle:'Artículos, plazos y cifras sin esfuerzo. Y a descansar.',
+   act:'tarjetas',actTxt:'🃏 Ver tarjetas'});
+ }
+ if(!tareas.length)tareas.push({id:'final',tipo:'test',mins:60,icono:'🏁',
+  titulo:'Examen final completo',detalle:'Temario y repasos al día: toca simulacro de 75 como el oficial.',
+  act:'seguimiento',actTxt:'🏁 Ir al examen final'});
+ const dia=p.dias[cap.iso]||{},hechas=dia.hechas||{};
+ tareas.forEach(t=>t.hecha=!!hechas[t.id]);
+ // Lo de ayer sin hacer: pasa a hoy recalculado, sin doblar ni acumular.
+ const ayer=new Date(fecha);ayer.setDate(ayer.getDate()-1);
+ const diaAyer=p.dias[planFecha(ayer)]||{};
+ const ayerPend=(diaAyer.tareas||[]).filter(t=>!(diaAyer.hechas||{})[t.id]);
+ return{cap,tareas,principal,repasos:repasos.length,flojos:flojos.length,fallos,
+  minsTotal:tareas.reduce((n,t)=>n+t.mins,0),ayerPend:ayerPend.length,
+  hechasN:tareas.filter(t=>t.hecha).length};
+}
+function planSnapshot(plan){
+ const p=planCfg(),iso=plan.cap.iso;
+ const tareas=plan.tareas.map(t=>({id:t.id,titulo:t.titulo}));
+ const prev=p.dias[iso]||{};
+ if(JSON.stringify(prev.tareas||[])===JSON.stringify(tareas))return;
+ p.dias[iso]={tareas,hechas:prev.hechas||{},ts:Date.now()};p.ts=Date.now();save();
+}
+function planAccion(act,temas){
+ if(!act)return;
+ const[que,a,b]=act.split(':');
+ if(que==='leer'){const t=temas.find(x=>x.tema===+a);if(t)go(()=>{lector(t);setTimeout(()=>{const el=document.getElementById(b);if(el)el.scrollIntoView({block:'start'})},90)},'Tema '+t.tema+' · Temario','temario')}
+ else if(que==='bloque'){const bt=D.banco.temas.find(x=>x.tema===+a);if(!bt)return;
+  const qs=bt.preguntas.filter(q=>!q.defectuosa).slice((+b)*25,(+b)*25+25);
+  go(()=>quiz(qs,'Tema '+bt.tema+' · Bloque '+(+b+1),S.ans,{seguir:{tema:bt.tema,bloque:+b,prev:false}}),'Tema '+bt.tema+' · Bloque '+(+b+1),'temas')}
+ else if(routes[act])routes[act]();
+}
+function planScreen(){
+ app.innerHTML='<p class="mut">Aura está organizando tu día…</p>';
+ loadTemario().then(temas=>{
+  let mesVista=new Date();mesVista.setDate(1);
+  let diaSel=planFecha(new Date());
+  const draw=()=>{
+   const p=planCfg(),hoy=new Date(),plan=auraPlan(temas,hoy);planSnapshot(plan);
+   const cap=plan.cap;
+   const fechaTxt=hoy.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});
+   const semana=[...Array(7)].map((_,i)=>{const d=new Date(hoy);d.setDate(d.getDate()+i);return d});
+   const diasSem=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+   const ordenClases=[1,2,3,4,5,6,0];
+   app.innerHTML=`<div class="card planhero">
+    <span class="ailab">✨ Plan generado con IA · Aura</span>
+    <h2>✨ Aura te organiza hoy</h2>
+    <p class="sub" style="text-transform:capitalize">${esc(fechaTxt)} · ${esc(cap.titulo)}${cap.turno!=='libre'?' · '+esc(cap.turnoLabel):''}${cap.claseMins?' · Clase '+esc(PLAN_CLASES[cap.clase].toLowerCase()):''}</p>
+    <p>${esc(cap.motivo)}</p>
+    <p class="mut">Bloque de hoy: unas ${plan.minsTotal>=60?Math.floor(plan.minsTotal/60)+' h'+(plan.minsTotal%60?' '+(plan.minsTotal%60)+' min':''):plan.minsTotal+' min'} en total${cap.claseMins?' (clase incluida)':''} · ${plan.hechasN}/${plan.tareas.length} hecho.
+    ${plan.ayerPend?'Ayer quedaron '+plan.ayerPend+' cosas sin hacer: pasan a hoy recalculadas, <b>sin doblar</b> y sin acumular deuda.':''}</p>
+    <div class="bar"><i style="width:${plan.tareas.length?Math.round(plan.hechasN/plan.tareas.length*100):0}%"></i></div>
+   </div>
+   ${plan.tareas.map((t,i)=>`<div class="card plantarea${t.hecha?' hecha':''}">
+     <button class="segcheck${t.hecha?' on':''}" data-plan-check="${esc(t.id)}" aria-label="${t.hecha?'Desmarcar':'Marcar hecha'}: ${esc(t.titulo)}" aria-pressed="${t.hecha}">✓</button>
+     <div class="planmain"><h3>${t.icono} ${i+1}. ${esc(t.titulo)} <span class="pill">${t.mins} min</span></h3>
+     <p>${esc(t.detalle)}</p>
+     <div class="nav"><button class="primary" data-plan-act="${esc(t.act)}">${esc(t.actTxt)}</button></div></div>
+   </div>`).join('')}
+   <p class="mut">Aura decide el orden así: primero los repasos que vencen y tus fallos, y el tema nuevo por lo que más ha caído en las OPE cruzado con lo que llevas estudiado y donde fallas. Si hoy no llegas a todo, mañana lo recalcula sin doblarte el trabajo.</p>
+   <details class="card"><summary><b>📅 Tu semana de un vistazo</b></summary>
+    ${semana.map(d=>{const c=planCapacidad(d);return `<div class="planrow"><span style="text-transform:capitalize"><b>${esc(d.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'short'}))}</b><br><span class="mut">${esc(c.turnoLabel)}${c.claseMins?' · Clase '+esc(PLAN_CLASES[c.clase].toLowerCase()):''}</span></span><span class="pill ${c.tipo==='largo'?'done':c.tipo==='recuperacion'?'':'doing'}">${esc(c.titulo)}</span></div>`}).join('')}
+   </details>
+   <div class="card"><h2>📅 Calendario de turnos</h2>
+    <p class="mut">Toca un día y luego su tipo, como en tu calendario. Todos los meses y años que quieras; Aura usa el tipo de día para organizar tu estudio y se sincroniza en tus dispositivos.</p>
+    <div class="plancalhead">
+     <button data-plan-mes="-1" aria-label="Mes anterior">‹</button>
+     <span class="mes">${esc(mesVista.toLocaleDateString('es-ES',{month:'long',year:'numeric'}))}</span>
+     <button data-plan-mes="1" aria-label="Mes siguiente">›</button>
+    </div>
+    <div class="plancalhead">
+     <select data-plan-mes-sel aria-label="Mes">${[...Array(12)].map((_,m)=>`<option value="${m}"${mesVista.getMonth()===m?' selected':''}>${esc(new Date(2026,m,1).toLocaleDateString('es-ES',{month:'long'}))}</option>`).join('')}</select>
+     <select data-plan-ano-sel aria-label="Año">${[...Array(11)].map((_,i)=>{const a=hoy.getFullYear()-2+i;return `<option value="${a}"${mesVista.getFullYear()===a?' selected':''}>${a}</option>`}).join('')}</select>
+     <button data-plan-hoy>Hoy</button>
+    </div>
+    <div class="plancal">${['L','M','X','J','V','S','D'].map(d=>`<span class="cab">${d}</span>`).join('')}
+    ${(()=>{const ano=mesVista.getFullYear(),mes=mesVista.getMonth();
+      const primero=new Date(ano,mes,1),diasMes=new Date(ano,mes+1,0).getDate();
+      const hueco=(primero.getDay()+6)%7;let out='';
+      for(let i=0;i<hueco;i++)out+='<span class="plandia vacio"></span>';
+      for(let d=1;d<=diasMes;d++){const fecha=new Date(ano,mes,d),iso=planFecha(fecha);
+       const tipoId=p.turnos[iso],td=tipoId?planTipo(tipoId):null;
+       out+=`<button class="plandia${iso===planFecha(hoy)?' hoy':''}${iso===diaSel?' sel':''}" data-plan-dia="${iso}" ${td?`style="background:${td.color};color:#17301f"`:''} aria-label="${iso}${td?' '+esc(planTipoLabel(tipoId)):''}"><b>${d}</b>${td?`<span class="tip">${esc(td.label)}</span>`:''}</button>`}
+      return out})()}
+    </div>
+    <p style="margin-top:12px"><b>Día elegido:</b> <span style="text-transform:capitalize">${esc(new Date(diaSel+'T12:00:00').toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}</span>${p.turnos[diaSel]?' · '+esc(planTipoLabel(p.turnos[diaSel])):' · sin marcar (Libre)'}</p>
+    <div class="planpaleta">
+     ${planTipos().map(t=>`<button class="plantipo${p.turnos[diaSel]===t.id?' on':''}" data-plan-tipo="${esc(t.id)}" style="background:${esc(t.color)}" title="${esc(t.desc)}">${esc(t.label)}</button>`).join('')}
+     <button class="plantipo borrar" data-plan-borrar>Borrar</button>
+    </div>
+    <h3>Añadir otra opción de día</h3>
+    <div class="planadd">
+     <input type="text" id="planNuevoNombre" placeholder="Nombre (ej.: Guardia, Curso…)" maxlength="24">
+     <select id="planNuevoCarga" aria-label="Cómo lo trata Aura">
+      <option value="libre">Como día libre</option><option value="corto">Turno corto</option>
+      <option value="ligero">Día cargado</option><option value="noche">Noche (al día siguiente, recuperación)</option>
+      <option value="descanso">Descanso</option></select>
+     <input type="color" id="planNuevoColor" value="#ffd6a5" aria-label="Color">
+     <button class="primary" id="planNuevoAdd">Añadir</button>
+    </div>
+    ${p.tiposCustom.length?`<div class="planpaleta">${p.tiposCustom.map(t=>`<span class="plantipo" style="background:${esc(t.color)}">${esc(t.label)} <button data-plan-del-tipo="${esc(t.id)}" aria-label="Quitar ${esc(t.label)}" style="background:none;border:0;box-shadow:none;font-weight:900;padding:0 0 0 6px">✕</button></span>`).join('')}</div>`:''}
+   </div>
+   <details class="card"><summary><b>🎓 Tus clases y horas (editable)</b></summary>
+    <p class="mut">Tus clases de cada semana y tus horas en día libre. Aura reorganiza el plan al momento.</p>
+    <h3>Clases de cada semana</h3>
+    ${ordenClases.map(dia=>`<div class="planrow"><span>${diasSem[dia]}</span>
+     <select data-plan-clase="${dia}" aria-label="Clase del ${diasSem[dia]}">${Object.entries(PLAN_CLASES).map(([k,v])=>`<option value="${k}"${(p.clases[dia]||'ninguna')===k?' selected':''}>${v}</option>`).join('')}</select></div>`).join('')}
+    <div class="planrow"><span>Horas en día libre</span>
+     <select data-plan-horas aria-label="Horas de estudio en día libre">${[2,2.5,3,3.5,4].map(h=>`<option value="${h}"${p.horas===h?' selected':''}>${String(h).replace('.',',')} h</option>`).join('')}</select></div>
+   </details>`;
+   app.querySelectorAll('[data-plan-check]').forEach(b=>b.onclick=()=>{
+    const iso=plan.cap.iso;if(!p.dias[iso])p.dias[iso]={tareas:[],hechas:{}};
+    if(!p.dias[iso].hechas)p.dias[iso].hechas={};
+    if(p.dias[iso].hechas[b.dataset.planCheck])delete p.dias[iso].hechas[b.dataset.planCheck];
+    else p.dias[iso].hechas[b.dataset.planCheck]=Date.now();
+    p.dias[iso].ts=Date.now();p.ts=Date.now();save();draw()});
+   app.querySelectorAll('[data-plan-act]').forEach(b=>b.onclick=()=>planAccion(b.dataset.planAct,temas));
+   app.querySelectorAll('[data-plan-dia]').forEach(b=>b.onclick=()=>{diaSel=b.dataset.planDia;draw()});
+   app.querySelectorAll('[data-plan-tipo]').forEach(b=>b.onclick=()=>{p.turnos[diaSel]=b.dataset.planTipo;p.ts=Date.now();save();draw()});
+   const bb=app.querySelector('[data-plan-borrar]');if(bb)bb.onclick=()=>{delete p.turnos[diaSel];p.ts=Date.now();save();draw()};
+   app.querySelectorAll('[data-plan-mes]').forEach(b=>b.onclick=()=>{mesVista.setMonth(mesVista.getMonth()+(+b.dataset.planMes));draw()});
+   const ms=app.querySelector('[data-plan-mes-sel]');if(ms)ms.onchange=()=>{mesVista.setMonth(+ms.value);draw()};
+   const as=app.querySelector('[data-plan-ano-sel]');if(as)as.onchange=()=>{mesVista.setFullYear(+as.value);draw()};
+   const bh=app.querySelector('[data-plan-hoy]');if(bh)bh.onclick=()=>{mesVista=new Date();mesVista.setDate(1);diaSel=planFecha(new Date());draw()};
+   const bAdd=app.querySelector('#planNuevoAdd');if(bAdd)bAdd.onclick=()=>{
+    const nombre=(app.querySelector('#planNuevoNombre').value||'').trim();if(!nombre)return;
+    const carga=app.querySelector('#planNuevoCarga').value;
+    const color=app.querySelector('#planNuevoColor').value||'#ffd6a5';
+    const id='custom-'+Date.now().toString(36);
+    p.tiposCustom.push({id,label:nombre,desc:nombre,color,carga,mins:carga==='corto'?75:carga==='noche'?45:45});
+    p.turnos[diaSel]=id;p.ts=Date.now();save();draw()};
+   app.querySelectorAll('[data-plan-del-tipo]').forEach(b=>b.onclick=()=>{
+    if(!confirm('¿Quitar esta opción de día? Los días marcados con ella quedarán como Libre.'))return;
+    p.tiposCustom=p.tiposCustom.filter(t=>t.id!==b.dataset.planDelTipo);
+    for(const k in p.turnos)if(p.turnos[k]===b.dataset.planDelTipo)delete p.turnos[k];
+    p.ts=Date.now();save();draw()});
+   app.querySelectorAll('[data-plan-clase]').forEach(s=>s.onchange=()=>{p.clases[s.dataset.planClase]=s.value;p.ts=Date.now();save();draw()});
+   const hs=app.querySelector('[data-plan-horas]');if(hs)hs.onchange=()=>{p.horas=+hs.value;p.ts=Date.now();save();draw()};
+  };
+  draw();
+ }).catch(e=>{app.innerHTML='<div class="card"><h2>Error cargando el plan</h2><p>'+esc(e&&e.message||e)+'</p></div>'});
+}
+/*PLAN-END*/
 
 const routes={
  cuenta:()=>go(cuentaScreen,'Cuenta y sincronización',null),
@@ -3217,6 +3546,7 @@ const routes={
  quemirarte:()=>go(queMirarteScreen,'Qué mirarte',null),
  favoritos:()=>go(favoritosScreen,'Favoritos y notas',null),
  seguimiento:()=>go(seguimientoScreen,'Seguimiento de estudio',null),
+ plan:()=>go(planScreen,'Plan de hoy con Aura',null),
  aura:()=>go(auraScreen,'Aura','aura')
 };
 function derogadas(){

@@ -765,10 +765,14 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,s
  button{border:1px solid ButtonText}
  .bottom button.on{outline:2px solid Highlight;outline-offset:-2px}
 }
+/* Optimización 1.129: en listas largas el navegador no pinta ni mide lo
+   que queda fuera de pantalla hasta que se acerca al hacer scroll. */
+.card,details.segtema,.segrow,.row{content-visibility:auto;contain-intrinsic-size:auto 72px}
+details.segtema{contain-intrinsic-size:auto 96px}
 </style></head><body>
 <header><img id="logo" src="logo.png" alt="Logotipo" width="38" height="38" decoding="async"><button id="back" style="display:none" aria-label="Atrás">← Atrás</button><h1 id="ttl">Test Celador Conductor</h1><button class="icobtn" id="search" aria-label="Buscar"></button><button class="icobtn" id="dark" aria-label="Modo oscuro"></button><span id="syncBadge" class="syncbadge" role="status" aria-live="polite"><span class="sdot"></span><span class="stxt"></span></span><button class="icobtn" id="profile" aria-label="Cuenta e inicio de sesión"></button></header>
 <main id="app">Cargando preguntas…</main><nav class="bottom" id="bottom"></nav>
-<script src="data/preguntas.js"></script><script src="data/previsibles.js"></script><script src="sync-config.js"></script>
+<script src="data/preguntas.js"></script><script src="sync-config.js"></script>
 <script>
 const $=s=>document.querySelector(s), app=$('#app');
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -3597,8 +3601,8 @@ const routes={
   app.insertAdjacentHTML('afterbegin','<div class="tabs tematabs"><button class="on" aria-pressed="true">Test</button><button id="aTemario" aria-pressed="false">Temario</button></div><button class="card turnocard" id="aExamenes" style="margin:0 0 14px">'+ic('doc')+'<span>Exámenes oficiales por año<small>13 exámenes completos, 1.648 preguntas · toca para abrirlos</small></span><span class="chev">›</span></button>');
   $('#aTemario').onclick=()=>routes.temario();$('#aExamenes').onclick=()=>routes.examenes()},'Test por temas','temas'),
  temario:()=>goRoot(temarioList,'Temario por temas','temario'),
- previsibles:()=>go(()=>{app.innerHTML='<div class="panel warn"><b>Preguntas inventadas</b> al estilo de las oficiales, mirando lo que ha caído en las convocatorias. No son oficiales.</div><div id="pl"></div>';
-  const keep=app.innerHTML;temaList('prev',S.prev,t=>go(()=>bloques(t,S.prev,'Previsibles · Tema '+t.tema),'Previsibles · Tema '+t.tema));app.insertAdjacentHTML('afterbegin',keep.split('<div id="pl">')[0])},'Preguntas previsibles',null),
+ previsibles:()=>go(conPrev(()=>{app.innerHTML='<div class="panel warn"><b>Preguntas inventadas</b> al estilo de las oficiales, mirando lo que ha caído en las convocatorias. No son oficiales.</div><div id="pl"></div>';
+  const keep=app.innerHTML;temaList('prev',S.prev,t=>go(()=>bloques(t,S.prev,'Previsibles · Tema '+t.tema),'Previsibles · Tema '+t.tema));app.insertAdjacentHTML('afterbegin',keep.split('<div id="pl">')[0])}),'Preguntas previsibles',null),
  examenes:()=>goRoot(conExtra(()=>{app.innerHTML='<div class="examgrid">'+D.ex.examenes.map((e,i)=>{const resp=e.preguntas.filter(q=>S.exam[e.id+'-'+q.numero]).length;const tot=e.preguntas.length;
   const clase=resp===tot&&tot?'done':resp?'doing':'';
   const etiqueta=clase==='done'?'<span class="estado done">✓ Completado</span>':clase==='doing'?`<span class="estado doing">▶ Seguir · ${resp}/${tot}</span>`:'<span class="estado todo">Sin empezar</span>';
@@ -3703,15 +3707,40 @@ function conExtra(fn){return()=>{
  ensureExtra().then(()=>{if(stack[stack.length-1]===cur)fn()})
  .catch(e=>{if(stack[stack.length-1]===cur)app.innerHTML='<div class="card"><h2>Error cargando datos</h2><p>'+esc(e&&e.message||e)+'</p><p>Vuelve atrás e inténtalo otra vez.</p></div>'})}}
 function precargarExtra(){
- const go2=()=>{ensureExtra().catch(()=>{})};
+ const go2=()=>{ensureExtra().catch(()=>{});ensurePrev().catch(()=>{});
+  // Índices del buscador y de preguntas listos en reposo: la primera
+  // búsqueda no paga la construcción del índice al teclear.
+  try{practicables();byId();
+   if(!buscarScreen._idx)buscarScreen._idx=practicables().map(q=>({q,n:norm(q.enunciado+' '+Object.values(q.opciones||{}).join(' '))}))}catch(e){}};
  if(window.requestIdleCallback)requestIdleCallback(go2,{timeout:2500});
  else setTimeout(go2,900)}
+/* Previsibles (1.078 inventadas, ~766 KB): tampoco bloquean el arranque
+   (1.129). Se precargan en reposo tras pintar Inicio y la pantalla que
+   las necesita espera a que lleguen con conPrev. */
+let prevPromise=null;
+function ensurePrev(){
+ if(D.prev)return Promise.resolve();
+ if(!prevPromise)prevPromise=(async()=>{
+  if(window.__D&&__D.prev){D.prev=__D.prev;return}
+  await new Promise((res,rej)=>{
+   const sc=document.createElement('script');sc.src='data/previsibles.js';
+   sc.onload=()=>window.__D&&__D.prev?(D.prev=__D.prev,res()):rej(new Error('Datos vacíos: previsibles'));
+   sc.onerror=()=>rej(new Error('No se pudieron cargar las previsibles'));
+   document.head.appendChild(sc)});
+ })().catch(e=>{prevPromise=null;throw e});
+ return prevPromise}
+function conPrev(fn){return()=>{
+ if(D.prev){fn();return}
+ app.innerHTML='<p class="mut">Cargando…</p>';
+ const cur=stack[stack.length-1];
+ ensurePrev().then(()=>{if(stack[stack.length-1]===cur)fn()})
+ .catch(e=>{if(stack[stack.length-1]===cur)app.innerHTML='<div class="card"><h2>Error cargando datos</h2><p>'+esc(e&&e.message||e)+'</p><p>Vuelve atrás e inténtalo otra vez.</p></div>'})}}
 (async()=>{try{
- if(window.__D&&__D.banco&&__D.prev){D={banco:__D.banco,prev:__D.prev};
+ if(window.__D&&__D.banco){D={banco:__D.banco};
+  if(__D.prev)D.prev=__D.prev;
   if(__D.ex)D.ex=__D.ex;if(__D.der)D.der=__D.der;if(__D.anu)D.anu=__D.anu}
  else{const load=n=>Promise.race([fetch('data/'+n+'.json').then(r=>{if(!r.ok)throw new Error(n+' HTTP '+r.status);return r.json()}),new Promise((_,rej)=>setTimeout(()=>rej(new Error('Tiempo de espera agotado cargando '+n)),15000))]);
- const [banco,prev]=await Promise.all(['preguntas','previsibles'].map(load));
- D={banco,prev}}
+ D={banco:await load('preguntas')}}
  if(migrarRapida()||sembrarTurnos())save();stack=[{fn:home,title:'Test Celador Conductor',nav:'inicio'}];render();syncNow();notifAlAbrir();precargarExtra();
 }catch(e){app.innerHTML='<div class="card"><h2>Error cargando datos</h2><p>'+esc(e&&e.message||e)+'</p><p>Cierra y vuelve a abrir la app. Si sigue igual, reinstálala.</p></div>'}})();
 </script></body></html>

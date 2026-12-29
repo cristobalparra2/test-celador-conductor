@@ -645,6 +645,20 @@ details.card summary{cursor:pointer;padding:4px 0}
 .planadd input[type=text]{flex:1;min-width:140px;font:inherit;padding:10px;border:1px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--tx)}
 .planadd select{font:inherit;font-weight:700;padding:10px;border:1px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--tx)}
 .planadd input[type=color]{width:52px;height:44px;border:1px solid var(--bd);border-radius:12px;background:var(--bg);padding:4px}
+.planresrow{display:grid;grid-template-columns:1fr auto auto auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--bd)}
+.planresrow:last-child{border-bottom:0}
+.planresrow .chip{display:inline-block;width:16px;height:16px;border-radius:5px;margin-right:8px;vertical-align:-3px;border:1px solid rgba(0,0,0,.15)}
+.planresrow input{width:64px;font:inherit;font-weight:700;padding:7px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);text-align:center}
+.planrescab{font-weight:900;color:var(--mut);font-size:13px}
+.planglobal{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.planglobal .g{flex:1;min-width:110px;background:var(--grbg,#e7f5ec);border:1px solid var(--gr);border-radius:14px;padding:12px;text-align:center}
+.planglobal .g b{display:block;font-size:22px}
+.planano{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-top:10px}
+.planmini{border:1px solid var(--bd);border-radius:14px;padding:10px;background:var(--card);text-align:left;box-shadow:none;width:100%}
+.planmini h4{margin:0 0 8px;text-transform:capitalize;font-size:15px}
+.planminigrid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.planminidia{aspect-ratio:1;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;background:var(--bg);color:var(--mut);padding:0;box-shadow:none;border:0}
+.planminidia.hoy{outline:2px solid var(--gr)}
 /* Notificación diaria de repaso (perfil) */
 .notifrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0}
 .notifrow input[type=time]{font:inherit;font-weight:800;padding:9px 12px;border:1px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--tx)}
@@ -682,7 +696,7 @@ function wmInvisible(){let bits='';for(const c of wmCode())bits+=parseInt(c,16).
  return '\u2060'+bits.split('').map(b=>b==='1'?'\u200c':'\u200b').join('')+'\u2060'}
 const wmText=t=>esc(t)+wmInvisible();
 const wmAttr=q=>' data-wm="'+wmCode()+'"'+(q&&q.id?' data-wmq="'+esc(q.id)+'"':'');
-const APP_VERSION='1.123';
+const APP_VERSION='1.124';
 const versionLine=()=>'<p class="mut" style="margin-top:4px">Versi\u00f3n de la app: <b>'+APP_VERSION+'</b></p>';
 const wmLine=()=>'<p class="mut" style="margin-top:10px">Marca de agua activa \u00b7\u00b7\u00b7\u00b7\u00b7'+wmCode().slice(-4)+'</p>';
 
@@ -3221,23 +3235,24 @@ function planCfg(){
  if(!p.dias||typeof p.dias!=='object')p.dias={};
  if(!(p.horas>=1&&p.horas<=6))p.horas=3;
  if(!Array.isArray(p.tiposCustom))p.tiposCustom=[];
+ if(!p.horasTipo||typeof p.horasTipo!=='object')p.horasTipo={};
  return p;
 }
 // Tipos de día como en su calendario de turnos, cada uno con su color.
 // carga: cómo lo usa Aura para organizar el estudio (libre/corto/ligero/
 // noche/descanso). Se pueden añadir tipos personalizados con su color.
 const PLAN_TIPOS=[
- {id:'M',label:'M',desc:'Mañana',color:'#f7d154',carga:'corto',mins:75},
- {id:'T',label:'T',desc:'Tarde',color:'#f4a7c3',carga:'corto',mins:75},
- {id:'N',label:'N',desc:'Noche',color:'#39c2b8',carga:'noche',mins:45},
- {id:'MT',label:'M/T',desc:'Mañana y tarde',color:'#b79ced',carga:'ligero',mins:45},
+ {id:'M',label:'M',desc:'Mañana',color:'#f7d154',carga:'corto',mins:75,horas:7},
+ {id:'T',label:'T',desc:'Tarde',color:'#f4a7c3',carga:'corto',mins:75,horas:7},
+ {id:'N',label:'N',desc:'Noche',color:'#39c2b8',carga:'noche',mins:45,horas:10},
+ {id:'MT',label:'M/T',desc:'Mañana y tarde',color:'#b79ced',carga:'ligero',mins:45,horas:14},
  {id:'libre',label:'Libre',desc:'Libre',color:'#a8e063',carga:'libre'},
  {id:'cumple',label:'Cumple',desc:'Cumpleaños',color:'#8fd0f2',carga:'libre'},
  {id:'vac',label:'Vac',desc:'Vacaciones',color:'#ffb59e',carga:'libre'},
- {id:'D2',label:'D2',desc:'D2 (12H) NOCHE',color:'#f2994a',carga:'noche',mins:45},
- {id:'D1',label:'D1',desc:'D1 (12H) DÍA',color:'#8e6cc8',carga:'corto',mins:60},
+ {id:'D2',label:'D2',desc:'D2 (12H) NOCHE',color:'#f2994a',carga:'noche',mins:45,horas:12},
+ {id:'D1',label:'D1',desc:'D1 (12H) DÍA',color:'#8e6cc8',carga:'corto',mins:60,horas:12},
  {id:'F',label:'F',desc:'F',color:'#2fbfa5',carga:'libre'},
- {id:'TN',label:'T/N',desc:'Tarde y noche',color:'#4a90d9',carga:'noche',mins:30}
+ {id:'TN',label:'T/N',desc:'Tarde y noche',color:'#4a90d9',carga:'noche',mins:30,horas:17}
 ];
 const PLAN_LEGACY={dia:'D1',manana:'M',tarde:'T',noche:'N'};
 function planTipos(){return[...PLAN_TIPOS,...planCfg().tiposCustom]}
@@ -3246,6 +3261,19 @@ function planTipo(id){
  return planTipos().find(t=>t.id===id)||PLAN_TIPOS.find(t=>t.id==='libre');
 }
 const planTipoLabel=id=>{const t=planTipo(id);return t.desc===t.label?t.label:t.label+' · '+t.desc};
+function planHorasTipo(t){const p=planCfg();const v=p.horasTipo[t.id];return v!=null&&v!==''?+v:(t.horas||0)}
+function planResumen(desde,hasta){
+ const p=planCfg(),conteo={};let dias=0,marcados=0;
+ const d=new Date(desde+'T12:00:00'),fin=new Date(hasta+'T12:00:00');
+ while(d<=fin){dias++;const id=p.turnos[planFecha(d)];
+  if(id){marcados++;const t=planTipo(id);conteo[t.id]=(conteo[t.id]||0)+1}
+  d.setDate(d.getDate()+1)}
+ const filas=planTipos().filter(t=>conteo[t.id]).map(t=>({t,n:conteo[t.id],horasDia:planHorasTipo(t),tiempo:conteo[t.id]*planHorasTipo(t)}))
+  .sort((a,b)=>b.n-a.n);
+ return{filas,dias,marcados,sinMarcar:dias-marcados,
+  totalHoras:filas.reduce((n,x)=>n+x.tiempo,0),
+  diasTrabajo:filas.filter(x=>x.horasDia>0).reduce((n,x)=>n+x.n,0)};
+}
 const PLAN_CLASES={ninguna:'Sin clase',comun:'Común 11:15–13:15',especifico:'Específico 16:00–17:30',ambas:'Común + específico'};
 const planClaseMins=c=>c==='ambas'?210:c==='comun'?120:c==='especifico'?90:0;
 function planCapacidad(fecha){
@@ -3378,6 +3406,9 @@ function planScreen(){
  loadTemario().then(temas=>{
   let mesVista=new Date();mesVista.setDate(1);
   let diaSel=planFecha(new Date());
+  let vistaExtra='resumen',resumenModo='mes';
+  let rangoDesde=planFecha(new Date(new Date().getFullYear(),new Date().getMonth(),1));
+  let rangoHasta=planFecha(new Date(new Date().getFullYear(),new Date().getMonth()+1,0));
   const draw=()=>{
    const p=planCfg(),hoy=new Date(),plan=auraPlan(temas,hoy);planSnapshot(plan);
    const cap=plan.cap;
@@ -3443,6 +3474,45 @@ function planScreen(){
     </div>
     ${p.tiposCustom.length?`<div class="planpaleta">${p.tiposCustom.map(t=>`<span class="plantipo" style="background:${esc(t.color)}">${esc(t.label)} <button data-plan-del-tipo="${esc(t.id)}" aria-label="Quitar ${esc(t.label)}" style="background:none;border:0;box-shadow:none;font-weight:900;padding:0 0 0 6px">✕</button></span>`).join('')}</div>`:''}
    </div>
+   <div class="card"><h2>📊 Resumen y año</h2>
+    <div class="tabs" style="flex-wrap:wrap">
+     <button data-plan-vista="resumen" class="${vistaExtra==='resumen'?'on':''}">Resumen</button>
+     <button data-plan-vista="ano" class="${vistaExtra==='ano'?'on':''}">Año completo</button>
+    </div>
+    ${vistaExtra==='resumen'?(()=>{
+      const ano=mesVista.getFullYear(),mes=mesVista.getMonth();
+      const desde=resumenModo==='mes'?planFecha(new Date(ano,mes,1)):resumenModo==='ano'?ano+'-01-01':rangoDesde;
+      const hasta=resumenModo==='mes'?planFecha(new Date(ano,mes+1,0)):resumenModo==='ano'?ano+'-12-31':rangoHasta;
+      const r=planResumen(desde,hasta);
+      const titulo=resumenModo==='mes'?mesVista.toLocaleDateString('es-ES',{month:'long',year:'numeric'}):resumenModo==='ano'?'Año '+ano:'Del '+desde+' al '+hasta;
+      return `<div class="tabs" style="margin:10px 0;flex-wrap:wrap">
+       ${[['mes','Mes'],['ano','Año'],['rango','Rango']].map(x=>`<button data-plan-resmodo="${x[0]}" class="${resumenModo===x[0]?'on':''}">${x[1]}</button>`).join('')}
+      </div>
+      ${resumenModo==='rango'?`<div class="planadd"><label>Desde <input type="date" id="planRangoDesde" value="${rangoDesde}"></label><label>Hasta <input type="date" id="planRangoHasta" value="${rangoHasta}"></label></div>`:''}
+      <h3 style="text-transform:capitalize">${esc(titulo)}</h3>
+      ${r.filas.length?`<div class="planresrow planrescab"><span>Turno</span><span>Cantidad</span><span>h/día</span><span>Tiempo</span></div>
+      ${r.filas.map(x=>`<div class="planresrow"><span><span class="chip" style="background:${esc(x.t.color)}"></span><b>${esc(x.t.label)}</b> <span class="mut">${esc(x.t.desc!==x.t.label?x.t.desc:'')}</span></span><span><b>${x.n}</b></span><input type="number" min="0" max="24" step="0.5" value="${x.horasDia}" data-plan-horastipo="${esc(x.t.id)}" aria-label="Horas por día de ${esc(x.t.label)}"><span><b>${String(Math.round(x.tiempo*10)/10).replace('.',',')} h</b></span></div>`).join('')}`
+      :'<p class="mut">Sin días marcados en este periodo. Márcalos en el calendario de arriba.</p>'}
+      <div class="planglobal">
+       <div class="g"><b>${r.marcados}</b>días marcados</div>
+       <div class="g"><b>${r.diasTrabajo}</b>días de trabajo</div>
+       <div class="g"><b>${String(Math.round(r.totalHoras*10)/10).replace('.',',')} h</b>tiempo global</div>
+       <div class="g"><b>${r.sinMarcar}</b>sin marcar</div>
+      </div>
+      <p class="mut">Las horas por día son editables: pon las de tu turno y el tiempo global se recalcula.</p>`;
+    })():(()=>{
+      const ano=mesVista.getFullYear();
+      return `<div class="plancalhead"><button data-plan-ano="-1" aria-label="Año anterior">‹</button>
+       <span class="mes">${ano}</span><button data-plan-ano="1" aria-label="Año siguiente">›</button></div>
+      <div class="planano">${[...Array(12)].map((_,mes)=>{
+        const diasMes=new Date(ano,mes+1,0).getDate(),hueco=(new Date(ano,mes,1).getDay()+6)%7;
+        let celdas='';for(let i=0;i<hueco;i++)celdas+='<span></span>';
+        for(let d=1;d<=diasMes;d++){const iso=planFecha(new Date(ano,mes,d)),id=p.turnos[iso],td=id?planTipo(id):null;
+         celdas+=`<button class="planminidia${iso===planFecha(hoy)?' hoy':''}" data-plan-minidia="${iso}" ${td?`style="background:${td.color};color:#17301f" title="${esc(planTipoLabel(id))}"`:''}>${d}</button>`}
+        return `<div class="planmini"><h4>${esc(new Date(ano,mes,1).toLocaleDateString('es-ES',{month:'long'}))}</h4><div class="planminigrid">${celdas}</div></div>`}).join('')}
+      </div><p class="mut">Toca un día para verlo y marcarlo en el calendario.</p>`;
+    })()}
+   </div>
    <details class="card"><summary><b>🎓 Tus clases y horas (editable)</b></summary>
     <p class="mut">Tus clases de cada semana y tus horas en día libre. Aura reorganiza el plan al momento.</p>
     <h3>Clases de cada semana</h3>
@@ -3478,6 +3548,17 @@ function planScreen(){
     for(const k in p.turnos)if(p.turnos[k]===b.dataset.planDelTipo)delete p.turnos[k];
     p.ts=Date.now();save();draw()});
    app.querySelectorAll('[data-plan-clase]').forEach(s=>s.onchange=()=>{p.clases[s.dataset.planClase]=s.value;p.ts=Date.now();save();draw()});
+   app.querySelectorAll('[data-plan-vista]').forEach(b=>b.onclick=()=>{vistaExtra=b.dataset.planVista;draw()});
+   app.querySelectorAll('[data-plan-resmodo]').forEach(b=>b.onclick=()=>{resumenModo=b.dataset.planResmodo;draw()});
+   const rd=app.querySelector('#planRangoDesde'),rh=app.querySelector('#planRangoHasta');
+   if(rd)rd.onchange=()=>{rangoDesde=rd.value;if(rangoHasta<rangoDesde)rangoHasta=rangoDesde;draw()};
+   if(rh)rh.onchange=()=>{rangoHasta=rh.value;if(rangoHasta<rangoDesde)rangoDesde=rangoHasta;draw()};
+   app.querySelectorAll('[data-plan-horastipo]').forEach(inp=>inp.onchange=()=>{
+    p.horasTipo[inp.dataset.planHorastipo]=Math.max(0,Math.min(24,+inp.value||0));p.ts=Date.now();save();draw()});
+   app.querySelectorAll('[data-plan-ano]').forEach(b=>b.onclick=()=>{mesVista.setFullYear(mesVista.getFullYear()+(+b.dataset.planAno));draw()});
+   app.querySelectorAll('[data-plan-minidia]').forEach(b=>b.onclick=()=>{
+    diaSel=b.dataset.planMinidia;const d=new Date(diaSel+'T12:00:00');
+    mesVista=new Date(d.getFullYear(),d.getMonth(),1);draw();window.scrollTo(0,0)});
    const hs=app.querySelector('[data-plan-horas]');if(hs)hs.onchange=()=>{p.horas=+hs.value;p.ts=Date.now();save();draw()};
   };
   draw();

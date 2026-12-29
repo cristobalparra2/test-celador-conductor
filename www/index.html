@@ -576,6 +576,20 @@ body.quizfit main{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 details.auraexpl{scroll-margin-top:calc(72px + env(safe-area-inset-top,0px))}
 
 /* Seguimiento de estudio: índice de apartados con check */
+.segpanel{margin:8px 0 4px;padding:12px;border:1px solid var(--bd);border-radius:14px;background:var(--card)}
+.segpanel .lector{font-size:16px}
+.segpanel .lector h2{font-size:20px}.segpanel .lector h3{font-size:17px}
+.segctl{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.segctl .lbl{font-weight:800;font-size:13px;color:var(--mut)}
+.segconf{padding:7px 12px;border-radius:999px;font-size:13px;font-weight:800;box-shadow:none}
+.segconf.on-flojo{background:var(--amberbg);color:var(--amber);border-color:var(--amber)}
+.segconf.on-normal{background:var(--grbg,#e7f5ec);color:var(--grd);border-color:var(--gr)}
+.segconf.on-dominado{background:var(--gr);color:#fff;border-color:var(--gr)}
+.segmin{padding:7px 11px;border-radius:999px;font-size:13px;font-weight:800;box-shadow:none}
+.segnote{width:100%;min-height:56px;border:1px solid var(--bd);border-radius:12px;padding:10px;font:inherit;background:var(--bg);color:var(--tx);box-sizing:border-box}
+.segmeta .nota{color:var(--tx)}
+.segmeta .aband{color:var(--amber);font-weight:900}
+.segtit .chev{color:var(--mut);font-weight:900}
 .seghead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
 .seghead h2{flex:1}
 .segacts{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 2px}
@@ -623,7 +637,7 @@ function wmInvisible(){let bits='';for(const c of wmCode())bits+=parseInt(c,16).
  return '\u2060'+bits.split('').map(b=>b==='1'?'\u200c':'\u200b').join('')+'\u2060'}
 const wmText=t=>esc(t)+wmInvisible();
 const wmAttr=q=>' data-wm="'+wmCode()+'"'+(q&&q.id?' data-wmq="'+esc(q.id)+'"':'');
-const APP_VERSION='1.119';
+const APP_VERSION='1.120';
 const versionLine=()=>'<p class="mut" style="margin-top:4px">Versi\u00f3n de la app: <b>'+APP_VERSION+'</b></p>';
 const wmLine=()=>'<p class="mut" style="margin-top:10px">Marca de agua activa \u00b7\u00b7\u00b7\u00b7\u00b7'+wmCode().slice(-4)+'</p>';
 
@@ -1596,48 +1610,99 @@ function lector(t,busca){
 
 /*SEGUIMIENTO-START*/
 // ===== Seguimiento de estudio (29-12-2026) =====
-// Índice de cada punto/apartado de los 29 temas con check de estudiado.
-// Estado en S.estudio[apartadoId]={ok,fecha,rep,ts}: ok=estudiado,
-// fecha=cuándo se marcó (o se repasó), rep=repaso pendiente manual,
-// ts=último cambio (para fusionar entre dispositivos como favoritos).
-// Repaso pendiente también automático: estudiado hace 14 días o más.
-// Todo se sincroniza con la cuenta como el resto del progreso.
+// Índice de cada punto/apartado de los 29 temas con check de estudiado,
+// fecha, repaso pendiente (manual o automático a los 14 días), nivel de
+// confianza (flojo/normal/dominado), nota rápida, tiempo dedicado y el
+// temario de cada apartado desplegable ahí mismo, sin salir del seguimiento.
+// Estado en S.estudio[apartadoId]={ok,fecha,rep,conf,nota,mins,ts}; se
+// sincroniza con la cuenta como favoritos/notas (gana el cambio más reciente).
 const segDe=id=>(S.estudio&&S.estudio[id])||null;
 const segHecho=id=>!!(segDe(id)&&segDe(id).ok);
 const segRepaso=id=>{const x=segDe(id);return !!(x&&x.ok&&(x.rep||(x.fecha&&Date.now()-x.fecha>=14*864e5)))};
 const segFecha=ts=>ts?new Date(ts).toLocaleDateString('es-ES',{day:'numeric',month:'short',year:'numeric'}):'';
-function segMarcar(id,ok){
+const segMins=id=>{const x=segDe(id);return x&&x.mins?+x.mins:0};
+const segFmtMins=m=>!m?'':(m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+(m%60)+' min':''));
+function segSet(id,cambios){
  const prev=segDe(id)||{};
- S.estudio[id]={ok:ok?1:0,fecha:ok?Date.now():(prev.fecha||0),rep:ok?0:(prev.rep||0),ts:Date.now()};
+ S.estudio[id]=Object.assign({ok:prev.ok?1:0,fecha:prev.fecha||0,rep:prev.rep||0,conf:prev.conf||'',nota:prev.nota||'',mins:prev.mins||0},cambios,{ts:Date.now()});
  save();
+}
+function segMarcar(id,ok){segSet(id,{ok:ok?1:0,fecha:ok?Date.now():((segDe(id)||{}).fecha||0),rep:ok?0:((segDe(id)||{}).rep||0)})}
+// Trocea el HTML del tema por apartados: cada punto lleva su contenido del
+// resumen (un apartado grande incluye también sus subapartados).
+function segSecciones(t){
+ if(t._segSec)return t._segSec;
+ const nivel={};t.apartados.forEach(a=>nivel[a.id]=a.nivel);
+ const re=/<h([23])\s+id="([^"]+)"[^>]*>[\s\S]*?<\/h\1>/g;
+ const heads=[];let m;
+ while((m=re.exec(t.html)))heads.push({id:m[2],nivel:+m[1],ini:m.index,fin:m.index+m[0].length});
+ const sec={};
+ heads.forEach((h,i)=>{
+  let fin=t.html.length;
+  for(let j=i+1;j<heads.length;j++){if(heads[j].nivel<=(nivel[h.id]||h.nivel)){fin=heads[j].ini;break}}
+  sec[h.id]=t.html.slice(h.fin,fin).replace(/\sid="[^"]*"/g,'');
+ });
+ t._segSec=sec;return sec;
 }
 function seguimientoScreen(){
  app.innerHTML='<p class="mut">Cargando seguimiento…</p>';
  loadTemario().then(temas=>{
   let filtro='todos',busca='';
-  const abiertos=new Set();
+  const abiertos=new Set(),puntosAbiertos=new Set();
   const draw=()=>{
+   const scrollY=window.scrollY;
    const todos=temas.flatMap(t=>t.apartados.map(a=>({t,a})));
    const hechos=todos.filter(x=>segHecho(x.a.id));
    const repasos=todos.filter(x=>segRepaso(x.a.id));
+   const flojos=todos.filter(x=>segHecho(x.a.id)&&(segDe(x.a.id).conf==='flojo'));
+   const minsTotal=todos.reduce((n,x)=>n+segMins(x.a.id),0);
    const pct=todos.length?Math.round(hechos.length/todos.length*100):0;
    const semanaN=hechos.filter(x=>segDe(x.a.id).fecha&&Date.now()-segDe(x.a.id).fecha<7*864e5).length;
    const ultimo=hechos.slice().sort((x,y)=>(segDe(y.a.id).fecha||0)-(segDe(x.a.id).fecha||0))[0];
    const siguiente=todos.find(x=>!segHecho(x.a.id));
+   // Tema abandonado: empezado, sin terminar y sin tocar hace 21 días o más.
+   const abandonado=t=>{
+    const fs=t.apartados.filter(a=>segHecho(a.id)).map(a=>segDe(a.id).fecha||0);
+    if(!fs.length||fs.length===t.apartados.length)return 0;
+    const dias=Math.floor((Date.now()-Math.max(...fs))/864e5);
+    return dias>=21?dias:0;
+   };
+   const abandonados=temas.map(t=>({t,dias:abandonado(t)})).filter(x=>x.dias);
    const pasa=x=>{
     if(filtro==='pendientes'&&segHecho(x.a.id))return false;
     if(filtro==='estudiados'&&!segHecho(x.a.id))return false;
     if(filtro==='repaso'&&!segRepaso(x.a.id))return false;
+    if(filtro==='flojos'&&!(segHecho(x.a.id)&&segDe(x.a.id).conf==='flojo'))return false;
     if(busca&&!(x.t.titulo+' '+x.a.titulo).toLowerCase().includes(busca))return false;
     return true;
    };
    const fila=({t,a})=>{
-    const x=segDe(a.id),hecho=segHecho(a.id),rep=segRepaso(a.id);
-    const meta=hecho?('✓ Estudiado'+(x.fecha?' el '+segFecha(x.fecha):'')+(rep?' · <span class="rep">🔁 Repaso pendiente</span>':'')):'Sin estudiar';
+    const x=segDe(a.id)||{},hecho=segHecho(a.id),rep=segRepaso(a.id),abierto=puntosAbiertos.has(a.id);
+    const confTxt={flojo:'🟠 Flojo',normal:'🟢 Normal',dominado:'✅ Dominado'}[x.conf]||'';
+    const meta=[hecho?('✓ Estudiado'+(x.fecha?' el '+segFecha(x.fecha):'')):'Sin estudiar',
+     rep?'<span class="rep">🔁 Repaso pendiente</span>':'',confTxt,
+     x.mins?'⏱ '+segFmtMins(+x.mins):'',
+     x.nota?'<span class="nota">📝 '+esc(x.nota)+'</span>':''].filter(Boolean).join(' · ');
+    const panel=abierto?`<div class="segpanel" data-seg-panel="${a.id}">
+      <div class="segctl"><span class="lbl">Confianza:</span>
+       ${[['flojo','🟠 Flojo'],['normal','🟢 Normal'],['dominado','✅ Dominado']].map(c=>`<button class="segconf${x.conf===c[0]?' on-'+c[0]:''}" data-seg-conf="${a.id}" data-conf="${c[0]}" aria-pressed="${x.conf===c[0]}">${c[1]}</button>`).join('')}
+      </div>
+      <div class="segctl"><span class="lbl">Tiempo dedicado${x.mins?': '+segFmtMins(+x.mins):''}</span>
+       <button class="segmin" data-seg-mins="${a.id}" data-mins="15">+15 min</button>
+       <button class="segmin" data-seg-mins="${a.id}" data-mins="30">+30 min</button>
+       <button class="segmin" data-seg-mins="${a.id}" data-mins="60">+1 h</button>
+       ${x.mins?`<button class="segmin" data-seg-mins="${a.id}" data-mins="-15">−15 min</button>`:''}
+      </div>
+      <label class="lbl" style="font-weight:800;font-size:13px;color:var(--mut)">Nota rápida (la trampa o el dato que siempre fallas)</label>
+      <textarea class="segnote" data-seg-nota="${a.id}" placeholder="Escribe tu nota de este punto…">${esc(x.nota||'')}</textarea>
+      <div class="segctl"><button class="segmin" data-seg-nota-save="${a.id}">💾 Guardar nota</button>
+       <button class="segmin" data-seg-leer="${t.tema}" data-seg-ap="${a.id}">📖 Abrir en el lector</button></div>
+      <article class="lector" data-seg-contenido="${a.id}"><p class="mut">Cargando el temario de este punto…</p></article>
+     </div>`:'';
     return `<div class="segrow${a.nivel===3?' n3':''}${hecho?' hecho':''}">
      <button class="segcheck${hecho?' on':''}" data-seg-check="${a.id}" aria-label="${hecho?'Desmarcar':'Marcar estudiado'}: ${esc(a.titulo)}" aria-pressed="${hecho}">✓</button>
-     <div class="segmain"><button class="segtit" data-seg-leer="${t.tema}" data-seg-ap="${a.id}">${esc(a.titulo)}</button>
-     <div class="segmeta">${meta}</div></div>
+     <div class="segmain"><button class="segtit" data-seg-punto="${a.id}" aria-expanded="${abierto}">${esc(a.titulo)} <span class="chev">${abierto?'▾':'▸'}</span></button>
+     <div class="segmeta">${meta}</div>${panel}</div>
      ${hecho?`<button class="segrep${rep?' on':''}" data-seg-rep="${a.id}">${rep?'Repasado hoy':'Marcar repaso'}</button>`:''}
     </div>`;
    };
@@ -1646,12 +1711,14 @@ function seguimientoScreen(){
     if((filtro!=='todos'||busca)&&!aps.length)return '';
     const h=t.apartados.filter(a=>segHecho(a.id)).length;
     const r=t.apartados.filter(a=>segRepaso(a.id)).length;
+    const mins=t.apartados.reduce((n,a)=>n+segMins(a.id),0);
+    const aband=abandonado(t);
     const tp=t.apartados.length?Math.round(h/t.apartados.length*100):0;
     const abierto=abiertos.has(t.tema)||filtro!=='todos'||!!busca;
     return `<details class="segtema" data-seg-tema="${t.tema}"${abierto?' open':''}>
      <summary><span class="segsum"><span>Tema ${t.tema}. ${esc(t.titulo)}</span><span class="pill ${h===t.apartados.length?'done':h?'doing':''}">${h}/${t.apartados.length} · ${tp}%</span></span>
      <span class="bar"><i style="width:${tp}%"></i></span>
-     ${r?`<span class="segmeta"><span class="rep">🔁 ${r} repaso${r===1?'':'s'} pendiente${r===1?'':'s'}</span></span>`:''}</summary>
+     ${r||mins||aband?`<span class="segmeta">${r?`<span class="rep">🔁 ${r} repaso${r===1?'':'s'} pendiente${r===1?'':'s'}</span>`:''}${r&&(mins||aband)?' · ':''}${mins?'⏱ '+segFmtMins(mins):''}${mins&&aband?' · ':''}${aband?`<span class="aband">⚠️ Sin tocar desde hace ${aband} días</span>`:''}</span>`:''}</summary>
      <div class="segacts">
       <button data-seg-leertema="${t.tema}">📖 Leer tema</button>
       <button data-seg-test="${t.tema}">✏️ Test del tema</button>
@@ -1664,30 +1731,55 @@ function seguimientoScreen(){
    app.innerHTML=`<div class="card">
     <div class="seghead"><h2>Tu estudio, punto a punto</h2><span class="pill ${pct===100?'done':pct?'doing':''}">${pct}%</span></div>
     <div class="bar"><i style="width:${pct}%"></i></div>
-    <p>${hechos.length} de ${todos.length} apartados estudiados en los 29 temas${semanaN?' · '+semanaN+' en los últimos 7 días':''}.</p>
+    <p>${hechos.length} de ${todos.length} apartados estudiados en los 29 temas${semanaN?' · '+semanaN+' en los últimos 7 días':''}${minsTotal?' · ⏱ '+segFmtMins(minsTotal)+' en total':''}.</p>
     <p class="mut" style="margin-top:6px">${repasos.length?'🔁 <b>'+repasos.length+' repaso'+(repasos.length===1?'':'s')+' pendiente'+(repasos.length===1?'':'s')+'</b> (marcados por ti o estudiados hace 14 días o más).':'Sin repasos pendientes. Un apartado pasa a repaso a los 14 días de estudiarlo, o cuando lo marques tú.'}
+    ${flojos.length?'<br>🟠 <b>'+flojos.length+' punto'+(flojos.length===1?'':'s')+' flojo'+(flojos.length===1?'':'s')+'</b>: repásalos antes que el resto.':''}
+    ${abandonados.length?'<br>⚠️ <b>Temas sin tocar:</b> '+abandonados.map(x=>'Tema '+x.t.tema+' ('+x.dias+' días)').join(', ')+'.':''}
     ${ultimo?'<br>Último estudiado: Tema '+ultimo.t.tema+' · '+esc(ultimo.a.titulo)+' ('+segFecha(segDe(ultimo.a.id).fecha)+').':''}
     ${siguiente?'<br>Siguiente sin estudiar: Tema '+siguiente.t.tema+' · '+esc(siguiente.a.titulo)+'.':'<br>🎉 Temario completo: los 29 temas estudiados.'}</p>
-    <p class="mut" style="margin-top:6px">Toca el círculo para marcar estudiado y el título para leer ese punto. Se guarda con fecha y se sincroniza en tus dispositivos iniciando sesión.</p>
+    <p class="mut" style="margin-top:6px">Toca el círculo para marcar estudiado y el título para desplegar el temario de ese punto aquí mismo, con tu confianza, nota y tiempo. Se guarda con fecha y se sincroniza en tus dispositivos iniciando sesión.</p>
    </div>
    <input type="search" id="segQ" placeholder="Buscar un punto… (ej.: tacógrafo, excedencia, artículo 43)" value="${esc(busca)}">
    <div class="tabs" style="margin:10px 0;flex-wrap:wrap">
-    ${[['todos','Todos'],['pendientes','Sin estudiar'],['estudiados','Estudiados'],['repaso','🔁 Repaso ('+repasos.length+')']].map(f=>`<button data-seg-filtro="${f[0]}" class="${filtro===f[0]?'on':''}">${f[1]}</button>`).join('')}
+    ${[['todos','Todos'],['pendientes','Sin estudiar'],['estudiados','Estudiados'],['repaso','🔁 Repaso ('+repasos.length+')'],['flojos','🟠 Flojos ('+flojos.length+')']].map(f=>`<button data-seg-filtro="${f[0]}" class="${filtro===f[0]?'on':''}">${f[1]}</button>`).join('')}
    </div>
    <h3 class="grupotit">Temario común</h3>${temas.filter(t=>t.tema<=10).map(temaHtml).join('')}
    <h3 class="grupotit">Temario específico</h3>${temas.filter(t=>t.tema>10).map(temaHtml).join('')}`;
+   // Rellena el temario de los puntos desplegados (solo esos, para no cargar
+   // los 892 apartados de golpe).
+   app.querySelectorAll('[data-seg-contenido]').forEach(el=>{
+    const id=el.dataset.segContenido;
+    const t=temas.find(x=>x.apartados.some(a=>a.id===id));
+    const html=t?segSecciones(t)[id]:'';
+    el.innerHTML=html&&html.trim()?html:'<p class="mut">Este punto no tiene texto propio en el resumen; ábrelo en el lector.</p>';
+   });
    const guardarAbiertos=()=>{abiertos.clear();app.querySelectorAll('details.segtema[open]').forEach(d=>abiertos.add(+d.dataset.segTema))};
    app.querySelectorAll('details.segtema').forEach(d=>d.ontoggle=()=>{if(d.open)abiertos.add(+d.dataset.segTema);else abiertos.delete(+d.dataset.segTema)});
    const inp=$('#segQ');
    inp.oninput=()=>{busca=inp.value.trim().toLowerCase();const pos=inp.selectionStart;guardarAbiertos();draw();
     const n=$('#segQ');n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}};
+   const redraw=()=>{guardarAbiertos();draw();window.scrollTo(0,scrollY)};
    app.querySelectorAll('[data-seg-filtro]').forEach(b=>b.onclick=()=>{filtro=b.dataset.segFiltro;guardarAbiertos();draw()});
-   app.querySelectorAll('[data-seg-check]').forEach(b=>b.onclick=()=>{guardarAbiertos();segMarcar(b.dataset.segCheck,!segHecho(b.dataset.segCheck));draw()});
+   app.querySelectorAll('[data-seg-check]').forEach(b=>b.onclick=()=>{segMarcar(b.dataset.segCheck,!segHecho(b.dataset.segCheck));redraw()});
+   app.querySelectorAll('[data-seg-punto]').forEach(b=>b.onclick=()=>{
+    const id=b.dataset.segPunto;
+    if(puntosAbiertos.has(id))puntosAbiertos.delete(id);else puntosAbiertos.add(id);
+    redraw()});
+   app.querySelectorAll('[data-seg-conf]').forEach(b=>b.onclick=()=>{
+    const id=b.dataset.segConf,x=segDe(id)||{};
+    segSet(id,{conf:x.conf===b.dataset.conf?'':b.dataset.conf});redraw()});
+   app.querySelectorAll('[data-seg-mins]').forEach(b=>b.onclick=()=>{
+    const id=b.dataset.segMins;
+    segSet(id,{mins:Math.max(0,segMins(id)+(+b.dataset.mins))});redraw()});
+   app.querySelectorAll('[data-seg-nota-save]').forEach(b=>b.onclick=()=>{
+    const id=b.dataset.segNotaSave;
+    const ta=app.querySelector('[data-seg-nota="'+id+'"]');
+    segSet(id,{nota:ta?ta.value.trim():''});redraw()});
    app.querySelectorAll('[data-seg-rep]').forEach(b=>b.onclick=()=>{
-    guardarAbiertos();const id=b.dataset.segRep,x=segDe(id)||{};
-    if(segRepaso(id)){S.estudio[id]={ok:1,fecha:Date.now(),rep:0,ts:Date.now()}}
-    else{S.estudio[id]={ok:1,fecha:x.fecha||Date.now(),rep:1,ts:Date.now()}}
-    save();draw()});
+    const id=b.dataset.segRep,x=segDe(id)||{};
+    if(segRepaso(id))segSet(id,{ok:1,fecha:Date.now(),rep:0});
+    else segSet(id,{ok:1,fecha:x.fecha||Date.now(),rep:1});
+    redraw()});
    const abrirLector=(tema,ap)=>{const t=temas.find(x=>x.tema===tema);if(!t)return;
     go(()=>{lector(t);if(ap)setTimeout(()=>{const el=document.getElementById(ap);if(el)el.scrollIntoView({block:'start'})},90)},'Tema '+t.tema+' · Temario','temario')};
    app.querySelectorAll('[data-seg-leer]').forEach(b=>b.onclick=()=>abrirLector(+b.dataset.segLeer,b.dataset.segAp));
@@ -1696,14 +1788,14 @@ function seguimientoScreen(){
     const bt=D.banco.temas.find(x=>x.tema===+b.dataset.segTest);
     if(bt)go(()=>bloques(bt,S.ans,'Tema '+bt.tema),'Tema '+bt.tema,'temas')});
    app.querySelectorAll('[data-seg-todo]').forEach(b=>b.onclick=()=>{
-    guardarAbiertos();const t=temas.find(x=>x.tema===+b.dataset.segTodo);
-    t.apartados.forEach(a=>{if(!segHecho(a.id))S.estudio[a.id]={ok:1,fecha:Date.now(),rep:0,ts:Date.now()}});
-    save();draw()});
+    const t=temas.find(x=>x.tema===+b.dataset.segTodo);
+    t.apartados.forEach(a=>{if(!segHecho(a.id))segSet(a.id,{ok:1,fecha:Date.now(),rep:0})});
+    redraw()});
    app.querySelectorAll('[data-seg-nada]').forEach(b=>b.onclick=()=>{
     if(!confirm('¿Desmarcar todos los apartados de este tema?'))return;
-    guardarAbiertos();const t=temas.find(x=>x.tema===+b.dataset.segNada);
-    t.apartados.forEach(a=>{const x=segDe(a.id);if(x&&x.ok)S.estudio[a.id]={ok:0,fecha:x.fecha||0,rep:0,ts:Date.now()}});
-    save();draw()});
+    const t=temas.find(x=>x.tema===+b.dataset.segNada);
+    t.apartados.forEach(a=>{const x=segDe(a.id);if(x&&x.ok)segSet(a.id,{ok:0,rep:0})});
+    redraw()});
   };
   draw();
  }).catch(e=>{app.innerHTML='<div class="card"><h2>Error cargando el seguimiento</h2><p>'+esc(e&&e.message||e)+'</p></div>'});

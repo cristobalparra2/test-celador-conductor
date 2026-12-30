@@ -992,6 +992,35 @@ header h1{font-weight:900;letter-spacing:-.02em}
 .brand{font-weight:900;font-size:15px;line-height:1.05;letter-spacing:-.01em;white-space:nowrap}
 @media (max-width:599px){header h1{display:none}}
 @media (min-width:600px){.brand{font-size:16px}}
+
+/* ===== Aura y barras 2.10 (Cristobal, captura iPhone: «La barra
+   inferior se queda así muy mal» + «Que se esconda también la tapa
+   de texto como la barra inferior») =====
+   Causa: al bajar leyendo la respuesta, la barra inferior y la
+   superior se escondían pero la caja de preguntar quedaba fija
+   flotando sobre el texto, y el texto pasaba bajo la hora/notch.
+   Arreglo: la caja va ENCIMA de la barra inferior (su hueco se
+   calcula desde el alto real de la barra, no un número suelto),
+   se esconde CON ella al bajar y reaparece al subir o al llegar
+   arriba/abajo del todo (ver el manejador de scroll), nunca
+   mientras escribe, y un velo fijo cubre la zona segura superior
+   para que el texto no se meta bajo la hora aunque la cabecera
+   esté escondida. El hueco final deja leer el final de la
+   respuesta por encima de caja y barra. */
+:root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--barraInferiorH:62px}
+@media (min-width:600px){:root{--barraInferiorH:64px}}
+@media (orientation:landscape) and (max-height:500px){:root{--barraInferiorH:52px}}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:var(--sat);z-index:34;pointer-events:none;background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4)}
+header{z-index:35}
+html{scroll-padding-top:calc(var(--sat) + 84px)}
+.auramsg{scroll-margin-top:calc(var(--sat) + 84px)}
+.lector h2,.lector h3{scroll-margin-top:calc(var(--sat) + 84px)}
+.bottom{z-index:40;bottom:calc(8px + var(--sab))}
+.auraform{z-index:30;bottom:calc(var(--sab) + 8px + var(--barraInferiorH) + 8px);transition:transform .32s cubic-bezier(.32,.72,.24,1),opacity .25s ease}
+.auraform.oculta{transform:translate(-50%,calc(100% + var(--barraInferiorH) + 24px + var(--sab)));opacity:0;pointer-events:none}
+.auraform.escribiendo{transform:translateX(-50%);opacity:1;pointer-events:auto}
+.auraspacer{height:calc(132px + var(--barraInferiorH))}
+@media (prefers-reduced-motion:reduce){.auraform{transition:none}}
 </style></head><body>
 <header><img id="logo" src="logo.png" alt="Inicio" width="54" height="54" decoding="async" role="button" tabindex="0" aria-label="Ir a la pantalla principal" title="Inicio"><span class="brand" aria-label="Celador Conductor">Celador<br>Conductor</span><button id="back" style="display:none" aria-label="Atrás">← Atrás</button><h1 id="ttl">Test Celador Conductor</h1><span id="syncBadge" class="syncbadge" role="status" aria-live="polite"><span class="sdot"></span><span class="stxt"></span></span><button class="icobtn" id="dark" aria-label="Modo oscuro"></button><button class="icobtn" id="profile" aria-label="Cuenta e inicio de sesión"></button></header>
 <main id="app">Cargando preguntas…</main><nav class="bottom" id="bottom"></nav>
@@ -1020,7 +1049,7 @@ function wmInvisible(){let bits='';for(const c of wmCode())bits+=parseInt(c,16).
  return '\u2060'+bits.split('').map(b=>b==='1'?'\u200c':'\u200b').join('')+'\u2060'}
 const wmText=t=>esc(t)+wmInvisible();
 const wmAttr=q=>' data-wm="'+wmCode()+'"'+(q&&q.id?' data-wmq="'+esc(q.id)+'"':'');
-const APP_VERSION='2.9';
+const APP_VERSION='2.10';
 const PRIVACIDAD_URL='https://cristobalparra2.github.io/test-celador-conductor/www/privacidad.html';
 const privacidadLine=()=>'<p class="mut" style="margin-top:8px"><a href="'+PRIVACIDAD_URL+'" target="_blank" rel="noopener">Política de privacidad, términos y aviso legal</a> · App gratuita.</p>';
 const versionLine=()=>'<p class="mut" style="margin-top:4px">Versi\u00f3n de la app: <b>'+APP_VERSION+'</b></p>';
@@ -1062,15 +1091,26 @@ if(localStorage.getItem('tcc-dark')==='1')document.body.classList.add('dark');
 // siempre visibles, para no tapar contenido ni perder los controles.
 (function(){const barra=document.getElementById('bottom');const cab=document.querySelector('header');if(!barra&&!cab)return;
  let ultimoY=window.scrollY||0,pendiente=false;
- const mostrar=()=>{if(barra)barra.classList.remove('oculta');if(cab)cab.classList.remove('oculta')};
- const esconder=()=>{if(barra)barra.classList.add('oculta');if(cab)cab.classList.add('oculta')};
+ // La caja de preguntar a Aura se esconde y reaparece CON la barra
+ // inferior (2.10, petición de Cristobal), salvo mientras escribe:
+ // con el campo enfocado o el teclado abierto nunca se esconde.
+ const cajaAura=()=>document.getElementById('auraForm');
+ const escribiendoAura=()=>{const f=cajaAura();if(!f)return false;
+  return window.__auraTecladoAbierto===true||document.activeElement===document.getElementById('auraIn')};
+ const mostrar=()=>{if(barra)barra.classList.remove('oculta');if(cab)cab.classList.remove('oculta');
+  const f=cajaAura();if(f)f.classList.remove('oculta')};
+ const esconder=()=>{if(barra)barra.classList.add('oculta');if(cab)cab.classList.add('oculta');
+  const f=cajaAura();if(f&&!escribiendoAura())f.classList.add('oculta')};
  window.__barraMostrar=mostrar;
  window.addEventListener('scroll',()=>{
   if(pendiente)return;pendiente=true;
   requestAnimationFrame(()=>{pendiente=false;
    const y=Math.max(0,window.scrollY||0);
-   const sinScroll=document.documentElement.scrollHeight<=window.innerHeight+8;
-   if(sinScroll||y<80)mostrar();
+   const maxY=Math.max(0,document.documentElement.scrollHeight-window.innerHeight);
+   const sinScroll=maxY<=8;
+   // Arriba del todo, abajo del todo o sin scroll: todo visible,
+   // para poder preguntar y cambiar de pestaña sin buscar las barras.
+   if(sinScroll||y<80||y>=maxY-24)mostrar();
    else if(y-ultimoY>6&&y>120)esconder();
    else if(ultimoY-y>6)mostrar();
    ultimoY=y;
@@ -4308,10 +4348,19 @@ function auraScreen(){
   window.__auraKb=true;
   const ajustar=()=>{const f=document.getElementById('auraForm');if(!f)return;
    const kb=Math.max(0,window.innerHeight-window.visualViewport.height-window.visualViewport.offsetTop);
+   window.__auraTecladoAbierto=kb>40;
+   if(kb>40){f.classList.remove('oculta');f.classList.add('escribiendo')}
+   else if(document.activeElement!==document.getElementById('auraIn'))f.classList.remove('escribiendo');
    f.style.bottom=kb>40?(kb+10)+'px':''};
   window.visualViewport.addEventListener('resize',ajustar);
   window.visualViewport.addEventListener('scroll',ajustar);
  }
+ // Mientras escribe (campo enfocado) la caja no se esconde (2.10);
+ // al salir del campo vuelve a esconderse solo cuando baje leyendo.
+ inp.addEventListener('focus',()=>{const f=document.getElementById('auraForm');
+  if(f){f.classList.remove('oculta');f.classList.add('escribiendo')}});
+ inp.addEventListener('blur',()=>{const f=document.getElementById('auraForm');
+  if(f&&window.__auraTecladoAbierto!==true)f.classList.remove('escribiendo')});
  $('#auraForm').onsubmit=e=>{e.preventDefault();const v=inp.value;inp.value='';preguntar(v)};
  inp.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#auraForm').requestSubmit()}};
  app.querySelectorAll('[data-aura-ej]').forEach(b=>b.onclick=()=>preguntar(b.dataset.auraEj));

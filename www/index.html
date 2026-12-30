@@ -100,9 +100,31 @@ input[type=search]{width:100%}
 .favbar svg{width:19px;height:19px}
 .favbar .star.on{color:#b8860b;border-color:#e3b505;background:#fff7d6}
 body.dark .favbar .star.on{background:#3a2d10;color:#ffcf6b}
-.ordbar{display:flex;align-items:center;gap:10px;margin:10px 0 2px;flex-wrap:wrap}
-.ordbar>span{font-weight:800;color:var(--mut);font-size:14px}
-.ordtabs{flex:1;min-width:220px}.ordtabs button{padding:9px 12px;border-radius:999px}
+.ordbar{display:inline-flex;align-items:center;gap:7px;margin:0 0 0 auto;padding:2px 0}
+.ordbar .ordlab{font-weight:700;color:var(--mut);font-size:13px;white-space:nowrap}
+.switch.ordswitch{flex:0 0 44px;width:44px;height:26px}
+.switch.ordswitch .pista::after{top:3px;left:3px;width:20px;height:20px}
+.switch.ordswitch input:checked+.pista::after{left:21px}
+.switch.ordswitch input:focus-visible+.pista{outline:3px solid var(--gr);outline-offset:2px}
+.tag.tagpregunta{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}
+.tag.tagpregunta .ordbar{margin-left:auto;text-transform:none;letter-spacing:0}
+.panel.correccionbreve{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;padding:9px 13px;margin:8px 0;font-size:14px;line-height:1.35}
+.panel.correccionbreve .fuente{color:var(--mut);font-size:13px}
+.panel.correccionbreve #retry{margin-left:auto;padding:6px 14px;border-radius:999px;font-weight:800;font-size:13.5px;box-shadow:none}
+.qfitwrap .nav.navpregunta{align-items:center;justify-content:space-between;gap:8px;margin-top:12px;flex-wrap:wrap}
+.qfitwrap .nav.navpregunta button{flex:0 1 auto;padding:10px 20px;font-size:15px;font-weight:800;border-radius:999px}
+.qfitwrap .nav.navpregunta #verExpl{background:var(--gr2);color:var(--grd);border-color:var(--bd)}
+.qfitwrap .nav.navpregunta #next{background:linear-gradient(180deg,#0d9a55,#078047);color:#fff;border-color:transparent}
+#explZona{margin-top:10px}
+.pendbadge{display:inline-block;background:var(--amberbg);color:var(--amber);border:1px solid var(--amber);border-radius:999px;padding:1px 9px;font-size:12px;font-weight:900;letter-spacing:.02em;vertical-align:1px}
+.panel.pendpanel{padding:10px 14px;margin:8px 0;font-size:14.5px}
+.pendmodal{position:fixed;inset:0;background:rgba(4,30,20,.55);z-index:60;display:flex;align-items:center;justify-content:center;padding:18px}
+.pendbox{background:var(--card);color:var(--tx);border-radius:22px;padding:20px;max-width:440px;width:100%;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+.pendbox h2{margin:0 0 8px;font-size:20px}.pendbox p{margin:0;color:var(--mut);line-height:1.45}
+.corbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 4px}
+.corbar>span{font-weight:800;color:var(--mut);font-size:14px}
+.cortabs{flex:1;min-width:240px}.cortabs button{padding:10px 12px;border-radius:999px;font-weight:800}
+.corhint{margin:2px 0 10px}
 textarea{font:inherit;width:100%;padding:12px;border-radius:14px;background:var(--card);color:var(--tx);border:1px solid var(--bd);min-height:84px;resize:vertical}
 .notaed{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:14px;margin:8px 0;box-shadow:var(--sh)}
 .notaed .nav{margin-top:10px}
@@ -206,7 +228,7 @@ textarea{font:inherit;width:100%;padding:12px;border-radius:14px;background:var(
  #res,#tres{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
  #res .card,#tres .card{margin:0;height:100%}
  .opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}
- .opts .opt{margin:0;height:100%}
+ .opts .opt{margin:0;height:auto;min-height:54px;align-items:center}
  .lector>*{max-width:840px;margin-left:auto;margin-right:auto}
  .lector>.twrap{max-width:100%}
  .q{font-size:21px;max-width:72ch}
@@ -219,7 +241,7 @@ textarea{font:inherit;width:100%;padding:12px;border-radius:14px;background:var(
  .hero{font-size:42px}
  .stats{grid-template-columns:repeat(4,1fr)}
  .opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}
- .opts .opt{margin:0;height:100%}
+ .opts .opt{margin:0;height:auto;min-height:54px;align-items:center}
  .bottom{width:min(1100px,100%)}
 }
 @media (min-width:1024px){
@@ -234,7 +256,7 @@ textarea{font:inherit;width:100%;padding:12px;border-radius:14px;background:var(
  .stats{grid-template-columns:repeat(4,1fr);gap:10px}.stats .card{padding:10px 12px}.stat .num{font-size:24px}
  .seguir{min-height:50px;padding:10px 16px;margin-top:10px}
  .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
- .opts .opt{margin:0;height:100%;padding:12px 14px}
+ .opts .opt{margin:0;height:auto;min-height:50px;align-items:center;padding:12px 14px}
  .q{font-size:18px;margin-bottom:10px}
  .bottom button{padding:3px 2px;font-size:10px}.bottom svg{width:19px;height:19px}
 }
@@ -256,18 +278,19 @@ textarea{font:inherit;width:100%;padding:12px;border-radius:14px;background:var(
 @media (min-width:600px) and (min-height:700px){
  main{min-height:calc(100dvh - 72px);display:flex;flex-direction:column;justify-content:center;padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
  main>*{width:100%}
- .tag{font-size:15px;margin-top:14px}
- .q{font-size:27px;line-height:1.45;margin:18px 2px 22px}
- .ctx{font-size:17px;line-height:1.55;padding:22px}
- .favbar{gap:12px;margin:6px 0}
- .favbar button{padding:12px 19px;font-size:16px}
- .ordbar{margin:16px 0 6px}.ordbar>span{font-size:16px}
- .ordtabs button{padding:13px 16px;font-size:16px}
- .opts{flex:1 1 auto;grid-auto-rows:1fr;align-content:stretch;gap:18px;margin:18px 0;min-height:330px}
- .opts .opt{font-size:19.5px;line-height:1.5;padding:28px 26px;align-items:center;border-radius:22px}
- .opt b{flex-basis:38px;height:38px;font-size:17px}
- .panel,.expl{font-size:17px;line-height:1.55;padding:22px;margin:16px 0}
- .nav{gap:14px;margin-top:20px}.nav button{padding:17px;font-size:17px}
+ .tag{font-size:14px;margin-top:8px}
+ .q{font-size:24px;line-height:1.4;margin:12px 2px 14px}
+ .ctx{font-size:16px;line-height:1.5;padding:16px}
+ .favbar{gap:10px;margin:4px 0}
+ .favbar button{padding:9px 16px;font-size:15px}
+ .ordbar .ordlab{font-size:14px}
+ /* Opciones compactas (30-12-2026): altura según el contenido, sin
+    estirarlas para llenar la pantalla ni cajas casi vacías. */
+ .opts{flex:none;grid-auto-rows:auto;align-content:start;gap:12px;margin:12px 0;min-height:0}
+ .opts .opt{font-size:18px;line-height:1.45;padding:16px 20px;align-items:center;border-radius:20px;min-height:58px;height:auto}
+ .opt b{flex-basis:36px;height:36px;font-size:16px}
+ .panel,.expl{font-size:16px;line-height:1.5;padding:16px 18px;margin:12px 0}
+ .nav{gap:12px;margin-top:14px}.nav button{padding:14px;font-size:16px}
  .hero{font-size:46px}.sub{font-size:17px;margin-bottom:22px}
  .eyebrow{font-size:15px}
  .stats{gap:18px}.stats .card{padding:22px}.stat .num{font-size:42px}.stat .lab{font-size:15px}.stat .det{font-size:15px}
@@ -288,13 +311,13 @@ textarea{font:inherit;width:100%;padding:12px;border-radius:14px;background:var(
 @media (min-width:901px) and (min-height:560px) and (max-height:699px){
  main{min-height:calc(100dvh - 64px);display:flex;flex-direction:column;justify-content:center;padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
  main>*{width:100%}
- .q{font-size:23px;line-height:1.42;margin:14px 2px 16px}
- .opts{flex:1 1 auto;grid-auto-rows:1fr;align-content:stretch;gap:14px;margin:14px 0;min-height:210px}
- .opts .opt{font-size:17.5px;line-height:1.45;padding:20px 22px;align-items:center}
+ .q{font-size:22px;line-height:1.4;margin:10px 2px 12px}
+ .opts{flex:none;grid-auto-rows:auto;align-content:start;gap:11px;margin:10px 0;min-height:0}
+ .opts .opt{font-size:17px;line-height:1.42;padding:14px 18px;align-items:center;min-height:54px;height:auto}
  .opt b{flex-basis:34px;height:34px}
- .favbar button{padding:10px 16px;font-size:15px}
- .ordtabs button{padding:11px 14px}
- .nav{margin-top:16px}.nav button{padding:15px;font-size:16px}
+ .favbar button{padding:9px 15px;font-size:15px}
+ .panel,.expl{padding:13px 16px;margin:10px 0}
+ .nav{margin-top:12px}.nav button{padding:13px;font-size:16px}
  .menugrid,.bloquegrid,.examgrid{flex:1 1 auto;grid-auto-rows:1fr}
 }
 /* Indicador discreto de sincronización en cabecera */
@@ -328,10 +351,9 @@ header h1{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
  .favbar{gap:6px;margin:0}
  .favbar button{padding:5px 10px;font-size:12.5px;gap:5px}
  .favbar svg{width:15px;height:15px}
- .ordbar{flex-wrap:nowrap;gap:7px;margin:7px 0 2px}
- .ordbar>span{font-size:12px;flex:0 0 auto}
- .ordtabs{flex:1;min-width:0;gap:6px}
- .ordtabs button{padding:5px 8px;font-size:13px;border-radius:999px;white-space:nowrap;line-height:1.25}
+ .ordbar{gap:6px}
+ .ordbar .ordlab{font-size:12px}
+ .cortabs{min-width:0}.cortabs button{padding:8px 6px;font-size:13.5px}
  .opts{margin:4px 0}
  .opt{margin:6px 0;padding:11px 12px;gap:10px;font-size:15px;line-height:1.35;border-radius:15px;align-items:center}
  .opt b{flex-basis:26px;height:26px;font-size:13.5px}
@@ -524,6 +546,7 @@ body.dark .notabar .marca82 span{color:#ffcf6b}
    (.fit1-.fit4, según el alto disponible) y, si aún sobra, el bloque
    entero se escala con transform hasta caber entre la cabecera y la
    barra inferior. Vale para móvil y tablet, vertical y horizontal. */
+body.quizfit{overflow-x:hidden}
 body.quizfit main{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .qfitwrap{transform-origin:top left}
 .qfitwrap #notaZona:empty{display:none}
@@ -535,8 +558,8 @@ body.quizfit main{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .qfitwrap.fit1 .q{margin:5px 2px 7px;line-height:1.3}
 .qfitwrap.fit1 .ctx{padding:10px 12px;margin:5px 0;line-height:1.38}
 .qfitwrap.fit1 .favbar button{padding:5px 10px;font-size:12.5px}
-.qfitwrap.fit1 .ordbar{margin:6px 0 1px}
-.qfitwrap.fit1 .ordtabs button{padding:5px 8px;font-size:13px}
+.qfitwrap.fit1 .ordbar{padding:0}
+.qfitwrap.fit1 .panel.pendpanel{padding:7px 11px;margin:5px 0;font-size:13.5px}
 .qfitwrap.fit1 .opts{gap:8px;margin:6px 0}
 .qfitwrap.fit1 .opt{margin:5px 0;padding:10px 12px;gap:9px;line-height:1.32}
 .qfitwrap.fit1 .panel,.qfitwrap.fit1 .expl{padding:11px 13px;margin:7px 0;line-height:1.4}
@@ -552,7 +575,8 @@ body.quizfit main{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .qfitwrap.fit2 details.auraexpl>summary{padding:6px 0;font-size:14px}
 .qfitwrap.fit2 .expl .nav{margin-top:6px}
 .qfitwrap.fit2 .expl .nav button{padding:7px}
-.qfitwrap.fit3 .favbar,.qfitwrap.fit3 .ordbar{display:none}
+.qfitwrap.fit3 .favbar button{display:none}
+.qfitwrap.fit3 .favbar{margin:0;justify-content:flex-end}
 .qfitwrap.fit3 .q{font-size:clamp(14px,2.1vh,19px)}
 .qfitwrap.fit3 .ctx{font-size:13.5px;padding:8px 11px}
 .qfitwrap.fit3 .opt{font-size:clamp(12.5px,1.8vh,15px);padding:7px 10px;border-radius:13px}
@@ -566,7 +590,7 @@ body.quizfit main{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 @media (orientation:landscape) and (max-height:560px){
  body.quizfit main{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}
  .qfitwrap .opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
- .qfitwrap .opts .opt{margin:0;height:100%}
+ .qfitwrap .opts .opt{margin:0;height:auto;min-height:54px;align-items:center}
 }
 /* Aura abierta 1.118 (Cristobal): la pregunta sigue autoajustada sin
    scroll, pero al abrir la explicación de Aura sí se puede hacer scroll
@@ -797,13 +821,13 @@ function wmInvisible(){let bits='';for(const c of wmCode())bits+=parseInt(c,16).
  return '\u2060'+bits.split('').map(b=>b==='1'?'\u200c':'\u200b').join('')+'\u2060'}
 const wmText=t=>esc(t)+wmInvisible();
 const wmAttr=q=>' data-wm="'+wmCode()+'"'+(q&&q.id?' data-wmq="'+esc(q.id)+'"':'');
-const APP_VERSION='1.130';
+const APP_VERSION='1.131';
 const versionLine=()=>'<p class="mut" style="margin-top:4px">Versi\u00f3n de la app: <b>'+APP_VERSION+'</b></p>';
 const wmLine=()=>'<p class="mut" style="margin-top:10px">Marca de agua activa \u00b7\u00b7\u00b7\u00b7\u00b7'+wmCode().slice(-4)+'</p>';
 
 let D={}, stack=[];
 let S=JSON.parse(localStorage.getItem('tcc')||'{"ans":{},"prev":{},"exam":{},"sessions":[]}');
-S.pos=S.pos||{};S.estudio=S.estudio||{};S.finales=S.finales||{};S.rapida=S.rapida||{};S.reint=S.reint||{};S.fav=S.fav||{};S.notas=S.notas||{};S.cards=S.cards||{};S.metaSemanal=S.metaSemanal&&S.metaSemanal.n?S.metaSemanal:{n:250,ts:0};S.respuestasOrden=S.respuestasOrden&&(S.respuestasOrden.modo==='aleatorias'||S.respuestasOrden.modo==='fijas')?S.respuestasOrden:{modo:'fijas',ts:0};S.notif=S.notif&&typeof S.notif.on==='boolean'&&/^\d{2}:\d{2}$/.test(S.notif.hora||'')?S.notif:{on:true,hora:'09:00',ts:0};S.plan=S.plan&&typeof S.plan==='object'?S.plan:{turnos:{},clases:{1:'ambas',2:'especifico'},horas:3,dias:{},ts:0};S.barra=S.barra&&Array.isArray(S.barra.orden)?S.barra:{orden:['inicio','temas','seguimiento','turnos','aura'],ts:0};
+S.pos=S.pos||{};S.estudio=S.estudio||{};S.finales=S.finales||{};S.rapida=S.rapida||{};S.reint=S.reint||{};S.fav=S.fav||{};S.notas=S.notas||{};S.cards=S.cards||{};S.metaSemanal=S.metaSemanal&&S.metaSemanal.n?S.metaSemanal:{n:250,ts:0};S.respuestasOrden=S.respuestasOrden&&(S.respuestasOrden.modo==='aleatorias'||S.respuestasOrden.modo==='fijas')?S.respuestasOrden:{modo:'fijas',ts:0};S.correccion=S.correccion&&(S.correccion.modo==='final'||S.correccion.modo==='una')?S.correccion:{modo:'una',ts:0};S.notif=S.notif&&typeof S.notif.on==='boolean'&&/^\d{2}:\d{2}$/.test(S.notif.hora||'')?S.notif:{on:true,hora:'09:00',ts:0};S.plan=S.plan&&typeof S.plan==='object'?S.plan:{turnos:{},clases:{1:'ambas',2:'especifico'},horas:3,dias:{},ts:0};S.barra=S.barra&&Array.isArray(S.barra.orden)?S.barra:{orden:['inicio','temas','seguimiento','turnos','aura'],ts:0};
 // Primero siempre en local (síncrono): aunque se cierre la app justo después,
 // la respuesta queda guardada y marcada pendiente hasta que suba.
 const save=()=>{localStorage.setItem('tcc',JSON.stringify(S));if(typeof markDirty==='function')markDirty();if(typeof programarNotifDebounced==='function')programarNotifDebounced()};
@@ -815,10 +839,19 @@ const save=()=>{localStorage.setItem('tcc',JSON.stringify(S));if(typeof markDirt
 // el historial y las estadísticas no se mueven.
 const respuestasAleatorias=()=>!!(S.respuestasOrden&&S.respuestasOrden.modo==='aleatorias');
 function ordenHtml(){const al=respuestasAleatorias();
- return `<div class="ordbar"><span>Respuestas:</span><div class="tabs ordtabs"><button type="button" data-orden="fijas" class="${al?'':'on'}" aria-pressed="${!al}">Fijas</button><button type="button" data-orden="aleatorias" class="${al?'on':''}" aria-pressed="${al}">🔀 Aleatorias</button></div></div>`}
-function bindOrden(redraw){app.querySelectorAll('[data-orden]').forEach(b=>b.onclick=()=>{
- const modo=b.dataset.orden;if((modo==='aleatorias')===respuestasAleatorias())return;
+ return `<span class="ordbar"><span class="ordlab">Respuestas ${al?'aleatorias':'fijas'}</span><label class="switch ordswitch" title="Interruptor: respuestas fijas o aleatorias"><input type="checkbox" data-orden-switch role="switch" aria-label="Respuestas aleatorias" ${al?'checked':''}><span class="pista"></span></label></span>`}
+function bindOrden(redraw){app.querySelectorAll('[data-orden-switch]').forEach(c=>c.onchange=()=>{
+ const modo=c.checked?'aleatorias':'fijas';if((modo==='aleatorias')===respuestasAleatorias())return;
  S.respuestasOrden={modo,ts:Date.now()};save();if(redraw)redraw()})}
+// ===== Corrección una a una o al final (30-12-2026) =====
+// Preferencia recordada y sincronizada (S.correccion): el selector de cada
+// pantalla de inicio de test la cambia y el siguiente test la recuerda.
+const correccionPref=()=>S.correccion&&S.correccion.modo==='final'?'final':'una';
+function correccionHtml(){const m=correccionPref();
+ return `<div class="corbar" role="group" aria-label="Modo de corrección"><span>Corrección:</span><div class="tabs cortabs"><button type="button" data-correccion="una" class="${m==='una'?'on':''}" aria-pressed="${m==='una'}">Corregir una a una</button><button type="button" data-correccion="final" class="${m==='final'?'on':''}" aria-pressed="${m==='final'}">Corregir al final</button></div></div><p class="mut corhint">${m==='final'?'Respondes todo sin ver aciertos ni fallos y al terminar ves la corrección completa pregunta a pregunta, con tu nota.':'Al responder cada pregunta ves si está bien, la correcta y la explicación.'}</p>`}
+function bindCorreccion(redraw){app.querySelectorAll('[data-correccion]').forEach(b=>b.onclick=()=>{
+ const modo=b.dataset.correccion;if(modo===correccionPref())return;
+ S.correccion={modo,ts:Date.now()};save();if(redraw)redraw()})}
 if(localStorage.getItem('tcc-dark')==='1')document.body.classList.add('dark');
 $('#search').onclick=()=>routes.buscar();
 $('#profile').onclick=()=>routes.cuenta();
@@ -925,6 +958,18 @@ function migrarRapida(){
   if(x&&(!S.ans[id]||(x.ts||0)>=(S.ans[id].ts||0))){S.ans[id]=x;cambio=true}}
  if(Object.keys(S.rapida||{}).length){S.rapida={};cambio=true}
  return cambio}
+// Si una clave del banco se corrige en una actualización, el progreso ya
+// guardado se recalcula con la clave nueva al abrir la app: una respuesta
+// que quedó como fallo por la clave errónea pasa a acierto y sale de
+// Fallos pendientes (30-12-2026, pregunta del traslado a quirófano).
+function recalcularClaves(){
+ if(!D.banco)return false;let cambio=false;
+ const claves={};for(const t of D.banco.temas)for(const q of t.preguntas)claves[q.id]=q.correcta;
+ for(const id in (S.ans||{})){const a=S.ans[id];if(!a||!(id in claves))continue;
+  const ok=a.sel===claves[id];
+  if(a.ok!==ok){a.ok=ok;cambio=true;
+   if(ok&&S.reint&&S.reint[id]&&!S.reint[id].del)S.reint[id]={ts:Date.now(),del:1}}}
+ return cambio}
 function respuestasBanco(){return S.ans||{}}
 function stats(){const ult=respuestasBanco();const a=Object.values(ult);const ok=a.filter(x=>x.ok).length;
  const mal=Object.keys(ult).filter(id=>!ult[id].ok);
@@ -948,6 +993,20 @@ function bloqueEnCurso(){
  for(const t of D.banco.temas)revisa(t.tema,t.preguntas.filter(q=>!q.defectuosa),S.ans,false);
  if(D.prev&&D.prev.preguntas)for(const n of [...new Set(D.prev.preguntas.map(q=>q.tema))])
   revisa(n,D.prev.preguntas.filter(q=>q.tema===n&&!q.defectuosa),S.prev,true);
+ // Bloque empezado corrigiendo al final: aún no hay respuestas en el
+ // almacén, pero la posición guardada trae respuestas/pendientes.
+ for(const k of Object.keys(S.pos||{})){
+  const m=/^(tema|prev):(\d+):(\d+)$/.exec(k);if(!m)continue;
+  const pos=S.pos[k];const prev=m[1]==='prev',tema=+m[2],bloque=+m[3];
+  if(cand.some(c=>c.tema===tema&&c.bloque===bloque&&!!c.prev===prev))continue;
+  const t=D.banco.temas.find(x=>x.tema===tema);if(!t)continue;
+  const fuente=prev&&D.prev?D.prev.preguntas.filter(q=>q.tema===tema&&!q.defectuosa):t.preguntas.filter(q=>!q.defectuosa);
+  const b=fuente.slice(bloque*25,bloque*25+25);if(!b.length)continue;
+  const respPos=Object.keys(pos.respuestas||{}).length;
+  if(respPos||(pos.pendientes&&pos.pendientes.length))
+   cand.push({tema,bloque,prev,preguntas:b,store:prev?S.prev:S.ans,
+    hechas:respPos,total:b.length,ts:pos.ts||0,primera:Math.min(pos.idx||0,b.length-1)});
+ }
  cand.sort((a,b)=>b.ts-a.ts);
  if(S.last){const i=cand.findIndex(c=>c.tema===S.last.tema&&c.bloque===S.last.bloque&&!!c.prev===!!S.last.prev);
   if(i>0)cand.unshift(cand.splice(i,1)[0])}
@@ -958,11 +1017,21 @@ function bloqueEnCurso(){
 // medias se retoma; al terminarla, la siguiente trae otras 10 nuevas.
 // Cuenta como Temas: responde en S.ans y marca su bloque como empezado.
 function sesionRapida(){
+ go(()=>{const hoy=new Date().toLocaleDateString('es-ES');
+  const act=S.sesionRapidaActivo;
+  const enCurso=act&&!act.terminado&&act.fecha===hoy&&act.ids&&act.ids.length;
+  app.innerHTML=`<p class="sub">10 preguntas nuevas de tus temas clave, unos 5 minutos. Elige cómo quieres la corrección:</p>${correccionHtml()}
+  <button class="primary" id="sesionStart" style="width:100%">${enCurso?'▶ Seguir la sesión rápida de hoy':'Empezar la sesión rápida de hoy'}</button>`;
+  bindCorreccion(()=>render());
+  $('#sesionStart').onclick=()=>empezarSesionRapida();
+ },'Sesión rápida de hoy',null);
+}
+function empezarSesionRapida(){
  const hoy=new Date().toLocaleDateString('es-ES');
  const act=S.sesionRapidaActivo;const m=byId();
  if(act&&!act.terminado&&act.fecha===hoy&&act.ids&&act.ids.length){
   const qs=act.ids.map(id=>m[id]).filter(Boolean);
-  if(qs.length){go(()=>quiz(qs,'Sesión rápida de hoy',S.ans,{sesionRapida:true,posKey:'sesion-rapida'}),'Sesión rápida de hoy',null);return}}
+  if(qs.length){go(()=>quiz(qs,'Sesión rápida de hoy',S.ans,{sesionRapida:true,posKey:'sesion-rapida',correccion:correccionPref()}),'Sesión rápida de hoy',null);return}}
  const pesos=pesoHistorico();
  const clave=Object.keys(pesos).sort((a,b)=>pesos[b].peso-pesos[a].peso).slice(0,6).map(Number);
  const nueva=q=>!S.ans[q.id];
@@ -975,7 +1044,7 @@ function sesionRapida(){
  const qs=pool.map(q=>[azar(),q]).sort((a,b)=>a[0]-b[0]).slice(0,10).map(x=>x[1]);
  S.sesionRapidaActivo={ids:qs.map(q=>q.id),fecha:hoy,terminado:false,ts:Date.now()};
  if(S.pos)delete S.pos['sesion-rapida'];save();
- go(()=>quiz(qs,'Sesión rápida de hoy',S.ans,{sesionRapida:true,posKey:'sesion-rapida'}),'Sesión rápida de hoy',null);
+ go(()=>quiz(qs,'Sesión rápida de hoy',S.ans,{sesionRapida:true,posKey:'sesion-rapida',correccion:correccionPref()}),'Sesión rápida de hoy',null);
 }
 function tiraSemana(){
  const hoy=new Date();const lunes=new Date(hoy.getFullYear(),hoy.getMonth(),hoy.getDate()-((hoy.getDay()+6)%7));
@@ -1036,7 +1105,7 @@ function home(){
  ['derogadas','ban','Derogadas y anuladas','193 derogadas y 36 anuladas, por tema · solo consulta'],
  ['buscar','search','Buscador global','Busca a la vez en preguntas y en el temario']])+
  grupo('Como el examen',[
- ['simulacro','clock','Simulacro','75 preguntas · corrección inmediata o modo examen sin corregir'],
+ ['simulacro','clock','Simulacro','75 preguntas · corregir una a una o al final'],
  ['examenes','doc','Exámenes oficiales por año','13 exámenes completos, 1.648 preguntas'],
  ['aleatorio','shuffle','Test aleatorio a medida','Elige temas y número de preguntas'],
  ['fallos','target','Refuerzo de fallos',st.fails.length?st.fails.length+' fallos pendientes':'Sin fallos pendientes']])+
@@ -1071,17 +1140,21 @@ function temaList(source,store,onTema){
 function bloques(t,store,tituloTema){
  const qs=t.preguntas.filter(q=>!q.defectuosa);const bl=[];
  for(let i=0;i<qs.length;i+=25)bl.push(qs.slice(i,i+25));
- app.innerHTML=`<p class="mut">${qs.length} preguntas · ${bl.length} bloques de 25. Toca los aciertos de un bloque para repetir solo las falladas.</p><div class="bloquegrid">`+
+ app.innerHTML=`<p class="mut">${qs.length} preguntas · ${bl.length} bloques de 25. Toca los aciertos de un bloque para repetir solo las falladas.</p>${correccionHtml()}<div class="bloquegrid">`+
  bl.map((b,i)=>{const resp=b.filter(q=>store[q.id]);const ok=b.filter(q=>store[q.id]?.ok).length;const fails=b.filter(q=>store[q.id]&&!store[q.id].ok);
+ const posB=S.pos?S.pos[(store===S.prev?'prev':'tema')+':'+t.tema+':'+i]:null;
+ const respFinal=posB&&posB.correccion==='final'?Object.keys(posB.respuestas||{}).length:0;
+ const pendB=posB&&posB.pendientes?posB.pendientes.length:0;
  const reintB=store===S.ans?b.filter(q=>S.reint[q.id]&&!S.reint[q.id].del&&store[q.id]?.ok):[];
- const hecho=resp.length===b.length, empezado=resp.length>0&&!hecho;
+ const hecho=resp.length===b.length, empezado=(resp.length>0&&!hecho)||respFinal>0||pendB>0;
  const clase=hecho?'done':empezado?'doing':'';
- const etiqueta=hecho?`<span class="estado done">✓ Completado${fails.length?'':' · 100%'}</span>`:empezado?`<span class="estado doing">▶ Seguir · ${resp.length}/${b.length}</span>`:`<span class="estado todo">Sin empezar</span>`;
- const boton=hecho?'✓ Repasar':empezado?`▶ Seguir (${resp.length}/${b.length})`:'Empezar';
- return `<div class="card ${clase}"><div class="cardhead"><h2>Bloque ${i+1}</h2>${etiqueta}</div><p>Preguntas ${i*25+1}–${i*25+b.length} · ${hecho?(fails.length?'Completado, con '+fails.length+' fallada'+(fails.length>1?'s':''):'Dominado al 100%')+(reintB.length?' · '+reintB.length+' reintentada'+(reintB.length>1?'s':'')+' por repasar en Fallos':''):empezado?'En curso: llevas '+resp.length+' de '+b.length+' respondidas':'Sin hacer'}</p>
+ const etiqueta=hecho?`<span class="estado done">✓ Completado${fails.length?'':' · 100%'}</span>`:empezado?`<span class="estado doing">▶ Seguir · ${respFinal||resp.length}/${b.length}</span>`:`<span class="estado todo">Sin empezar</span>`;
+ const boton=hecho?'✓ Repasar':empezado?`▶ Seguir (${respFinal||resp.length}/${b.length})`:'Empezar';
+ return `<div class="card ${clase}"><div class="cardhead"><h2>Bloque ${i+1}</h2>${etiqueta}</div><p>Preguntas ${i*25+1}–${i*25+b.length} · ${hecho?(fails.length?'Completado, con '+fails.length+' fallada'+(fails.length>1?'s':''):'Dominado al 100%')+(reintB.length?' · '+reintB.length+' reintentada'+(reintB.length>1?'s':'')+' por repasar en Fallos':''):respFinal||pendB?'En curso corrigiendo al final: llevas '+respFinal+' de '+b.length+' respondidas'+(pendB?' · ⏳ '+pendB+' pendiente'+(pendB===1?'':'s'):''):empezado?'En curso: llevas '+resp.length+' de '+b.length+' respondidas':'Sin hacer'}</p>
  <div class="nav"><button class="primary ${clase}" data-bl="${i}">${boton}</button>
  <button data-score="${i}" ${fails.length||reintB.length?'':'disabled'}>${ok}/${b.length} aciertos · ${Math.round(ok/b.length*100)}%${fails.length?' · repetir '+fails.length+' falladas':reintB.length?' · repasar '+reintB.length+' reintentadas':''}</button></div></div>`}).join('')+'</div>';
- app.querySelectorAll('[data-bl]').forEach(b=>b.onclick=()=>quiz(bl[+b.dataset.bl],tituloTema+' · Bloque '+(+b.dataset.bl+1),store,{seguir:{tema:t.tema,bloque:+b.dataset.bl,prev:store===S.prev}}));
+ bindCorreccion(()=>render());
+ app.querySelectorAll('[data-bl]').forEach(b=>b.onclick=()=>quiz(bl[+b.dataset.bl],tituloTema+' · Bloque '+(+b.dataset.bl+1),store,{seguir:{tema:t.tema,bloque:+b.dataset.bl,prev:store===S.prev},correccion:correccionPref()}));
  app.querySelectorAll('[data-score]').forEach(b=>b.onclick=()=>{const f=bl[+b.dataset.score].filter(q=>(store[q.id]&&!store[q.id].ok)||(store===S.ans&&S.reint[q.id]&&!S.reint[q.id].del));if(f.length)quiz(f,'Repetir falladas',store,{refuerzo:true})});
 }
 
@@ -1277,29 +1350,38 @@ function auraOpcionesHtml(q,expl,orden,letraDe){
   return `<div class="auraopt ${o.ok?'ok':'ko'}"><p><b>${o.ok?'✓':'✗'} ${esc(L)}. ${esc(o.txt)}</b></p><p>${esc(o.porque)}</p></div>`;
  }).join('')+'</div>';
 }
-function auraExplicacionHtml(q,expl,orden,letraDe,abierto){
+function auraDetalleHtml(q,expl,orden,letraDe){
  const r=expl&&expl.main;
- let h=`<details class="auraexpl"${abierto?' open':''}><summary>✨ Aura explica la correcta y las incorrectas</summary>`;
+ let h='';
  if(r)h+=`<p class="mut">Resumen de tu Tema ${r.tema}. ${esc(r.titulo.replace(/^Tema \d+\.\s*/,''))}${r.apartado?' · '+esc(r.apartado):''} (contenido integrado en tu temario)</p><blockquote>${explResaltar(r.frag)}</blockquote>`;
  else h+=`<p>Aura no ha localizado un fragmento claro en tu temario para esta pregunta, así que te explica cada opción desde la correcta marcada en la fuente, sin inventar.</p>`;
  h+=auraOpcionesHtml(q,expl,orden,letraDe);
- h+=`<p class="ainote">Generada a partir de tu temario: compruébala con la respuesta correcta y la fuente.</p></details>`;
+ h+=`<p class="ainote">Generada a partir de tu temario: compruébala con la respuesta correcta y la fuente.</p>`;
  return h;
+}
+function auraExplicacionHtml(q,expl,orden,letraDe,abierto,intro,pie){
+ // Un solo desplegable cerrado por defecto (30-12-2026): en pantalla solo
+ // pregunta, respuestas, Anterior/Siguiente y Reintentar; la explicación
+ // completa de Aura, una sola vez y sin título duplicado, se abre solo si
+ // Cristobal pulsa «Ver explicación».
+ return `<details class="auraexpl"${abierto?' open':''}><summary>✨ Ver explicación de Aura</summary>${intro||''}${auraDetalleHtml(q,expl,orden,letraDe)}${pie||''}</details>`;
 }
 
 function pintarExplicacion(q,sel,letraSel,letraOk,orden,letraDe){
  const zona=$('#explZona');if(!zona)return;
- zona.innerHTML='<div class="expl"><h3>✨ Aura: buscando en tu temario…</h3></div>';
+ zona.innerHTML='<div class="expl"><p>✨ Aura: buscando en tu temario…</p></div>';
  loadTemario().then(temas=>{
  const z=$('#explZona');if(!z)return;
  const expl=auraExplicarPregunta(q,temas);const r=expl.main;
- if(!r){z.innerHTML='<div class="expl"><span class="ailab">✨ Respuesta generada con IA</span><h3>✨ Aura explica la correcta y las incorrectas</h3><p>No he localizado un fragmento claro en el resumen de '+
-  (typeof q.tema==='number'?'tu Tema '+q.tema:'los temas')+' que explique este dato, así que no te invento la explicación: quédate con la respuesta correcta y su fuente de arriba.</p>'+auraOpcionesHtml(q,expl,orden,letraDe)+'</div>';enlazarAjuste(z);return}
- z.innerHTML=`<div class="expl"><span class="ailab">✨ Respuesta generada con IA</span><h3>✨ Aura explica la correcta y las incorrectas</h3>
+ if(!r){z.innerHTML='<div class="expl"><span class="ailab">✨ Respuesta generada con IA</span>'+
+  '<p>No he localizado un fragmento claro en el resumen de '+
+  (typeof q.tema==='number'?'tu Tema '+q.tema:'los temas')+' que explique este dato, así que no te invento la explicación: quédate con la respuesta correcta y su fuente de arriba.</p>'+
+  auraDetalleHtml(q,expl,orden,letraDe)+'</div>';programarAjuste();return}
+ z.innerHTML=`<div class="expl"><span class="ailab">✨ Respuesta generada con IA</span>
   <p>${explRedaccion(q,r,sel,letraSel,letraOk)}</p>
-  ${auraExplicacionHtml(q,expl,orden,letraDe,sel!==q.correcta)}
+  ${auraDetalleHtml(q,expl,orden,letraDe)}
   <div class="nav"><button id="explVer">Ver en el temario</button></div></div>`;
- enlazarAjuste(z);
+ programarAjuste();
  const btn=$('#explVer');
  if(btn)btn.onclick=()=>{
   const t=temas.find(x=>x.tema===r.tema);if(!t)return;
@@ -1308,7 +1390,7 @@ function pintarExplicacion(q,sel,letraSel,letraOk,orden,letraDe){
    if(el)el.scrollIntoView({block:'start'})},90)},'Tema '+t.tema+' · Temario','temario')};
  }).catch(()=>{
  const z=$('#explZona');
- if(z){z.innerHTML='<div class="expl"><span class="ailab">✨ Respuesta generada con IA</span><h3>✨ Aura</h3><p>No se pudo cargar el temario para buscar la explicación; quédate con la respuesta correcta y su fuente de arriba.</p></div>';programarAjuste()}});
+ if(z){z.innerHTML='<div class="expl"><span class="ailab">✨ Respuesta generada con IA</span><p>No se pudo cargar el temario para buscar la explicación; quédate con la respuesta correcta y su fuente de arriba.</p></div>';programarAjuste()}});
 }
 
 
@@ -1326,7 +1408,7 @@ function ajustarPregunta(){
  // Aura abierta (desplegable abierto o explicación ya desplegada sin
  // fragmento claro): solo compactación suave (fit1), sin escalar, y la
  // página hace scroll para leer la explicación entera.
- if(wrap.querySelector('details.auraexpl[open],.expl>.auraopts')){
+ if(wrap.querySelector('#explZona:not([hidden]) .expl,details.auraexpl[open]')){
   wrap.classList.add('fit1','auraabierta');app.style.minHeight='';return}
  const header=document.querySelector('header');
  const cs=getComputedStyle(app);
@@ -1415,16 +1497,36 @@ function quiz(items,title,store,opts={}){limpiarOpciones(items);if(opts.seguir){
  else if(!opts.refuerzo&&!opts.fresco){const primera=items.findIndex(q=>!store[q.id]);
  if(primera>0&&items.some(q=>store[q.id]))idx=primera}
  idx=Math.min(Math.max(idx,0),Math.max(items.length-1,0));const t0=opts.t0||Date.now();const sel={};
- // Modo examen sin corregir (28-12-2026): no se precarga el historial ni se
- // escribe en el almacén al responder; las respuestas viven en
- // S.simulacroActivo.respuestas (sincronizadas) y solo se vuelcan al
- // entregar, para que ni la corrección ni las estadísticas adelanten nada.
+ // Modo examen sin corregir (28-12-2026) y corrección al final
+ // (30-12-2026, misma mecánica): no se precarga el historial ni se escribe
+ // en el almacén al responder; las respuestas viven en la posición
+ // guardada (S.pos, sincronizada) —y en simulacro/finales también en su
+ // activo— y solo se vuelcan al terminar, para que ni la corrección ni
+ // las estadísticas adelanten nada. Al terminar se muestra la corrección
+ // completa pregunta a pregunta con la nota.
  const examen=!!opts.examen;
  const esBanco=store===S.ans;
- if(examen||opts.fresco){const r=opts.respuestas||{};items.forEach(q=>{if(r[q.id])sel[q.id]=r[q.id]});
+ let modoCorreccion;
+ if(examen)modoCorreccion='final';
+ else if(opts.correccion)modoCorreccion=opts.correccion;
+ else if(opts.refuerzo||items.length<2)modoCorreccion='una';
+ else if(guardada&&guardada.correccion)modoCorreccion=guardada.correccion;
+ else modoCorreccion=correccionPref();
+ const alFinal=modoCorreccion==='final';
+ if(alFinal||opts.fresco){const r=opts.respuestas||(guardada&&guardada.respuestas)||{};items.forEach(q=>{if(r[q.id])sel[q.id]=r[q.id]});
   if(!guardada&&opts.startIdx==null){const primera=items.findIndex(q=>!sel[q.id]);
    if(primera>0&&Object.keys(sel).length)idx=primera}}
- else if(!opts.refuerzo)items.forEach(q=>{if(store[q.id])sel[q.id]=store[q.id].sel});
+ else if(!opts.refuerzo){items.forEach(q=>{if(store[q.id])sel[q.id]=store[q.id].sel});
+  // Si venía de un intento corrigiendo al final sin terminar y ahora elige
+  // una a una, esas respuestas se muestran ya corregidas y quedan guardadas.
+  if(guardada&&guardada.respuestas)items.forEach(q=>{const r=guardada.respuestas[q.id];
+   if(r){sel[q.id]=r;store[q.id]={sel:r,ok:r===q.correcta,ts:Date.now()}}})}
+ // Preguntas pendientes (30-12-2026): dar a «Siguiente» sin contestar la
+ // deja marcada pendiente (aviso en pantalla e insignia al volver), sin
+ // contar como fallo ni acierto. Se guardan en S.pos con la posición y se
+ // sincronizan como el resto, sin mezclarse con los fallos pendientes.
+ const pendientes=new Set(((guardada&&guardada.pendientes)||[]).filter(id=>items.some(q=>q.id===id)&&sel[id]===undefined));
+ let avisoPendiente=null;
  // Reintentadas: las que ya venían mal guardadas y las que falle en este
  // test; si luego las acierta reintentando, quedan pendientes en Fallos.
  const falladasEnTest=new Set(opts.fresco?[]:items.filter(q=>store[q.id]&&!store[q.id].ok).map(q=>q.id));
@@ -1433,43 +1535,48 @@ function quiz(items,title,store,opts={}){limpiarOpciones(items);if(opts.seguir){
  // reintentar, las opciones no saltan de sitio. Al entrar de nuevo se mezcla otra vez.
  const ordenCache={};
  const ordenDe=q=>{const keys=Object.keys(q.opciones||{});
- if(!respuestasAleatorias())return keys;
+ // Pregunta ya contestada: su orden no cambia aunque se toque el
+ // interruptor (la respuesta y la corrección quedan como están); el
+ // nuevo orden se aplica a las siguientes y al reintentar.
+ if(sel[q.id]!==undefined&&ordenCache[q.id])return ordenCache[q.id];
+ if(!respuestasAleatorias()){ordenCache[q.id]=keys;return keys}
  if(!ordenCache[q.id]||ordenCache[q.id].length!==keys.length){
   const a=[...keys];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
   ordenCache[q.id]=a}
  return ordenCache[q.id]};
  const total=items.length;
  function draw(){
- if(posKey&&items[idx]){S.pos=S.pos||{};S.pos[posKey]={idx,qid:items[idx].id,total:items.length,ts:Date.now()};save()}
+ if(posKey&&items[idx]){S.pos=S.pos||{};S.pos[posKey]={idx,qid:items[idx].id,total:items.length,ts:Date.now(),correccion:modoCorreccion,pendientes:[...pendientes].filter(id=>sel[id]===undefined),respuestas:alFinal?{...sel}:{}};save()}
  const q=items[idx];const s=sel[q.id];const answered=s!==undefined;const orden=ordenDe(q);const letraDe=k=>'ABCDE'[orden.indexOf(k)]||k;
+ const esPendiente=!answered&&pendientes.has(q.id);
+ const nPend=[...pendientes].filter(id=>sel[id]===undefined).length;
  document.body.classList.add('quizfit');
- app.innerHTML=`<div class="qfitwrap"><div class="tag">${esc(q.tag||title)} · Pregunta ${idx+1} de ${total}${(opts.simulacro||opts.finalKey)?' · ⏱️ <span id="tm">00:00</span>':''}${examen?' · Modo examen · '+Object.keys(sel).length+'/'+total+' respondidas':''}</div>
+ app.innerHTML=`<div class="qfitwrap"><div class="tag tagpregunta"><span>${esc(q.tag||title)} · Pregunta ${idx+1} de ${total}${(opts.simulacro||opts.finalKey)?' · ⏱️ <span id="tm">00:00</span>':''}${examen?' · Modo examen · '+Object.keys(sel).length+'/'+total+' respondidas':alFinal?' · Corrección al final · '+Object.keys(sel).length+'/'+total+' respondidas':''}${nPend?' · ⏳ '+nPend+' pendiente'+(nPend===1?'':'s'):''}${esPendiente?' <span class="pendbadge">⏳ Pendiente</span>':''}</span>${ordenHtml()}</div>
  <div class="bar"><i style="width:${(idx+1)/total*100}%"></i></div>
+ ${avisoPendiente?`<div class="panel warn pendpanel" role="status"><b>⏳ Pregunta pendiente.</b> ${esc(avisoPendiente)}</div>`:esPendiente?`<div class="panel warn pendpanel"><b>⏳ Pregunta pendiente:</b> la dejaste sin contestar${alFinal?' (en blanco)':''}. Contéstala cuando quieras; no cuenta como fallo.</div>`:''}
  ${q.contexto?`<div class="ctx"${wmAttr(q)}>${wmText(q.contexto)}</div>`:''}
  ${q.anulada?'<div class="panel warn"><b>Pregunta anulada</b> en su examen: no puntúa.</div>':''}
  <div class="q"${wmAttr(q)}>${wmText(q.enunciado)}</div>
  <div class="favbar"><button class="star ${esFav(q.id)?'on':''}" id="favBtn">${ic('star')}${esFav(q.id)?'Favorita':'Marcar favorita'}</button>
  <button id="notaBtn">${ic('note')}${notaDe('q:'+q.id)?'Editar mi nota':'Añadir nota'}</button></div>
  <div id="notaZona">${notaDe('q:'+q.id)?'<div class="notashow"><b>Mi nota:</b> '+esc(notaDe('q:'+q.id))+'</div>':''}</div>
- ${ordenHtml()}
  <div class="opts">`+
- orden.map((k,i)=>`<button class="opt ${examen?(k===s?'sel':''):answered&&k===q.correcta?'ok':answered&&k===s?'bad':''}" data-k="${k}"${wmAttr(q)}><b>${'ABCDE'[i]}</b><span>${wmText(q.opciones[k])}</span></button>`).join('')+'</div>'+
- (answered&&!examen?`<div class="panel">${s===q.correcta?'<b>✅ Correcta.</b>':'<b>❌ Incorrecta.</b> La correcta es la '+letraDe(q.correcta)+': '+wmText(q.opciones[q.correcta])}
-  ${q.explicacion?'<br><br>'+esc(q.explicacion):''}${q.referencia?'<br><span class="mut">'+esc(q.referencia)+'</span>':''}
-  ${q.fuente?'<br><span class="mut">Fuente: '+esc(q.fuente)+'</span>':''}
-  ${q.aviso_actualidad?'<br><br><b>Hoy ya no es así:</b> '+esc(q.aviso_actualidad):''}</div>
-  ${'<div id="explZona"></div>'}
-  ${s!==q.correcta?'<button class="primary" id="retry" style="width:100%">Reintentar pregunta mal contestada</button>':''}`:'')+
- `<div class="nav"><button id="prev" ${idx?'':'disabled'}>← Anterior</button>${examen?'<button id="entregar">Entregar</button>':''}<button id="next">${idx<total-1?'Siguiente →':examen?'Entregar examen':'Terminar'}</button></div></div>`;
+ orden.map((k,i)=>`<button class="opt ${alFinal?(k===s?'sel':''):answered&&k===q.correcta?'ok':answered&&k===s?'bad':''}" data-k="${k}"${wmAttr(q)}><b>${'ABCDE'[i]}</b><span>${wmText(q.opciones[k])}</span></button>`).join('')+'</div>'+
+ (answered&&!alFinal?`<div class="panel correccionbreve"><span>${s===q.correcta?'<b>✅ Correcta.</b>':'<b>❌ Incorrecta.</b> La correcta es la '+letraDe(q.correcta)+': '+wmText(q.opciones[q.correcta])}${q.explicacion?' '+esc(q.explicacion):''}${q.fuente?' <span class="fuente">Fuente: '+esc(q.fuente)+'</span>':''}${q.aviso_actualidad?' <b>Hoy ya no es así:</b> '+esc(q.aviso_actualidad):''}</span>${s!==q.correcta?'<button id="retry">↩ Reintentar</button>':''}</div>`:'')+
+ // Parte inferior mínima (30-12-2026): una sola fila compacta
+ // Anterior · Ver explicación (desplegable cerrado) · Siguiente.
+ `<div class="nav navpregunta"><button id="prev" ${idx?'':'disabled'}>← Anterior</button>${answered&&!alFinal?'<button id="verExpl" aria-expanded="false" aria-controls="explZona">✨ Ver explicación</button>':''}${examen?'<button id="entregar">Entregar</button>':alFinal?'<button id="entregar">Corregir ahora</button>':''}<button id="next">${idx<total-1?'Siguiente →':examen?'Entregar examen':alFinal?'Terminar y corregir':'Terminar'}</button></div>
+ ${answered&&!alFinal?'<div id="explZona" hidden></div>':''}</div>`;
  if(opts.simulacro||opts.finalKey){const upd=()=>{const e=$('#tm');if(!e)return;const s2=Math.floor((Date.now()-t0)/1000);e.textContent=String(Math.floor(s2/60)).padStart(2,'0')+':'+String(s2%60).padStart(2,'0')};upd();clearInterval(window._tm);window._tm=setInterval(upd,1000)}
  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
-  if(examen){ // sin corrección: solo marcar/cambiar/dejar en blanco
-   if(sel[q.id]===b.dataset.k)delete sel[q.id];else sel[q.id]=b.dataset.k;
+  avisoPendiente=null;
+  if(alFinal){ // sin corrección hasta el final: marcar/cambiar/dejar en blanco
+   if(sel[q.id]===b.dataset.k)delete sel[q.id];else{sel[q.id]=b.dataset.k;pendientes.delete(q.id)}
    if(opts.finalKey&&S.finales[opts.finalKey])S.finales[opts.finalKey]={...S.finales[opts.finalKey],respuestas:{...sel},ts:Date.now()};
-   else if(S.simulacroActivo)S.simulacroActivo={...S.simulacroActivo,respuestas:{...sel},ts:Date.now()};
+   else if(opts.simulacro&&S.simulacroActivo)S.simulacroActivo={...S.simulacroActivo,respuestas:{...sel},ts:Date.now()};
    save();draw();return}
   const bien=b.dataset.k===q.correcta;
-  sel[q.id]=b.dataset.k;store[q.id]={sel:b.dataset.k,ok:bien,ts:Date.now()};
+  sel[q.id]=b.dataset.k;pendientes.delete(q.id);store[q.id]={sel:b.dataset.k,ok:bien,ts:Date.now()};
   if(esBanco&&!q.anulada){
   if(!bien)falladasEnTest.add(q.id);
   else if(opts.refuerzo){ // acertada desde Fallos: sale de pendientes
@@ -1483,20 +1590,63 @@ function quiz(items,title,store,opts={}){limpiarOpciones(items);if(opts.seguir){
   else if(falladasEnTest.has(q.id))reintentadas.add(q.id);
   if(opts.finalKey&&S.finales[opts.finalKey])S.finales[opts.finalKey]={...S.finales[opts.finalKey],respuestas:{...sel},ts:Date.now()};
   save();draw()});
- bindOrden(draw);
+ bindOrden(()=>{for(const id in ordenCache)if(sel[id]===undefined)delete ordenCache[id];draw()});
  $('#favBtn').onclick=()=>{toggleFav(q);draw()};
  $('#notaBtn').onclick=()=>{editorNota($('#notaZona'),'q:'+q.id,{tema:q.tema,enunciado:q.enunciado},draw);programarAjuste()};
- if(answered&&!examen)pintarExplicacion(q,s,letraDe(s),letraDe(q.correcta),orden,letraDe);
- const r=$('#retry');if(r)r.onclick=()=>{delete sel[q.id];if(opts.finalKey&&S.finales[opts.finalKey]){S.finales[opts.finalKey]={...S.finales[opts.finalKey],respuestas:{...sel},ts:Date.now()};save()}draw()};
- $('#prev').onclick=()=>{if(idx>0){idx--;draw()}};
- const entregar=()=>{const resp=Object.keys(sel).length;
+ if(answered&&!alFinal)pintarExplicacion(q,s,letraDe(s),letraDe(q.correcta),orden,letraDe);
+ const r=$('#retry');if(r)r.onclick=()=>{delete sel[q.id];delete ordenCache[q.id];if(opts.finalKey&&S.finales[opts.finalKey]){S.finales[opts.finalKey]={...S.finales[opts.finalKey],respuestas:{...sel},ts:Date.now()};save()}draw()};
+ const ve=$('#verExpl');if(ve)ve.onclick=()=>{const z=$('#explZona');if(!z)return;
+  const abrir=z.hidden;z.hidden=!abrir;ve.setAttribute('aria-expanded',String(abrir));
+  ve.textContent=abrir?'✨ Ocultar explicación':'✨ Ver explicación';
+  programarAjuste();
+  if(abrir)requestAnimationFrame(()=>requestAnimationFrame(()=>z.scrollIntoView({block:'start',behavior:'smooth'})));};
+ $('#prev').onclick=()=>{if(idx>0){avisoPendiente=null;idx--;draw()}};
+ const entregar=()=>{
+  if(alFinal&&!examen){if(avisoPendientesAlTerminar('corregir',true))return;finish();return}
+  if(avisoPendientesAlTerminar('entregar',false))return;
+  const resp=Object.keys(sel).length;
   if(confirm('¿Entregar el examen? Llevas '+resp+' respondidas y '+(total-resp)+' en blanco. Al entregar verás la corrección y la nota.'))finish()};
  const eb=$('#entregar');if(eb)eb.onclick=entregar;
  programarAjuste();
- $('#next').onclick=()=>{if(idx<total-1){idx++;draw()}else if(examen)entregar();else finish()};
+ $('#next').onclick=()=>{
+  if(idx<total-1){
+   if(sel[q.id]===undefined){pendientes.add(q.id);
+    avisoPendiente='La pregunta '+(idx+1)+' queda pendiente sin contestar. Puedes volver a ella con «Anterior» y contestarla cuando quieras.'}
+   else avisoPendiente=null;
+   idx++;draw();
+  }else if(examen)entregar();
+  else{if(avisoPendientesAlTerminar(alFinal?'corregir':'terminar',true))return;finish()}};
+ }
+ // Al terminar/entregar/corregir con pendientes: aviso con cuántas quedan,
+ // opción de ir a la primera pendiente o cerrar igualmente (en blanco).
+ function avisoPendientesAlTerminar(accion,contarBlancos){
+  const lista=items.map((qq,i)=>sel[qq.id]===undefined&&(contarBlancos||pendientes.has(qq.id))?i:-1).filter(i=>i>=0);
+  if(total<2||!lista.length)return false;
+  lista.forEach(i=>pendientes.add(items[i].id));
+  if(posKey){S.pos=S.pos||{};S.pos[posKey]={idx,qid:items[idx].id,total,ts:Date.now(),correccion:modoCorreccion,pendientes:[...pendientes].filter(id=>sel[id]===undefined),respuestas:alFinal?{...sel}:{}};save()}
+  const viejo=document.getElementById('pendModal');if(viejo)viejo.remove();
+  const d=document.createElement('div');d.id='pendModal';d.className='pendmodal';
+  d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
+  const resp=Object.keys(sel).length;
+  d.innerHTML=`<div class="pendbox"><h2>⏳ ${lista.length===1?'Queda 1 pregunta pendiente':'Quedan '+lista.length+' preguntas pendientes'}</h2>
+  <p>Sin contestar: ${lista.map(i=>'nº '+(i+1)).join(', ')}. No cuentan como fallos: quedan en blanco.${examen?' Llevas '+resp+' respondidas y '+(total-resp)+' en blanco en total.':''} ¿Quieres ir a la primera pendiente antes de ${accion==='entregar'?'entregar':accion==='corregir'?'corregir':'terminar'}?</p>
+  <div class="nav"><button id="pendIr" class="primary">Ir a la primera pendiente (nº ${lista[0]+1})</button></div>
+  <div class="nav"><button id="pendSeguir">${accion==='entregar'?'Entregar igualmente':accion==='corregir'?'Corregir igualmente':'Terminar igualmente'}</button></div></div>`;
+  document.body.appendChild(d);
+  d.querySelector('#pendIr').onclick=()=>{d.remove();avisoPendiente=null;idx=lista[0];draw()};
+  d.querySelector('#pendSeguir').onclick=()=>{d.remove();finish()};
+  const bi=d.querySelector('#pendIr');if(bi&&bi.focus)bi.focus();
+  return true;
  }
  function finish(){document.body.classList.remove('quizfit');app.style.minHeight='';clearInterval(window._tm);const mins=Math.floor((Date.now()-t0)/60000),segs=Math.floor((Date.now()-t0)/1000)%60;
- if(examen){const ahora=Date.now();items.forEach(q=>{if(sel[q.id])store[q.id]={sel:sel[q.id],ok:sel[q.id]===q.correcta,ts:ahora}})}
+ if(alFinal){const ahora=Date.now();items.forEach(q=>{if(!sel[q.id])return;
+   const bien=sel[q.id]===q.correcta;store[q.id]={sel:sel[q.id],ok:bien,ts:ahora};
+   // Igual que corrigiendo una a una: si venía fallada y ahora acierta,
+   // queda en Fallos pendientes para repasarla; si falla, queda fallada.
+   if(esBanco&&!q.anulada&&bien){
+    if(opts.refuerzo){if(S.reint[q.id]&&!S.reint[q.id].del)S.reint[q.id]={ts:ahora,del:1};
+     if(falladasEnTest.has(q.id))reintentadas.add(q.id)}
+    else if(falladasEnTest.has(q.id)){reintentadas.add(q.id);S.reint[q.id]={ts:ahora,tema:q.tema}}}})}
  const punt=items.filter(q=>!q.anulada);const ok=punt.filter(q=>sel[q.id]===q.correcta).length;
  const bad=punt.filter(q=>sel[q.id]&&sel[q.id]!==q.correcta);const blank=punt.filter(q=>!sel[q.id]);
  let nota;if(opts.simulacro||opts.finalKey){const p=ok-bad.length/4;nota=`${p.toFixed(2).replace('.',',')} / ${punt.length} · ${(punt.length?p/punt.length*100:0).toFixed(1).replace('.',',')} / 100`}
@@ -1513,18 +1663,30 @@ function quiz(items,title,store,opts={}){limpiarOpciones(items);if(opts.seguir){
   <p>${(opts.simulacro||opts.finalKey)?'Tiempo: '+mins+' min '+segs+' s · ':''}${ok} aciertos · ${bad.length} fallos · ${blank.length} en blanco${nReint?' · '+nReint+' reintentada'+(nReint===1?'':'s'):''}</p>
   ${nReint&&!opts.refuerzo?'<p class="mut">Fallaste '+nReint+' y la'+(nReint===1?'':'s')+' reintentaste: queda'+(nReint===1?'':'n')+' en 🎯 Fallos pendientes de la pantalla inicial para repasarlas. Cuando las aciertes desde ahí, el contador bajará hasta 0.</p>':''}
   ${opts.refuerzo?'<p class="mut">'+(pend?'Te quedan '+pend+' fallos pendientes.':'🎉 Fallos pendientes: 0. ¡Todo repasado!')+'</p>':''}
-  ${examen?'<p class="mut">Nota oficial: aciertos − fallos/4. Abajo tienes la corrección pregunta a pregunta.</p>':opts.finalKey?'<p class="mut">Nota: aciertos − fallos/4, como en el examen oficial. El resultado queda guardado en el seguimiento de estudio.</p>':''}</div>`+
-  (examen?'<details open><summary>Corrección del examen</summary>'+items.map((q,i)=>{
+  ${examen?'<p class="mut">Nota oficial: aciertos − fallos/4. Abajo tienes la corrección pregunta a pregunta.</p>':opts.finalKey?'<p class="mut">Nota: aciertos − fallos/4, como en el examen oficial. El resultado queda guardado en el seguimiento de estudio.</p>':alFinal?'<p class="mut">Corrección al final: abajo tienes la corrección completa pregunta a pregunta.</p>':''}</div>`+
+  (alFinal?'<details open><summary>'+(examen?'Corrección del examen':'Corrección pregunta a pregunta')+'</summary>'+items.map((q,i)=>{
    const orden=ordenDe(q);const letra=k=>'ABCDE'[orden.indexOf(k)]||k;const tu=sel[q.id];
-   return `<div class="card"${wmAttr(q)}><p><b>${tu?(tu===q.correcta?'✅':'❌'):'⬜'} ${i+1}. ${wmText(q.enunciado)}</b></p>
-   <p>${tu?'Tu respuesta: <b>'+letra(tu)+'</b> · '+wmText(q.opciones[tu]):'En blanco'}</p>
+   return `<div class="card"${wmAttr(q)}><p><b>${tu?(tu===q.correcta?'✅':'❌'):'⬜'} ${i+1}. ${wmText(q.enunciado)}</b>${tu?'':' <span class="pendbadge">⏳ Pendiente · en blanco</span>'}</p>
+   <p>${tu?'Tu respuesta: <b>'+letra(tu)+'</b> · '+wmText(q.opciones[tu]):'En blanco (pendiente sin contestar)'}</p>
    <p>Correcta: <b>${letra(q.correcta)}</b> · ${wmText(q.opciones[q.correcta])}</p>
    ${q.explicacion?'<p>'+esc(q.explicacion)+'</p>':''}${q.referencia?'<p class="mut">'+esc(q.referencia)+'</p>':''}
    ${q.fuente?'<p class="mut">Fuente: '+esc(q.fuente)+'</p>':''}
-   ${q.aviso_actualidad?'<p><b>Hoy ya no es así:</b> '+esc(q.aviso_actualidad)+'</p>':''}</div>`}).join('')+'</details>':'')+
+   ${q.aviso_actualidad?'<p><b>Hoy ya no es así:</b> '+esc(q.aviso_actualidad)+'</p>':''}
+   <details class="auraFinal" data-i="${i}"><summary>✨ Ver explicación de Aura</summary><div class="auraFinalZona"><p class="mut">Cargando la explicación de Aura…</p></div></details></div>`}).join('')+'</details>':'')+
   `${bad.length?`<button class="primary" id="rep" style="width:100%">Repetir las ${bad.length} falladas</button>`:''}
   <div class="nav"><button id="home2">Inicio</button></div>`;
  const rep=$('#rep');if(rep)rep.onclick=()=>quiz(bad,'Repetir falladas',store,{refuerzo:true});
+ // Aura en la corrección al final: se calcula al abrir cada desplegable,
+ // para no cargar las 75 explicaciones de golpe.
+ app.querySelectorAll('details.auraFinal').forEach(det=>{
+  det.addEventListener('toggle',()=>{
+   if(!det.open||det.dataset.cargada)return;det.dataset.cargada='1';
+   const q=items[+det.dataset.i];const zona=det.querySelector('.auraFinalZona');
+   loadTemario().then(temas=>{
+    const expl=auraExplicarPregunta(q,temas);const orden=ordenDe(q);
+    zona.innerHTML=auraDetalleHtml(q,expl,orden,k=>'ABCDE'[orden.indexOf(k)]||k);
+   }).catch(()=>{zona.innerHTML='<p>Aura no ha podido cargar el temario para esta explicación; quédate con la respuesta correcta y su fuente de arriba.</p>'});
+  })});
  $('#home2').onclick=()=>irInicio();
  }
  draw();
@@ -1567,7 +1729,7 @@ function markDirty(){
  syncNow();
 }
 function mergeProgress(local,remote){
- const out={ans:{},prev:{},exam:{},rapida:{},sessions:[],last:null,lastTs:0,fav:{},notas:{},cards:{},pos:{},reint:{},estudio:{},finales:{},simulacroActivo:null,aleatorioActivo:null,sesionRapidaActivo:null,metaSemanal:{n:250,ts:0},respuestasOrden:{modo:'fijas',ts:0},barra:{orden:['inicio','temas','seguimiento','turnos','aura'],ts:0},notif:{on:true,hora:'09:00',ts:0},plan:{turnos:{},clases:{1:'ambas',2:'especifico'},horas:3,dias:{},ts:0}};
+ const out={ans:{},prev:{},exam:{},rapida:{},sessions:[],last:null,lastTs:0,fav:{},notas:{},cards:{},pos:{},reint:{},estudio:{},finales:{},simulacroActivo:null,aleatorioActivo:null,sesionRapidaActivo:null,metaSemanal:{n:250,ts:0},respuestasOrden:{modo:'fijas',ts:0},correccion:{modo:'una',ts:0},barra:{orden:['inicio','temas','seguimiento','turnos','aura'],ts:0},notif:{on:true,hora:'09:00',ts:0},plan:{turnos:{},clases:{1:'ambas',2:'especifico'},horas:3,dias:{},ts:0}};
  for(const k of ['ans','prev','exam','rapida']){
  const a=(local&&local[k])||{},b=(remote&&remote[k])||{};
  for(const id of new Set([...Object.keys(a),...Object.keys(b)])){
@@ -1592,6 +1754,8 @@ function mergeProgress(local,remote){
  out.metaSemanal=!rm?lm||out.metaSemanal:!lm?rm:((rm.ts||0)>(lm.ts||0)?rm:lm);
  const lo=(local&&local.respuestasOrden)||null,ro=(remote&&remote.respuestasOrden)||null;
  out.respuestasOrden=!ro?lo||out.respuestasOrden:!lo?ro:((ro.ts||0)>(lo.ts||0)?ro:lo);
+ const lc=(local&&local.correccion)||null,rc=(remote&&remote.correccion)||null;
+ out.correccion=!rc?lc||out.correccion:!lc?rc:((rc.ts||0)>(lc.ts||0)?rc:lc);
  const lb=(local&&local.barra)||null,rb=(remote&&remote.barra)||null;
  out.barra=!rb?lb||out.barra:!lb?rb:((rb.ts||0)>(lb.ts||0)?rb:lb);
  const ln=(local&&local.notif)||null,rn=(remote&&remote.notif)||null;
@@ -1639,7 +1803,7 @@ function aplicarFusion(remote){
  Object.assign(S[k],merged[k]);
  }
  migrarRapida();sembrarTurnos();
- S.sessions=merged.sessions;S.last=merged.last;S.lastTs=merged.lastTs;S.metaSemanal=merged.metaSemanal;S.respuestasOrden=merged.respuestasOrden;S.barra=merged.barra;S.notif=merged.notif;S.plan=merged.plan;if(typeof programarNotifDebounced==='function')programarNotifDebounced();S.simulacroActivo=merged.simulacroActivo;S.aleatorioActivo=merged.aleatorioActivo;S.sesionRapidaActivo=merged.sesionRapidaActivo;
+ S.sessions=merged.sessions;S.last=merged.last;S.lastTs=merged.lastTs;S.metaSemanal=merged.metaSemanal;S.respuestasOrden=merged.respuestasOrden;S.correccion=merged.correccion;S.barra=merged.barra;S.notif=merged.notif;S.plan=merged.plan;if(typeof programarNotifDebounced==='function')programarNotifDebounced();S.simulacroActivo=merged.simulacroActivo;S.aleatorioActivo=merged.aleatorioActivo;S.sesionRapidaActivo=merged.sesionRapidaActivo;
  localStorage.setItem('tcc',JSON.stringify(S));
  return JSON.stringify(S)!==antes;
 }
@@ -1769,8 +1933,9 @@ function bindBarra(){
   if(k==='inicio')irInicio();else routes[k]()});
 }
 function cuentaScreen(){app.innerHTML='<div class="narrow">'+cuentaHtml()+barraHtml()+notifHtml()+
- `<div class="card"><h2>Respuestas</h2><p>En <b>fijas</b> las opciones salen en su orden original. En <b>aleatorias</b> se mezclan en cada pregunta y las letras cambian de sitio, para que no te aprendas la letra. La respuesta correcta es la misma.</p>${ordenHtml()}</div>`+
- '</div>';bindCuenta();bindBarra();bindNotif();bindOrden(cuentaScreen)}
+ `<div class="card"><h2>Corrección de los test</h2><p>Elige cómo se corrigen tus test. También puedes cambiarlo antes de empezar cada bloque, sesión rápida, examen o simulacro, y se recuerda tu última elección.</p>${correccionHtml()}</div>`+
+ `<div class="card"><h2>Respuestas</h2><p>Con el interruptor apagado las respuestas son <b>fijas</b>: las opciones salen en su orden original. Encendido, <b>aleatorias</b>: se mezclan en cada pregunta y las letras cambian de sitio, para que no te aprendas la letra. La respuesta correcta es la misma.</p><div class="favbar">${ordenHtml()}</div></div>`+
+ '</div>';bindCuenta();bindBarra();bindNotif();bindOrden(cuentaScreen);bindCorreccion(cuentaScreen)}
 function cuentaHtml(){
  if(!syncConfigured())return `<div class="card"><h2>Cuenta y sincronización</h2>
  <p>Falta conectar el servidor gratuito (Supabase) para compartir tu progreso entre el iPhone y el Android. Mientras tanto, todo se guarda en este dispositivo como hasta ahora.</p>${wmLine()}${versionLine()}</div>`;
@@ -2075,6 +2240,7 @@ function examenFinalScreen(clave,def){
   if(nuevo||!hayActivo){
    qs=finalPreguntas(def.temas,def.n);
    S.finales[clave]={ids:qs.map(q=>q.id),terminado:false,modo,inicio:Date.now(),respuestas:{},ts:Date.now()};
+   S.correccion={modo:modo==='examen'?'final':'una',ts:Date.now()};
    if(S.pos)delete S.pos['final:'+clave];save();
   }
   const titulo=def.titulo+(modo==='examen'?' · Modo examen':'');
@@ -2084,8 +2250,8 @@ function examenFinalScreen(clave,def){
  };
  app.innerHTML=`<p class="sub">${esc(def.desc)} Solo preguntas del banco oficial, sin previsibles. Elige cómo quieres hacerlo:</p>`+
  (hayActivo?`<button class="primary seguir" id="seguirFinal">${ic('play')}<span>Seguir examen final a medias · ${respAct}/${qsAct.length} respondidas</span><span class="chev">›</span></button>`:'')+
- `<button class="card menu" data-modo="normal"><span class="mi">${ic('clock')}</span><span class="mt"><h2>Corrección inmediata${hayActivo?' (nuevo)':''}</h2><p>Al responder ves si está bien, cuál es la correcta y su explicación.</p></span><span class="chev">›</span></button>
-  <button class="card menu" data-modo="examen"><span class="mi">${ic('doc')}</span><span class="mt"><h2>Modo examen sin corregir${hayActivo?' (nuevo)':''}</h2><p>Como el examen real: sin corrección hasta entregar, con blancos y cambio de respuesta. Al entregar, corrección completa y nota.</p></span><span class="chev">›</span></button>`+
+ `<button class="card menu" data-modo="normal"><span class="mi">${ic('clock')}</span><span class="mt"><h2>Corregir una a una${hayActivo?' (nuevo)':''}</h2><p>Al responder cada pregunta ves si está bien, la correcta y la explicación.</p></span><span class="chev">›</span></button>
+  <button class="card menu" data-modo="examen"><span class="mi">${ic('doc')}</span><span class="mt"><h2>Corregir al final · Modo examen${hayActivo?' (nuevo)':''}</h2><p>Como el examen real: respondes todo sin ver aciertos ni fallos, con blancos y cambio de respuesta, y al entregar ves la corrección completa y tu nota.</p></span><span class="chev">›</span></button>`+
  (f&&f.terminado?`<div class="card"><h2>Último resultado</h2><p><b>${esc(f.nota||'')}</b> · ${f.ok} aciertos · ${f.fallos} fallos · ${f.blanco} en blanco${f.fecha?' · '+segFecha(f.fecha):''}</p></div>`:'');
  const sf=$('#seguirFinal');if(sf)sf.onclick=()=>empezar(modoAct,false);
  app.querySelectorAll('[data-modo]').forEach(b=>b.onclick=()=>empezar(b.dataset.modo,true));
@@ -3608,13 +3774,17 @@ const routes={
  temario:()=>goRoot(temarioList,'Temario por temas','temario'),
  previsibles:()=>go(conPrev(()=>{app.innerHTML='<div class="panel warn"><b>Preguntas inventadas</b> al estilo de las oficiales, mirando lo que ha caído en las convocatorias. No son oficiales.</div><div id="pl"></div>';
   const keep=app.innerHTML;temaList('prev',S.prev,t=>go(()=>bloques(t,S.prev,'Previsibles · Tema '+t.tema),'Previsibles · Tema '+t.tema));app.insertAdjacentHTML('afterbegin',keep.split('<div id="pl">')[0])}),'Preguntas previsibles',null),
- examenes:()=>goRoot(conExtra(()=>{app.innerHTML='<div class="examgrid">'+D.ex.examenes.map((e,i)=>{const resp=e.preguntas.filter(q=>S.exam[e.id+'-'+q.numero]).length;const tot=e.preguntas.length;
-  const clase=resp===tot&&tot?'done':resp?'doing':'';
-  const etiqueta=clase==='done'?'<span class="estado done">✓ Completado</span>':clase==='doing'?`<span class="estado doing">▶ Seguir · ${resp}/${tot}</span>`:'<span class="estado todo">Sin empezar</span>';
-  return `<button class="card ${clase}" data-ex="${i}"><div class="cardhead"><h2>${e.anio} · ${esc(e.turno)}</h2>${etiqueta}</div><p>${esc(e.convocatoria)} · ${e.total} preguntas · ${[...new Set(e.preguntas.map(q=>q.parte))].join(', ')} · ${e.preguntas.filter(q=>q.anulada).length} anuladas · ${e.preguntas.filter(q=>q.aviso_actualidad).length} derogadas${resp?' · '+resp+' de '+tot+' respondidas':''}</p></button>`}).join('')+'</div>';
+ examenes:()=>goRoot(conExtra(()=>{app.innerHTML=correccionHtml()+'<div class="examgrid">'+D.ex.examenes.map((e,i)=>{const resp=e.preguntas.filter(q=>S.exam[e.id+'-'+q.numero]).length;const tot=e.preguntas.length;
+  const posE=S.pos?S.pos['examen:'+e.id]:null;
+  const respFinal=posE&&posE.correccion==='final'?Object.keys(posE.respuestas||{}).length:0;
+  const pendE=posE&&posE.pendientes?posE.pendientes.length:0;
+  const clase=resp===tot&&tot?'done':(resp||respFinal||pendE)?'doing':'';
+  const etiqueta=clase==='done'?'<span class="estado done">✓ Completado</span>':clase==='doing'?`<span class="estado doing">▶ Seguir · ${respFinal||resp}/${tot}</span>`:'<span class="estado todo">Sin empezar</span>';
+  return `<button class="card ${clase}" data-ex="${i}"><div class="cardhead"><h2>${e.anio} · ${esc(e.turno)}</h2>${etiqueta}</div><p>${esc(e.convocatoria)} · ${e.total} preguntas · ${[...new Set(e.preguntas.map(q=>q.parte))].join(', ')} · ${e.preguntas.filter(q=>q.anulada).length} anuladas · ${e.preguntas.filter(q=>q.aviso_actualidad).length} derogadas${respFinal?' · '+respFinal+' de '+tot+' respondidas corrigiendo al final':resp?' · '+resp+' de '+tot+' respondidas':''}${pendE?' · ⏳ '+pendE+' pendiente'+(pendE===1?'':'s'):''}</p></button>`}).join('')+'</div>';
+  bindCorreccion(()=>render());
   app.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{const e=D.ex.examenes[+b.dataset.ex];
    const items=e.preguntas.map(q=>({...q,id:e.id+'-'+q.numero,tag:e.anio+' · '+e.turno+' · '+(q.parte||''),fuente:e.fuente}));
-   go(()=>quiz(items,'Examen '+e.anio+' '+e.turno,S.exam,{posKey:'examen:'+e.id}),'Examen '+e.anio)})}),'Exámenes oficiales por año','examenes'),
+   go(()=>quiz(items,'Examen '+e.anio+' '+e.turno,S.exam,{posKey:'examen:'+e.id,correccion:correccionPref()}),'Examen '+e.anio)})}),'Exámenes oficiales por año','examenes'),
  derogadas:()=>go(conExtra(derogadas),'Derogadas y anuladas',null),
  simulacro:()=>go(()=>{
   const m=byId();const act=S.simulacroActivo;
@@ -3628,6 +3798,7 @@ const routes={
    let qs=qsAct;
    if(nuevo||!hayActivo){qs=[...practicables()].sort(()=>Math.random()-.5).slice(0,75);
     S.simulacroActivo={ids:qs.map(q=>q.id),terminado:false,modo,ts:Date.now(),inicio:Date.now(),respuestas:{}};
+    S.correccion={modo:modo==='examen'?'final':'una',ts:Date.now()};
     if(S.pos)delete S.pos['simulacro'];save()}
    const titulo=modo==='examen'?'Simulacro · Modo examen':'Simulacro';
    go(()=>quiz(qs,titulo,S.ans,{simulacro:true,examen:modo==='examen',posKey:'simulacro',
@@ -3635,8 +3806,8 @@ const routes={
     t0:(S.simulacroActivo&&S.simulacroActivo.inicio)||Date.now()}),titulo)};
   app.innerHTML=`<p class="sub">75 preguntas de todo el banco con temporizador y nota oficial (aciertos − fallos/4). Elige cómo quieres hacerlo:</p>`+
   (hayActivo?`<button class="primary seguir" id="seguirSim">${ic('play')}<span>Seguir ${modoAct==='examen'?'examen':'simulacro'} a medias${posAct?' · pregunta '+posAct+' de '+qsAct.length:''} · ${respAct} respondidas</span><span class="chev">›</span></button>`:'')+
-  `<button class="card menu" data-modo="normal"><span class="mi">${ic('clock')}</span><span class="mt"><h2>Simulacro con corrección inmediata${hayActivo?' (nuevo)':''}</h2><p>Como hasta ahora: al responder ves si está bien y cuál es la correcta.</p></span><span class="chev">›</span></button>
-  <button class="card menu" data-modo="examen"><span class="mi">${ic('doc')}</span><span class="mt"><h2>Modo examen sin corregir${hayActivo?' (nuevo)':''}</h2><p>Como el examen real: respondes las 75 sin ver corrección ni la correcta, puedes cambiar respuestas o dejarlas en blanco tocando otra vez, y la corrección con la nota sale solo al entregar.</p></span><span class="chev">›</span></button>`;
+  `<button class="card menu" data-modo="normal"><span class="mi">${ic('clock')}</span><span class="mt"><h2>Corregir una a una${hayActivo?' (nuevo)':''}</h2><p>Al responder cada pregunta ves si está bien, la correcta y la explicación.</p></span><span class="chev">›</span></button>
+  <button class="card menu" data-modo="examen"><span class="mi">${ic('doc')}</span><span class="mt"><h2>Corregir al final · Modo examen${hayActivo?' (nuevo)':''}</h2><p>Como el examen real: respondes las 75 sin ver aciertos ni fallos, puedes cambiar respuestas o dejarlas en blanco tocando otra vez, y al entregar ves la corrección completa y tu nota.</p></span><span class="chev">›</span></button>`;
   const ss=$('#seguirSim');if(ss)ss.onclick=()=>empezar(modoAct,false);
   app.querySelectorAll('[data-modo]').forEach(b=>b.onclick=()=>empezar(b.dataset.modo,true));
  },'Simulacro',null),
@@ -3646,9 +3817,10 @@ const routes={
  aleatorio:()=>go(()=>{const act=S.aleatorioActivo;const posAle=act&&!act.terminado&&S.pos?S.pos['aleatorio']:null;
   const seguirAle=act&&!act.terminado&&act.ids&&act.ids.length?`<button class="primary" id="seguirAle" style="width:100%;margin-bottom:12px">▶ Seguir test aleatorio a medias${posAle?' · pregunta '+(posAle.idx+1)+' de '+act.ids.length:''}</button>`:'';
   const g=(nom,arr)=>`<details open><summary>${nom}</summary><div class="grid2">`+arr.map(t=>`<label class="chk"><input type="checkbox" value="${t.tema}"> ${esc(t.titulo)}</label>`).join('')+'</div></details>';
-  app.innerHTML=seguirAle+g('Temario común',D.banco.temas.filter(t=>t.tema<=10))+g('Temario específico',D.banco.temas.filter(t=>t.tema>10))+
+  app.innerHTML=seguirAle+correccionHtml()+g('Temario común',D.banco.temas.filter(t=>t.tema<=10))+g('Temario específico',D.banco.temas.filter(t=>t.tema>10))+
   `<p>Número de preguntas: <select id="n"><option>10</option><option selected>25</option><option>50</option><option>75</option><option>100</option></select></p>
   <button class="primary" id="start" style="width:100%">Generar test</button>`;
+  bindCorreccion(()=>render());
   const sa=$('#seguirAle');if(sa)sa.onclick=()=>{const m=byId();const qs=S.aleatorioActivo.ids.map(id=>m[id]).filter(Boolean);
    go(()=>quiz(qs,'Test aleatorio · Temas '+(S.aleatorioActivo.temas||[]).join(', '),S.ans,{aleatorio:true,posKey:'aleatorio'}),'Test aleatorio')};
   $('#start').onclick=()=>{const sel=[...app.querySelectorAll('input:checked')].map(x=>+x.value);
@@ -3656,7 +3828,7 @@ const routes={
    const qs=practicables().filter(q=>sel.includes(q.tema)).sort(()=>Math.random()-.5).slice(0,+$('#n').value);
    S.aleatorioActivo={ids:qs.map(q=>q.id),temas:sel,terminado:false,ts:Date.now()};
    if(S.pos)delete S.pos['aleatorio'];save();
-   go(()=>quiz(qs,'Test aleatorio · Temas '+sel.join(', '),S.ans,{aleatorio:true,posKey:'aleatorio'}),'Test aleatorio')}},'Test aleatorio a medida',null),
+   go(()=>quiz(qs,'Test aleatorio · Temas '+sel.join(', '),S.ans,{aleatorio:true,posKey:'aleatorio',correccion:correccionPref()}),'Test aleatorio')}},'Test aleatorio a medida',null),
  estadisticas:()=>go(estadisticasScreen,'Estadísticas y calculadora OPE',null),
  quemirarte:()=>go(conExtra(queMirarteScreen),'Qué mirarte',null),
  favoritos:()=>go(conExtra(favoritosScreen),'Favoritos y notas',null),
@@ -3746,6 +3918,6 @@ function conPrev(fn){return()=>{
   if(__D.ex)D.ex=__D.ex;if(__D.der)D.der=__D.der;if(__D.anu)D.anu=__D.anu}
  else{const load=n=>Promise.race([fetch('data/'+n+'.json').then(r=>{if(!r.ok)throw new Error(n+' HTTP '+r.status);return r.json()}),new Promise((_,rej)=>setTimeout(()=>rej(new Error('Tiempo de espera agotado cargando '+n)),15000))]);
  D={banco:await load('preguntas')}}
- if(migrarRapida()||sembrarTurnos())save();stack=[{fn:home,title:'Test Celador Conductor',nav:'inicio'}];render();syncNow();notifAlAbrir();precargarExtra();
+ const cambioBoot=[migrarRapida(),sembrarTurnos(),recalcularClaves()].some(Boolean);if(cambioBoot)save();stack=[{fn:home,title:'Test Celador Conductor',nav:'inicio'}];render();syncNow();notifAlAbrir();precargarExtra();
 }catch(e){app.innerHTML='<div class="card"><h2>Error cargando datos</h2><p>'+esc(e&&e.message||e)+'</p><p>Cierra y vuelve a abrir la app. Si sigue igual, reinstálala.</p></div>'}})();
 </script></body></html>

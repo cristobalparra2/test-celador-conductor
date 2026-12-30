@@ -907,6 +907,10 @@ input,select,textarea{font-size:16px}
 :focus-visible{outline:3px solid var(--gr);outline-offset:2px}
 @media (min-width:760px){main{max-width:980px;margin:0 auto}.grid2{grid-template-columns:1fr 1fr}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.opts.opts1{display:block!important}
+.opts.opts1 .opt{margin:0 0 10px!important;height:auto!important}
+.opts.opts2{display:grid!important;grid-template-columns:1fr 1fr!important;gap:10px}
+.opts.opts2 .opt{margin:0!important;height:auto!important;align-items:center}
 </style></head><body>
 <header><img id="logo" src="logo.png" alt="Logotipo" width="38" height="38" decoding="async"><button id="back" style="display:none" aria-label="Atrás">← Atrás</button><h1 id="ttl">Test Celador Conductor</h1><button class="icobtn" id="dark" aria-label="Modo oscuro"></button><span id="syncBadge" class="syncbadge" role="status" aria-live="polite"><span class="sdot"></span><span class="stxt"></span></span><button class="icobtn" id="profile" aria-label="Cuenta e inicio de sesión"></button></header>
 <main id="app">Cargando preguntas…</main><nav class="bottom" id="bottom"></nav>
@@ -935,7 +939,7 @@ function wmInvisible(){let bits='';for(const c of wmCode())bits+=parseInt(c,16).
  return '\u2060'+bits.split('').map(b=>b==='1'?'\u200c':'\u200b').join('')+'\u2060'}
 const wmText=t=>esc(t)+wmInvisible();
 const wmAttr=q=>' data-wm="'+wmCode()+'"'+(q&&q.id?' data-wmq="'+esc(q.id)+'"':'');
-const APP_VERSION='1.146';
+const APP_VERSION='1.147';
 const versionLine=()=>'<p class="mut" style="margin-top:4px">Versi\u00f3n de la app: <b>'+APP_VERSION+'</b></p>';
 const wmLine=()=>'<p class="mut" style="margin-top:10px">Marca de agua activa \u00b7\u00b7\u00b7\u00b7\u00b7'+wmCode().slice(-4)+'</p>';
 
@@ -1763,6 +1767,17 @@ function quiz(items,title,store,opts={}){limpiarOpciones(items);if(opts.seguir){
   ordenCache[q.id]=a}
  return ordenCache[q.id]};
  const total=items.length;
+ // Distribución de respuestas (30-12-2026): se decide al mostrar la
+ // pregunta por cantidad de caracteres y NO cambia al contestar.
+ // Por defecto una debajo de otra; dos columnas solo si hace falta
+ // para que quepa en una pantalla sin scroll.
+ const distribCache={};
+ const distribucionDe=q=>{
+  if(distribCache[q.id])return distribCache[q.id];
+  const ops=Object.values(q.opciones||{}).map(x=>String(x||'').length);
+  const suma=ops.reduce((a,b)=>a+b,0),maxima=Math.max(0,...ops);
+  const larga=(q.enunciado||'').length>300||suma>260||maxima>110;
+  return distribCache[q.id]=larga?'opts2':'opts1'};
  function draw(){
  if(posKey&&items[idx]){S.pos=S.pos||{};S.pos[posKey]={idx,qid:items[idx].id,total:items.length,ts:Date.now(),correccion:modoCorreccion,pendientes:[...pendientes].filter(id=>sel[id]===undefined),respuestas:alFinal?{...sel}:{}};save()}
  const q=items[idx];const s=sel[q.id];const answered=s!==undefined;const orden=ordenDe(q);const letraDe=k=>'ABCDE'[orden.indexOf(k)]||k;
@@ -1778,7 +1793,7 @@ function quiz(items,title,store,opts={}){limpiarOpciones(items);if(opts.seguir){
  <div class="favbar"><button class="star ${esFav(q.id)?'on':''}" id="favBtn">${ic('star')}${esFav(q.id)?'Favorita':'Marcar favorita'}</button>
  <button id="notaBtn">${ic('note')}${notaDe('q:'+q.id)?'Editar mi nota':'Añadir nota'}</button></div>
  <div id="notaZona">${notaDe('q:'+q.id)?'<div class="notashow"><b>Mi nota:</b> '+esc(notaDe('q:'+q.id))+'</div>':''}</div>
- <div class="opts">`+
+ <div class="opts ${distribucionDe(q)}">`+
  orden.map((k,i)=>`<button class="opt ${alFinal?(k===s?'sel':''):answered&&k===q.correcta?'ok':answered&&k===s?'bad':''}" data-k="${k}"${wmAttr(q)}><b>${'ABCDE'[i]}</b><span>${wmText(q.opciones[k])}</span></button>`).join('')+'</div>'+
  (answered&&!alFinal?`<div class="panel correccionbreve"><span>${s===q.correcta?'<b>✅ Correcta.</b>':'<b>❌ Incorrecta.</b> La correcta es la '+letraDe(q.correcta)+': '+wmText(q.opciones[q.correcta])}${q.explicacion?' '+esc(q.explicacion):''}${q.fuente?' <span class="fuente">Fuente: '+esc(q.fuente)+'</span>':''}${q.aviso_actualidad?' <b>Hoy ya no es así:</b> '+esc(q.aviso_actualidad):''}</span>${s!==q.correcta?'<button id="retry">↩ Reintentar</button>':''}</div>`:'')+
  // Parte inferior (30-12-2026): Anterior y Siguiente juntos arriba y

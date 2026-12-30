@@ -39,28 +39,28 @@ details{background:var(--card);border:1px solid var(--bd);border-radius:22px;mar
 summary{font-weight:900;font-size:17px;padding:13px 2px;cursor:pointer;letter-spacing:-.01em}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;margin:8px 0;border-radius:16px}
 .mut{color:var(--mut);font-size:14px}.pill{background:var(--gr2);color:var(--grd);border-radius:999px;padding:4px 11px;font-weight:800;font-size:13px;white-space:nowrap}
-/* Estados de bloque/examen (30-12-2026): dominado 100 % VERDE, en curso AZUL,
+/* Estados de bloque/examen (30-12-2026): dominado 100 % DORADO, en curso AZUL,
    completado por debajo del 100 % ROJO, sin empezar neutro. Bien distintos. */
 .estado{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:5px 13px;font-weight:900;font-size:13.5px;letter-spacing:.01em;white-space:nowrap}
-.estado.done{background:linear-gradient(180deg,#22b45e,#128a43);color:#fff;border:1px solid #0b6b32}
+.estado.done{background:linear-gradient(180deg,#f6c453,#e09a00);color:#3a2703;border:1px solid #b97e00}
 .estado.doing{background:linear-gradient(180deg,#2f7df6,#1663d9);color:#fff;border:1px solid #0f4fae}
 .estado.todo{background:var(--gr2);color:var(--mut);border:1px solid var(--bd)}
-.card.done{border:2px solid #16a34a;background:linear-gradient(180deg,#e6f7ec,var(--card) 55%);box-shadow:0 3px 14px rgba(22,163,74,.22)}
+.card.done{border:2px solid #d99a06;background:linear-gradient(180deg,#fdf3d7,var(--card) 55%);box-shadow:0 3px 14px rgba(217,154,6,.28)}
 .card.doing{border:2px solid #2563eb;background:linear-gradient(180deg,#e8f0fe,var(--card) 55%);box-shadow:0 3px 14px rgba(37,99,235,.20)}
 .card.casi{border:2px solid #d93025;background:linear-gradient(180deg,#fdecea,var(--card) 55%);box-shadow:0 3px 14px rgba(217,48,37,.20)}
 .estado.casi{background:linear-gradient(180deg,#e6453a,#c5221a);color:#fff;border:1px solid #a50e0e}
 body.dark .card.casi{background:linear-gradient(180deg,#3d1410,var(--card) 60%)}
-body.dark .card.done{background:linear-gradient(180deg,#0f3520,var(--card) 60%)}
+body.dark .card.done{background:linear-gradient(180deg,#3d2f08,var(--card) 60%)}
 body.dark .card.doing{background:linear-gradient(180deg,#12294d,var(--card) 60%)}
 .cardhead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
 .cardhead h2{flex:1}
-button.primary.done{background:linear-gradient(180deg,#0d9a55,#077a41);color:#fff}
+button.primary.done{background:linear-gradient(180deg,#f2b705,#d98e00);color:#3a2703}
 button.primary.doing{background:linear-gradient(180deg,#2f7df6,#1663d9);color:#fff}
 button.primary.casi{background:linear-gradient(180deg,#e6453a,#c5221a);color:#fff}
-.pill.done{background:linear-gradient(180deg,#22b45e,#128a43);color:#fff}
+.pill.done{background:linear-gradient(180deg,#f6c453,#e09a00);color:#3a2703}
 .pill.doing{background:linear-gradient(180deg,#2f7df6,#1663d9);color:#fff}
 .pill.casi{background:linear-gradient(180deg,#e6453a,#c5221a);color:#fff}
-.row.done{border:2px solid #16a34a}.row.doing{border:2px solid #2563eb}.row.casi{border:2px solid #d93025}
+.row.done{border:2px solid #d99a06}.row.doing{border:2px solid #2563eb}.row.casi{border:2px solid #d93025}
 .opt{display:flex;gap:13px;width:100%;text-align:left;margin:10px 0;padding:17px;border-radius:18px;font-size:16px;line-height:1.4;align-items:flex-start}
 .opt b{flex:0 0 30px;height:30px;border-radius:50%;background:var(--gr2);color:var(--grd);display:flex;align-items:center;justify-content:center}
 .opt.ok{border-color:var(--gr);background:var(--gr2)}.opt.bad{border-color:var(--red);background:var(--redbg)}
@@ -466,9 +466,12 @@ body.dark ::-webkit-scrollbar-thumb{background:#234433;border-color:var(--bg)}
 }
 
 /* Aura: chat que busca en el temario y en los test */
-.aurahead p{line-height:1.5}
-.aurachips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-.aurachips button{border-radius:999px;padding:8px 13px;font-size:13.5px;font-weight:700;background:var(--card)}
+.aurahead{text-align:left;padding:16px}
+.aurahead h2{font-size:24px;margin:2px 0 6px}
+.aurahead p{line-height:1.45;font-size:14.5px;color:var(--mut);margin:0}
+.aurachips{display:grid;grid-template-columns:1fr;gap:8px;margin-top:14px}
+.aurachips button{border-radius:14px;padding:11px 14px;font-size:14px;font-weight:700;background:var(--bg);text-align:left;line-height:1.35}
+@media (min-width:700px){.aurachips{grid-template-columns:1fr 1fr}}
 .auramsg{margin:12px 0}
 .auramsg.yo{display:flex;justify-content:flex-end}
 .auramsg.yo p{background:linear-gradient(180deg,#0fa35c,#077a41);color:#fff;border-radius:20px 20px 6px 20px;padding:12px 16px;max-width:85%;margin:0;line-height:1.45;box-shadow:var(--sh)}
@@ -483,8 +486,10 @@ body.dark ::-webkit-scrollbar-thumb{background:#234433;border-color:var(--bg)}
 .auraopt.ko b{color:var(--red)}
 details.auraexpl{margin:8px 0}
 details.auraexpl>summary{cursor:pointer;font-weight:800;color:var(--grd);padding:8px 0}
-.auraform{position:sticky;bottom:calc(90px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;align-items:flex-end;background:color-mix(in srgb,var(--card) 92%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);border:1px solid var(--bd);border-radius:20px;padding:10px;margin-top:16px;box-shadow:var(--sh2);z-index:4}
-.auraform textarea{flex:1;min-height:48px;max-height:120px}
+.auraform{position:sticky;bottom:calc(96px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;align-items:flex-end;background:color-mix(in srgb,var(--card) 92%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);border:1px solid var(--bd);border-radius:20px;padding:10px;margin-top:16px;box-shadow:var(--sh2);z-index:4}
+.auraform textarea{flex:1;min-width:0;min-height:48px;max-height:120px}
+#auraChat{padding-bottom:8px}
+.auraspacer{height:104px}
 .auraform button.primary{padding:13px 18px;flex:0 0 auto}
 
 /* ===== Diseño portada 1.112: el que gustaba en la página =====
@@ -679,6 +684,12 @@ details.card summary{cursor:pointer;padding:4px 0}
 .planadd input[type=text]{flex:1;min-width:140px;font:inherit;padding:10px;border:1px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--tx)}
 .planadd select{font:inherit;font-weight:700;padding:10px;border:1px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--tx)}
 .planadd input[type=color]{width:52px;height:44px;border:1px solid var(--bd);border-radius:12px;background:var(--bg);padding:4px}
+.plantiporow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--bd)}
+.plantiporow .chip{flex:0 0 auto}
+.plantiporow .tnom{flex:1;min-width:0;font-weight:800}
+.plantiporow input[type=number]{width:74px;font:inherit;padding:8px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx)}
+.plantiporow .quitar{background:none;border:0;box-shadow:none;color:var(--red);font-weight:900;padding:8px}
+.planadd input[type=number]{width:92px;font:inherit;padding:10px;border:1px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--tx)}
 .planresrow{display:grid;grid-template-columns:1fr auto auto auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--bd)}
 .planresrow:last-child{border-bottom:0}
 .planresrow .chip{display:inline-block;width:16px;height:16px;border-radius:5px;margin-right:8px;vertical-align:-3px;border:1px solid rgba(0,0,0,.15)}
@@ -833,6 +844,36 @@ button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,s
    que queda fuera de pantalla hasta que se acerca al hacer scroll. */
 .card,details.segtema,.segrow,.row{content-visibility:auto;contain-intrinsic-size:auto 72px}
 details.segtema{contain-intrinsic-size:auto 96px}
+
+/* Pasada de interfaz 1.134 (Cristobal: «haz las mejoras necesarias para
+   mejor interfaz»): encuadres parejos, nada cortado ni solapado. */
+*,*::before,*::after{box-sizing:border-box}
+img,svg,video{max-width:100%}
+h1,h2,h3{text-wrap:balance;overflow-wrap:break-word}
+.card p,.card li,.panel p{overflow-wrap:break-word}
+.cardhead{min-width:0}.cardhead h2{min-width:0}
+.estado{flex:0 1 auto}
+.nav{display:flex;flex-wrap:wrap;gap:10px}
+.nav>button{flex:1 1 140px;min-height:48px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tabs>button{flex:1 1 110px;min-height:46px}
+.q{max-width:none;width:100%}
+.opt{min-height:54px}
+.bottom button{padding-left:3px;padding-right:3px}
+header #ttl{overflow-wrap:break-word;line-height:1.15}
+.planresrow input[type=number]{width:72px;font:inherit;padding:8px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx)}
+.plancal .plandia{min-height:52px}
+input,select,textarea{max-width:100%}
+@media (max-width:599px){
+ .card{padding:16px}
+ .cardhead{flex-wrap:wrap}
+ .stats{gap:10px}
+ .planresrow{grid-template-columns:1fr auto auto;row-gap:4px}
+}
+@media (min-width:600px){
+ .aurachips button{min-height:48px}
+ .plantipo{min-height:46px}
+}
 </style></head><body>
 <header><img id="logo" src="logo.png" alt="Logotipo" width="38" height="38" decoding="async"><button id="back" style="display:none" aria-label="Atrás">← Atrás</button><h1 id="ttl">Test Celador Conductor</h1><button class="icobtn" id="search" aria-label="Buscar"></button><button class="icobtn" id="dark" aria-label="Modo oscuro"></button><span id="syncBadge" class="syncbadge" role="status" aria-live="polite"><span class="sdot"></span><span class="stxt"></span></span><button class="icobtn" id="profile" aria-label="Cuenta e inicio de sesión"></button></header>
 <main id="app">Cargando preguntas…</main><nav class="bottom" id="bottom"></nav>
@@ -861,7 +902,7 @@ function wmInvisible(){let bits='';for(const c of wmCode())bits+=parseInt(c,16).
  return '\u2060'+bits.split('').map(b=>b==='1'?'\u200c':'\u200b').join('')+'\u2060'}
 const wmText=t=>esc(t)+wmInvisible();
 const wmAttr=q=>' data-wm="'+wmCode()+'"'+(q&&q.id?' data-wmq="'+esc(q.id)+'"':'');
-const APP_VERSION='1.133';
+const APP_VERSION='1.134';
 const versionLine=()=>'<p class="mut" style="margin-top:4px">Versi\u00f3n de la app: <b>'+APP_VERSION+'</b></p>';
 const wmLine=()=>'<p class="mut" style="margin-top:10px">Marca de agua activa \u00b7\u00b7\u00b7\u00b7\u00b7'+wmCode().slice(-4)+'</p>';
 
@@ -972,7 +1013,7 @@ function bottomNav(activa){const nav=$('#bottom');
  // Deslizar la burbuja de cristal hasta la pestaña activa
  const bur=nav.querySelector('.burbuja'),btn=nav.querySelector('[data-nav="'+activaBarra+'"]');
  if(bur&&btn){
-  const poner=(b,t)=>{b.style.width=t.offsetWidth+'px';b.style.height=t.offsetHeight+'px';b.style.top=t.offsetTop+'px';b.style.transform='translateX('+t.offsetLeft+'px)'};
+  const poner=(b,t)=>{const aire=9,ancho=Math.min(nav.clientWidth-8,t.offsetWidth+aire*2);const x=Math.max(4,Math.min(nav.clientWidth-4-ancho,t.offsetLeft-aire));b.style.width=ancho+'px';b.style.height=t.offsetHeight+'px';b.style.top=t.offsetTop+'px';b.style.transform='translateX('+x+'px)'};
   if(bur.classList.contains('sinanim')){poner(bur,btn);requestAnimationFrame(()=>requestAnimationFrame(()=>bur.classList.remove('sinanim')))}
   else poner(bur,btn);
   if(!nav._burResize){nav._burResize=1;window.addEventListener('resize',()=>{
@@ -2102,7 +2143,7 @@ if(typeof window!=='undefined'){
 // navegador no deja programar avisos con la app cerrada sin servidor, así
 // que solo avisa si la app está abierta a esa hora (y se dice en el perfil).
 const notifCfg=()=>Object.assign({on:true,hora:'09:00',turnoOn:true,turnoHora:'21:00',ts:0},S.notif||{});
-function turnoDeFecha(d){const id=planCfg().turnos[planFecha(d)];return id?planTipoLabel(id):'Libre'}
+function turnoDeFecha(d){const id=planCfg().turnos[planFecha(d)];if(!id)return'Libre';const h=planHorasTipo(planTipo(id));return planTipoLabel(id)+(h>0?' ('+String(h).replace('.',',')+' h)':'')}
 function notifTurnoTexto(base){const man=new Date(base.getFullYear(),base.getMonth(),base.getDate()+1);
  return{titulo:'Mañana: '+turnoDeFecha(man),texto:'Mañana '+man.getDate()+'/'+(man.getMonth()+1)+' trabajas de: '+turnoDeFecha(man)+'. Hoy: '+turnoDeFecha(base)+'.'}}
 function notifTurnoLista(){const out=[],hoy=new Date();
@@ -3716,8 +3757,8 @@ function auraScreen(){
  <h2>✨ Aura</h2>
  <p>Pregúntame lo que quieras, como se lo preguntarías a una persona: entiendo plazos, artículos, cifras, siglas y hasta dos o tres preguntas a la vez, y recuerdo de qué estábamos hablando. Busco en tu temario, tus tarjetas y tus test, aquí dentro y sin internet, y te cito el fragmento tal cual. En las preguntas relacionadas te explico por qué la correcta lo es y por qué las incorrectas no. Si no lo encuentro, te lo digo: no me lo invento.</p>
  <div class="aurachips">${['¿Qué dice el artículo 43 de la Constitución?','¿Cada cuánto se pasa la ITV de una ambulancia?','¿Qué funciones tiene el celador conductor?','Diferencia entre excedencia voluntaria y forzosa'].map(e=>`<button data-aura-ej="${esc(e)}">${esc(e)}</button>`).join('')}</div></div>
- <div id="auraChat"></div>
- <form id="auraForm" class="auraform"><textarea id="auraIn" rows="2" placeholder="Pregúntale a Aura… (ej.: plazo para recurrir, tacógrafo, RCP)" aria-label="Pregunta para Aura"></textarea><button class="primary" id="auraSend" type="submit">Preguntar</button></form>`;
+ <div id="auraChat"></div><div class="auraspacer" aria-hidden="true"></div>
+ <form id="auraForm" class="auraform"><textarea id="auraIn" rows="1" placeholder="Pregúntale a Aura…" aria-label="Pregunta para Aura"></textarea><button class="primary" id="auraSend" type="submit">Preguntar</button></form>`;
  const chat=$('#auraChat'),inp=$('#auraIn');
  const pintar=()=>{
   chat.innerHTML=auraChat.map(m=>m.de==='yo'
@@ -3775,6 +3816,7 @@ function planCfg(){
  if(!p.dias||typeof p.dias!=='object')p.dias={};
  if(!(p.horas>=1&&p.horas<=6))p.horas=3;
  if(!Array.isArray(p.tiposCustom))p.tiposCustom=[];
+ if(!Array.isArray(p.tiposQuitados))p.tiposQuitados=[];
  if(!p.horasTipo||typeof p.horasTipo!=='object')p.horasTipo={};
  return p;
 }
@@ -3795,10 +3837,10 @@ const PLAN_TIPOS=[
  {id:'TN',label:'T/N',desc:'Tarde y noche',color:'#4a90d9',carga:'noche',mins:30,horas:17}
 ];
 const PLAN_LEGACY={dia:'D1',manana:'M',tarde:'T',noche:'N'};
-function planTipos(){return[...PLAN_TIPOS,...planCfg().tiposCustom]}
+function planTipos(){const q=planCfg().tiposQuitados;return[...PLAN_TIPOS,...planCfg().tiposCustom].filter(t=>!q.includes(t.id))}
 function planTipo(id){
  id=PLAN_LEGACY[id]||id;
- return planTipos().find(t=>t.id===id)||PLAN_TIPOS.find(t=>t.id==='libre');
+ return planTipos().find(t=>t.id===id)||PLAN_TIPOS.find(t=>t.id===id)||PLAN_TIPOS.find(t=>t.id==='libre');
 }
 const planTipoLabel=id=>{const t=planTipo(id);return t.desc===t.label?t.label:t.label+' · '+t.desc};
 function planHorasTipo(t){const p=planCfg();const v=p.horasTipo[t.id];return v!=null&&v!==''?+v:(t.horas||0)}
@@ -3806,6 +3848,16 @@ function planHorasTipo(t){const p=planCfg();const v=p.horasTipo[t.id];return v!=
 // suya (29-12-2026). Solo rellena días sin marcar; si luego los cambia o
 // borra, no vuelven (bandera turnosSembrados).
 const TURNOS_SEMILLA={'2026-12-14':'D1','2026-12-15':'D2','2026-12-16':'libre','2026-12-17':'libre','2026-12-18':'libre','2026-12-19':'D1','2026-12-20':'D2','2026-12-21':'libre','2026-12-22':'libre','2026-12-23':'libre','2026-12-24':'M','2026-12-25':'M','2026-12-26':'T','2026-12-27':'libre','2026-12-28':'libre','2026-12-29':'D1','2026-12-30':'D2','2026-12-31':'libre','2027-01-01':'libre','2027-01-02':'libre','2027-01-03':'D1','2027-01-04':'libre','2027-01-05':'libre','2027-01-06':'D1','2027-01-07':'D2','2027-01-08':'libre','2027-01-09':'libre','2027-01-10':'vac','2027-01-11':'vac','2027-01-12':'vac','2027-01-13':'libre','2027-01-14':'libre','2027-01-15':'D1','2027-01-16':'D1','2027-01-17':'libre','2027-01-18':'libre','2027-01-19':'libre','2027-01-20':'T','2027-01-21':'T','2027-01-22':'D1','2027-01-23':'libre','2027-01-24':'libre','2027-01-25':'libre','2027-01-26':'libre','2027-01-27':'M','2027-01-28':'M','2027-01-29':'M','2027-01-30':'M','2027-01-31':'libre'};
+// Calendario 2026 de Cristobal transcrito de sus capturas de Shifter
+// (30-12-2026): 277 dias marcados; blanco en Shifter = sin marcar.
+// Turquesa claro=N, turquesa oscuro=F (dudosos: 7 y 12-10).
+const TURNOS_2026={'2026-01-01':'libre','2026-01-02':'M','2026-01-03':'T','2026-01-04':'libre','2026-01-05':'MT','2026-01-06':'T','2026-01-07':'libre','2026-01-08':'N','2026-01-09':'libre','2026-01-10':'libre','2026-01-11':'libre','2026-01-12':'libre','2026-01-13':'libre','2026-01-14':'libre','2026-01-15':'libre','2026-01-17':'MT','2026-01-18':'libre','2026-01-19':'libre','2026-01-20':'libre','2026-01-21':'T','2026-01-22':'T','2026-01-23':'T','2026-01-24':'MT','2026-01-25':'libre','2026-01-26':'libre','2026-01-27':'libre','2026-01-28':'libre','2026-01-29':'N','2026-01-30':'N','2026-01-31':'libre','2026-02-02':'T','2026-02-03':'T','2026-02-04':'T','2026-02-05':'T','2026-02-06':'T','2026-02-09':'M','2026-02-10':'M','2026-02-11':'M','2026-02-12':'M','2026-02-13':'M','2026-02-16':'T','2026-02-17':'T','2026-02-18':'T','2026-02-19':'T','2026-02-20':'T','2026-02-23':'M','2026-02-24':'M','2026-02-25':'M','2026-02-26':'M','2026-02-27':'M','2026-03-02':'T','2026-03-03':'T','2026-03-04':'T','2026-03-05':'T','2026-03-06':'T','2026-03-09':'M','2026-03-10':'M','2026-03-11':'M','2026-03-12':'M','2026-03-13':'M','2026-03-16':'T','2026-03-17':'T','2026-03-18':'T','2026-03-19':'T','2026-03-20':'T','2026-03-23':'M','2026-03-24':'M','2026-03-25':'M','2026-03-26':'M','2026-03-27':'M','2026-03-30':'T','2026-03-31':'T','2026-04-23':'T','2026-04-24':'N','2026-04-25':'libre','2026-04-26':'libre','2026-04-27':'M','2026-04-28':'T','2026-04-29':'T','2026-06-15':'M','2026-06-16':'M','2026-06-17':'M','2026-06-18':'M','2026-06-19':'M','2026-06-20':'libre','2026-06-21':'libre','2026-06-24':'M','2026-06-25':'M','2026-06-26':'M','2026-06-27':'libre','2026-06-28':'libre','2026-06-29':'MT','2026-06-30':'MT','2026-07-01':'libre','2026-07-02':'M','2026-07-03':'libre','2026-07-04':'libre','2026-07-05':'libre','2026-07-06':'N','2026-07-07':'T','2026-07-08':'T','2026-07-09':'T','2026-07-10':'T','2026-07-11':'libre','2026-07-12':'libre','2026-07-13':'M','2026-07-14':'M','2026-07-15':'M','2026-07-16':'M','2026-07-17':'M','2026-07-18':'libre','2026-07-19':'libre','2026-07-20':'M','2026-07-21':'M','2026-07-22':'M','2026-07-23':'M','2026-07-24':'M','2026-07-25':'libre','2026-07-26':'libre','2026-07-27':'M','2026-07-28':'M','2026-07-29':'M','2026-07-30':'M','2026-07-31':'M','2026-08-01':'libre','2026-08-02':'libre','2026-08-03':'M','2026-08-04':'M','2026-08-05':'M','2026-08-06':'M','2026-08-07':'M','2026-08-08':'libre','2026-08-09':'libre','2026-08-10':'vac','2026-08-11':'vac','2026-08-12':'vac','2026-08-13':'vac','2026-08-14':'vac','2026-08-15':'libre','2026-08-16':'libre','2026-08-17':'vac','2026-08-18':'MT','2026-08-19':'libre','2026-08-20':'M','2026-08-21':'M','2026-08-22':'libre','2026-08-23':'libre','2026-08-24':'M','2026-08-25':'M','2026-08-26':'M','2026-08-27':'M','2026-08-28':'M','2026-08-29':'libre','2026-08-30':'libre','2026-08-31':'T','2026-09-01':'T','2026-09-02':'T','2026-09-03':'T','2026-09-04':'T','2026-09-05':'libre','2026-09-06':'libre','2026-09-07':'M','2026-09-08':'M','2026-09-09':'M','2026-09-10':'M','2026-09-11':'M','2026-09-12':'libre','2026-09-13':'libre','2026-09-14':'T','2026-09-15':'T','2026-09-16':'T','2026-09-17':'T','2026-09-18':'T','2026-09-19':'libre','2026-09-20':'libre','2026-09-21':'M','2026-09-22':'M','2026-09-23':'M','2026-09-24':'M','2026-09-25':'MT','2026-09-26':'libre','2026-09-27':'libre','2026-09-28':'T','2026-09-29':'T','2026-09-30':'libre','2026-10-01':'M','2026-10-02':'M','2026-10-03':'libre','2026-10-04':'libre','2026-10-05':'M','2026-10-06':'M','2026-10-07':'F','2026-10-08':'M','2026-10-09':'M','2026-10-10':'libre','2026-10-11':'libre','2026-10-12':'F','2026-10-13':'T','2026-10-14':'T','2026-10-15':'T','2026-10-16':'T','2026-10-17':'libre','2026-10-18':'libre','2026-10-19':'M','2026-10-20':'M','2026-10-21':'M','2026-10-22':'M','2026-10-23':'M','2026-10-24':'libre','2026-10-25':'libre','2026-10-26':'T','2026-10-27':'T','2026-10-28':'T','2026-10-29':'MT','2026-10-30':'libre','2026-10-31':'libre','2026-11-01':'libre','2026-11-02':'libre','2026-11-03':'T','2026-11-04':'T','2026-11-05':'T','2026-11-06':'T','2026-11-07':'libre','2026-11-08':'libre','2026-11-09':'T','2026-11-10':'T','2026-11-11':'T','2026-11-12':'T','2026-11-13':'libre','2026-11-14':'libre','2026-11-15':'M','2026-11-16':'M','2026-11-17':'M','2026-11-18':'M','2026-11-19':'M','2026-11-20':'libre','2026-11-21':'libre','2026-11-22':'T','2026-11-23':'T','2026-11-24':'vac','2026-11-25':'vac','2026-11-26':'vac','2026-11-27':'libre','2026-11-28':'libre','2026-11-29':'M','2026-11-30':'M','2026-12-01':'M','2026-12-02':'M','2026-12-03':'M','2026-12-04':'libre','2026-12-05':'D2','2026-12-06':'libre','2026-12-07':'libre','2026-12-08':'libre','2026-12-09':'vac','2026-12-10':'vac','2026-12-11':'vac','2026-12-12':'libre','2026-12-13':'libre','2026-12-14':'D1','2026-12-15':'D2','2026-12-16':'libre','2026-12-17':'libre','2026-12-18':'libre','2026-12-19':'D1','2026-12-20':'N','2026-12-21':'libre','2026-12-22':'libre','2026-12-23':'libre','2026-12-24':'M','2026-12-25':'M','2026-12-26':'T','2026-12-27':'libre','2026-12-28':'libre','2026-12-29':'D1','2026-12-30':'D2','2026-12-31':'libre'};
+function sembrarTurnos2026(){
+ const p=planCfg();
+ if(p.turnos2026Sembrados)return false;
+ for(const f in TURNOS_2026)if(!p.turnos[f])p.turnos[f]=TURNOS_2026[f];
+ p.turnos2026Sembrados=true;p.ts=Date.now();
+ return true}
 function sembrarTurnos(){
  const p=planCfg();
  if(p.turnosSembrados)return false;
@@ -3859,17 +3911,17 @@ function turnosScreen(){
      ${planTipos().map(t=>`<button class="plantipo${p.turnos[diaSel]===t.id?' on':''}" data-plan-tipo="${esc(t.id)}" style="background:${esc(t.color)}" title="${esc(t.desc)}">${esc(t.label)}</button>`).join('')}
      <button class="plantipo borrar" data-plan-borrar>Borrar</button>
     </div>
-    <h3>Añadir otra opción de día</h3>
+    <h3>Crear un turno nuevo</h3>
     <div class="planadd">
      <input type="text" id="planNuevoNombre" placeholder="Nombre (ej.: Guardia, Curso…)" maxlength="24">
-     <select id="planNuevoCarga" aria-label="Tipo de día" style="display:none">
-      <option value="libre">Como día libre</option><option value="corto">Turno corto</option>
-      <option value="ligero">Día cargado</option><option value="noche">Noche (al día siguiente, recuperación)</option>
-      <option value="descanso">Descanso</option></select>
+     <input type="number" id="planNuevoHoras" min="0" max="24" step="0.5" value="7" aria-label="Cuánto dura en horas" title="Cuánto dura (horas)">
+     <span class="mut">horas</span>
      <input type="color" id="planNuevoColor" value="#ffd6a5" aria-label="Color">
      <button class="primary" id="planNuevoAdd">Añadir</button>
     </div>
-    ${p.tiposCustom.length?`<div class="planpaleta">${p.tiposCustom.map(t=>`<span class="plantipo" style="background:${esc(t.color)}">${esc(t.label)} <button data-plan-del-tipo="${esc(t.id)}" aria-label="Quitar ${esc(t.label)}" style="background:none;border:0;box-shadow:none;font-weight:900;padding:0 0 0 6px">✕</button></span>`).join('')}</div>`:''}
+    <h3>Tus turnos: duración y quitar</h3>
+    <p class="mut">Pon cuánto dura cada turno en horas: se usa en el resumen y en el aviso de turno. Puedes quitar el turno que quieras; si está puesto en días, te aviso antes.</p>
+    <div>${planTipos().map(t=>`<div class="plantiporow"><span class="chip" style="background:${esc(t.color)}"></span><span class="tnom">${esc(t.label)}${t.desc!==t.label?' <span class="mut">'+esc(t.desc)+'</span>':''}</span><input type="number" min="0" max="24" step="0.5" value="${planHorasTipo(t)}" data-plan-horastipo="${esc(t.id)}" aria-label="Horas de ${esc(t.label)}"><span class="mut">h</span><button class="quitar" data-plan-quitar-tipo="${esc(t.id)}" aria-label="Quitar ${esc(t.label)}">Quitar</button></div>`).join('')}</div>
    </div>
    <div class="card"><h2>📊 Resumen y año</h2>
     <div class="tabs" style="flex-wrap:wrap">
@@ -3922,20 +3974,28 @@ function turnosScreen(){
     const nombre=(app.querySelector('#planNuevoNombre').value||'').trim();if(!nombre)return;
     const color=app.querySelector('#planNuevoColor').value||'#ffd6a5';
     const id='custom-'+Date.now().toString(36);
-    p.tiposCustom.push({id,label:nombre,desc:nombre,color,carga:'libre'});
+    const horas=Math.max(0,Math.min(24,+app.querySelector('#planNuevoHoras').value||0));
+    p.tiposCustom.push({id,label:nombre,desc:nombre,color,carga:horas>0?'corto':'libre',horas});
+    p.horasTipo[id]=horas;
     p.turnos[diaSel]=id;p.ts=Date.now();save();draw()};
-   app.querySelectorAll('[data-plan-del-tipo]').forEach(b=>b.onclick=()=>{
-    if(!confirm('¿Quitar esta opción de día? Los días marcados con ella quedarán como Libre.'))return;
-    p.tiposCustom=p.tiposCustom.filter(t=>t.id!==b.dataset.planDelTipo);
-    for(const k in p.turnos)if(p.turnos[k]===b.dataset.planDelTipo)delete p.turnos[k];
-    p.ts=Date.now();save();draw()});
+   app.querySelectorAll('[data-plan-quitar-tipo]').forEach(b=>b.onclick=()=>{
+    const id=b.dataset.planQuitarTipo,t=planTipo(id);
+    const usados=Object.keys(p.turnos).filter(k=>(PLAN_LEGACY[p.turnos[k]]||p.turnos[k])===id).length;
+    const msg=usados?('¿Quitar el turno «'+t.label+'»? Está puesto en '+usados+' día'+(usados===1?'':'s')+' de tu calendario: esos días quedarán sin marcar (Libre).')
+                     :('¿Quitar el turno «'+t.label+'» de la lista?');
+    if(!confirm(msg))return;
+    if(p.tiposCustom.some(x=>x.id===id))p.tiposCustom=p.tiposCustom.filter(x=>x.id!==id);
+    else if(!p.tiposQuitados.includes(id))p.tiposQuitados.push(id);
+    for(const k in p.turnos)if((PLAN_LEGACY[p.turnos[k]]||p.turnos[k])===id)delete p.turnos[k];
+    delete p.horasTipo[id];
+    p.ts=Date.now();save();programarNotif(false);draw()});
    app.querySelectorAll('[data-plan-vista]').forEach(b=>b.onclick=()=>{vistaExtra=b.dataset.planVista;draw()});
    app.querySelectorAll('[data-plan-resmodo]').forEach(b=>b.onclick=()=>{resumenModo=b.dataset.planResmodo;draw()});
    const rd=app.querySelector('#planRangoDesde'),rh=app.querySelector('#planRangoHasta');
    if(rd)rd.onchange=()=>{rangoDesde=rd.value;if(rangoHasta<rangoDesde)rangoHasta=rangoDesde;draw()};
    if(rh)rh.onchange=()=>{rangoHasta=rh.value;if(rangoHasta<rangoDesde)rangoDesde=rangoHasta;draw()};
    app.querySelectorAll('[data-plan-horastipo]').forEach(inp=>inp.onchange=()=>{
-    p.horasTipo[inp.dataset.planHorastipo]=Math.max(0,Math.min(24,+inp.value||0));p.ts=Date.now();save();draw()});
+    p.horasTipo[inp.dataset.planHorastipo]=Math.max(0,Math.min(24,+inp.value||0));p.ts=Date.now();save();programarNotif(false);draw()});
    app.querySelectorAll('[data-plan-ano]').forEach(b=>b.onclick=()=>{mesVista.setFullYear(mesVista.getFullYear()+(+b.dataset.planAno));draw()});
    app.querySelectorAll('[data-plan-minidia]').forEach(b=>b.onclick=()=>{
     diaSel=b.dataset.planMinidia;const d=new Date(diaSel+'T12:00:00');
@@ -4120,6 +4180,6 @@ function conPrev(fn){return()=>{
   if(__D.ex)D.ex=__D.ex;if(__D.der)D.der=__D.der;if(__D.anu)D.anu=__D.anu}
  else{const load=n=>Promise.race([fetch('data/'+n+'.json').then(r=>{if(!r.ok)throw new Error(n+' HTTP '+r.status);return r.json()}),new Promise((_,rej)=>setTimeout(()=>rej(new Error('Tiempo de espera agotado cargando '+n)),15000))]);
  D={banco:await load('preguntas')}}
- const cambioBoot=[migrarRapida(),sembrarTurnos(),recalcularClaves()].some(Boolean);if(cambioBoot)save();stack=[{fn:home,title:'Test Celador Conductor',nav:'inicio'}];render();syncNow();notifAlAbrir();precargarExtra();
+ const cambioBoot=[migrarRapida(),sembrarTurnos(),sembrarTurnos2026(),recalcularClaves()].some(Boolean);if(cambioBoot)save();stack=[{fn:home,title:'Test Celador Conductor',nav:'inicio'}];render();syncNow();notifAlAbrir();precargarExtra();
 }catch(e){app.innerHTML='<div class="card"><h2>Error cargando datos</h2><p>'+esc(e&&e.message||e)+'</p><p>Cierra y vuelve a abrir la app. Si sigue igual, reinstálala.</p></div>'}})();
 </script></body></html>

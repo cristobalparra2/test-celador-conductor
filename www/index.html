@@ -957,7 +957,7 @@ function wmInvisible(){let bits='';for(const c of wmCode())bits+=parseInt(c,16).
  return '\u2060'+bits.split('').map(b=>b==='1'?'\u200c':'\u200b').join('')+'\u2060'}
 const wmText=t=>esc(t)+wmInvisible();
 const wmAttr=q=>' data-wm="'+wmCode()+'"'+(q&&q.id?' data-wmq="'+esc(q.id)+'"':'');
-const APP_VERSION='1.150';
+const APP_VERSION='1.151';
 const versionLine=()=>'<p class="mut" style="margin-top:4px">Versi\u00f3n de la app: <b>'+APP_VERSION+'</b></p>';
 const wmLine=()=>'<p class="mut" style="margin-top:10px">Marca de agua activa \u00b7\u00b7\u00b7\u00b7\u00b7'+wmCode().slice(-4)+'</p>';
 
@@ -1056,7 +1056,37 @@ function bottomNav(activa){const nav=$('#bottom');
  const orden=barraOrden(),sig=orden.join(',');
  if(sig!==_navSig){_navSig=sig;
   nav.innerHTML='<span class="burbuja sinanim" aria-hidden="true"></span>'+orden.map(id=>{const n=NAV_ALL.find(x=>x[0]===id);return `<button data-nav="${n[0]}" aria-label="${n[2]}">${ic(n[1])}${n[2]}</button>`}).join('');
-  nav.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{const k=b.dataset.nav;if(k==='inicio')irInicio();else routes[k]()})}
+  nav.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{if(nav._arrastrado)return;const k=b.dataset.nav;if(k==='inicio')irInicio();else routes[k]()});
+  // La gota sigue el dedo (30-12-2026): deslizar sobre la barra mueve y
+  // estira la burbuja; al soltar se queda en esa pestaña y la abre.
+  if(!nav._gota){nav._gota=1;let x0=0,arrastrando=false,ultX=0;
+   const burbuja=()=>nav.querySelector('.burbuja');
+   const botones=()=>[...nav.querySelectorAll('[data-nav]')];
+   const masCercano=x=>{const r=nav.getBoundingClientRect();let mejor=null,dist=1e9;
+    botones().forEach(b=>{const c=r.left+b.offsetLeft+b.offsetWidth/2;const d=Math.abs(c-x);if(d<dist){dist=d;mejor=b}});return mejor};
+   nav.addEventListener('pointerdown',e=>{x0=ultX=e.clientX;arrastrando=false});
+   nav.addEventListener('pointermove',e=>{
+    if(!e.buttons&&e.pointerType==='mouse')return;
+    if(Math.abs(e.clientX-x0)<8&&!arrastrando)return;
+    arrastrando=true;nav._arrastrado=true;
+    const bur=burbuja(),b=masCercano(e.clientX);if(!bur||!b)return;
+    const r=nav.getBoundingClientRect(),aire=9;
+    const ancho=Math.min(nav.clientWidth-8,b.offsetWidth+aire*2);
+    const x=Math.max(4,Math.min(nav.clientWidth-4-ancho,e.clientX-r.left-ancho/2));
+    const vel=Math.min(0.35,Math.abs(e.clientX-ultX)/120);ultX=e.clientX;
+    bur.classList.add('sinanim');bur.style.width=ancho+'px';bur.style.height=b.offsetHeight+'px';bur.style.top=b.offsetTop+'px';
+    bur.style.transform='translateX('+x+'px) scaleX('+(1+vel)+')';
+    botones().forEach(t=>t.classList.toggle('on',t===b));
+   },{passive:true});
+   const soltar=e=>{
+    if(!arrastrando)return;arrastrando=false;
+    const bur=burbuja();if(bur)bur.classList.remove('sinanim');
+    const b=masCercano(e.clientX);
+    setTimeout(()=>{nav._arrastrado=false},80);
+    if(b){const k=b.dataset.nav;if(k==='inicio')irInicio();else routes[k]()}};
+   nav.addEventListener('pointerup',soltar);
+   nav.addEventListener('pointercancel',soltar);
+  }}
  // Verde siempre en la sección padre: Temario y Exámenes marcan Temas si
  // no están en la barra; lo que no tiene sección marca Inicio. Nunca sin activo.
  const padre={temario:'temas',examenes:'temas'};

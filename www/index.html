@@ -46,15 +46,20 @@ summary{font-weight:900;font-size:17px;padding:13px 2px;cursor:pointer;letter-sp
 .estado.todo{background:var(--gr2);color:var(--mut);border:1px solid var(--bd)}
 .card.done{border:2px solid #e3a008;background:linear-gradient(180deg,#fff8e1,var(--card) 55%);box-shadow:0 3px 14px rgba(227,160,8,.22)}
 .card.doing{border:2px solid #ff9f1a;background:linear-gradient(180deg,#fff3e0,var(--card) 55%);box-shadow:0 3px 14px rgba(255,159,26,.20)}
+.card.casi{border:2px solid #d93025;background:linear-gradient(180deg,#fdecea,var(--card) 55%);box-shadow:0 3px 14px rgba(217,48,37,.20)}
+.estado.casi{background:linear-gradient(180deg,#e6453a,#c5221a);color:#fff;border:1px solid #a50e0e}
+body.dark .card.casi{background:linear-gradient(180deg,#3d1410,var(--card) 60%)}
 body.dark .card.done{background:linear-gradient(180deg,#3a2d10,var(--card) 60%)}
 body.dark .card.doing{background:linear-gradient(180deg,#3d2a08,var(--card) 60%)}
 .cardhead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
 .cardhead h2{flex:1}
 button.primary.done{background:linear-gradient(180deg,#075e35,#04402a);color:#ffe9a8}
 button.primary.doing{background:linear-gradient(180deg,#ffab2e,#f08c00);color:#fff}
+button.primary.casi{background:linear-gradient(180deg,#e6453a,#c5221a);color:#fff}
 .pill.done{background:linear-gradient(180deg,#f6c945,#e3a008);color:#3d2a00}
 .pill.doing{background:#ff9f1a;color:#3d2400}
-.row.done{border:2px solid #e3a008}.row.doing{border:2px solid #ff9f1a}
+.pill.casi{background:linear-gradient(180deg,#e6453a,#c5221a);color:#fff}
+.row.done{border:2px solid #e3a008}.row.doing{border:2px solid #ff9f1a}.row.casi{border:2px solid #d93025}
 .opt{display:flex;gap:13px;width:100%;text-align:left;margin:10px 0;padding:17px;border-radius:18px;font-size:16px;line-height:1.4;align-items:flex-start}
 .opt b{flex:0 0 30px;height:30px;border-radius:50%;background:var(--gr2);color:var(--grd);display:flex;align-items:center;justify-content:center}
 .opt.ok{border-color:var(--gr);background:var(--gr2)}.opt.bad{border-color:var(--red);background:var(--redbg)}
@@ -822,7 +827,7 @@ function wmInvisible(){let bits='';for(const c of wmCode())bits+=parseInt(c,16).
  return '\u2060'+bits.split('').map(b=>b==='1'?'\u200c':'\u200b').join('')+'\u2060'}
 const wmText=t=>esc(t)+wmInvisible();
 const wmAttr=q=>' data-wm="'+wmCode()+'"'+(q&&q.id?' data-wmq="'+esc(q.id)+'"':'');
-const APP_VERSION='1.131';
+const APP_VERSION='1.132';
 const versionLine=()=>'<p class="mut" style="margin-top:4px">Versi\u00f3n de la app: <b>'+APP_VERSION+'</b></p>';
 const wmLine=()=>'<p class="mut" style="margin-top:10px">Marca de agua activa \u00b7\u00b7\u00b7\u00b7\u00b7'+wmCode().slice(-4)+'</p>';
 
@@ -1163,9 +1168,9 @@ function temaList(source,store,onTema){
   for(let i=0;i<nBl;i++){const b=qs.slice(i*25,i*25+25);
    if(b.every(q=>store[q.id])||recorridoDe((source==='prev'?'prev':'tema')+':'+t.tema+':'+i,(source==='prev'?'Previsibles · ':'')+'Tema '+t.tema+' · Bloque '+(i+1),b.length))blHechos++}
   const hechoTema=qs.length&&blHechos===nBl;
-  const clase=hechoTema?'done':resp?'doing':'';
+  const clase=hechoTema?(ok===qs.length?'done':'casi'):resp?'doing':'';
   const pctTema=qs.length?Math.round(ok/qs.length*100):0;
-  const etiqueta=clase==='done'?(ok===qs.length?'✓ Dominado · 100 %':'✓ Completado · '+pctTema+' % · '):clase==='doing'?'▶ Seguir · ':'';
+  const etiqueta=(clase==='done'||clase==='casi')?(ok===qs.length?'✓ Dominado · 100 %':'✓ Completado · '+pctTema+' % · '):clase==='doing'?'▶ Seguir · ':'';
   return `<button class="row ${clase}" data-tema="${t.tema}"><span><b>${esc(t.titulo)}</b><br><span class="mut">${qs.length} preguntas · ${resp} respondidas · ${ok} aciertos</span></span><span class="pill ${clase}">${resp||hechoTema?etiqueta+ok+'/'+qs.length:'sin hacer'}</span></button>`}).join('')+'</div></details>';
  app.innerHTML=grupo('Temario común',temas.filter(t=>t.tema<=10))+grupo('Temario específico',temas.filter(t=>t.tema>10));
  app.querySelectorAll('[data-tema]').forEach(b=>b.onclick=()=>onTema(temas.find(t=>t.tema==b.dataset.tema)));
@@ -1187,8 +1192,8 @@ function bloques(t,store,tituloTema){
  const empezado=!hecho&&((resp.length>0)||respFinal>0||pendB>0);
  const pct=Math.round(ok/b.length*100);
  const dominado=hecho&&ok===b.length;
- const clase=hecho?'done':empezado?'doing':'';
- const etiqueta=hecho?`<span class="estado done">${dominado?'✓ Dominado · 100 %':'✓ Completado · '+pct+' %'}</span>`:empezado?`<span class="estado doing">▶ Seguir · ${respFinal||resp.length}/${b.length}</span>`:`<span class="estado todo">Sin empezar</span>`;
+ const clase=dominado?'done':hecho?'casi':empezado?'doing':'';
+ const etiqueta=hecho?`<span class="estado ${clase}">${dominado?'✓ Dominado · 100 %':'✓ Completado · '+pct+' %'}</span>`:empezado?`<span class="estado doing">▶ Seguir · ${respFinal||resp.length}/${b.length}</span>`:`<span class="estado todo">Sin empezar</span>`;
  const boton=hecho&&porReintentar.length?`↩ Reintentar fallos y pendientes (${porReintentar.length})`:hecho?'✓ Repasar todas':empezado?`▶ Seguir (${respFinal||resp.length}/${b.length})`:'Empezar';
  const detalle=hecho?(dominado?'Dominado al 100 %':`Completado · ${ok}/${b.length} aciertos`+(fails.length?' · '+fails.length+' fallada'+(fails.length>1?'s':''):'')+(blancos.length?' · ⏳ '+blancos.length+' pendiente'+(blancos.length>1?'s':'')+' sin contestar':''))+(reintB.length?' · '+reintB.length+' reintentada'+(reintB.length>1?'s':'')+' por repasar en Fallos':'')
   :respFinal||pendB?'En curso corrigiendo al final: llevas '+respFinal+' de '+b.length+' respondidas'+(pendB?' · ⏳ '+pendB+' pendiente'+(pendB===1?'':'s'):'')
@@ -2304,7 +2309,7 @@ function examenFinalScreen(clave,def){
    const okF=qsF.filter(q=>S.ans[q.id]?.ok).length;
    const retryF=qsF.filter(q=>!S.ans[q.id]||!S.ans[q.id].ok);
    const pctF=qsF.length?Math.round(okF/qsF.length*100):0;
-   return `<div class="card done"><div class="cardhead"><h2>Último resultado</h2><span class="estado done">${qsF.length&&okF===qsF.length?'✓ Dominado · 100 %':'✓ Completado · '+pctF+' %'}</span></div><p><b>${esc(f.nota||'')}</b> · ${okF}/${qsF.length} aciertos ahora${retryF.length?' · '+retryF.length+' fallos y pendientes por reintentar':''}${f.fecha?' · '+segFecha(f.fecha):''}</p><div class="nav">${retryF.length?`<button class="primary" id="retryFinal">↩ Reintentar fallos y pendientes (${retryF.length})</button>`:''}<button id="verFinal">Ver todas (${qsF.length})</button></div></div>`})():'');
+   return `<div class="card ${qsF.length&&okF===qsF.length?'done':'casi'}"><div class="cardhead"><h2>Último resultado</h2><span class="estado ${qsF.length&&okF===qsF.length?'done':'casi'}">${qsF.length&&okF===qsF.length?'✓ Dominado · 100 %':'✓ Completado · '+pctF+' %'}</span></div><p><b>${esc(f.nota||'')}</b> · ${okF}/${qsF.length} aciertos ahora${retryF.length?' · '+retryF.length+' fallos y pendientes por reintentar':''}${f.fecha?' · '+segFecha(f.fecha):''}</p><div class="nav">${retryF.length?`<button class="primary" id="retryFinal">↩ Reintentar fallos y pendientes (${retryF.length})</button>`:''}<button id="verFinal">Ver todas (${qsF.length})</button></div></div>`})():'');
  const rf=$('#retryFinal');if(rf)rf.onclick=()=>{const qsF=(f.ids||[]).map(id=>m[id]).filter(Boolean).filter(q=>!S.ans[q.id]||!S.ans[q.id].ok);
   go(()=>quiz(qsF,def.titulo+' · Fallos y pendientes',S.ans,{refuerzo:true}),def.titulo)};
  const vf=$('#verFinal');if(vf)vf.onclick=()=>{const qsF=(f.ids||[]).map(id=>m[id]).filter(Boolean);
@@ -3843,8 +3848,8 @@ const routes={
   const pendE=posE&&posE.pendientes?posE.pendientes.length:0;
   const hecho=tot&&(resp===tot||!!recorridoDe('examen:'+e.id,'Examen '+e.anio+' '+e.turno,null));
   const pct=tot?Math.round(ok/tot*100):0;
-  const clase=hecho?'done':(resp||respFinal||pendE)?'doing':'';
-  const etiqueta=hecho?`<span class="estado done">${ok===tot?'✓ Dominado · 100 %':'✓ Completado · '+pct+' %'}</span>`:clase==='doing'?`<span class="estado doing">▶ Seguir · ${respFinal||resp}/${tot}</span>`:'<span class="estado todo">Sin empezar</span>';
+  const clase=hecho?(ok===tot?'done':'casi'):(resp||respFinal||pendE)?'doing':'';
+  const etiqueta=hecho?`<span class="estado ${clase}">${ok===tot?'✓ Dominado · 100 %':'✓ Completado · '+pct+' %'}</span>`:clase==='doing'?`<span class="estado doing">▶ Seguir · ${respFinal||resp}/${tot}</span>`:'<span class="estado todo">Sin empezar</span>';
   return `<div class="card ${clase}"><div class="cardhead"><h2>${e.anio} · ${esc(e.turno)}</h2>${etiqueta}</div><p>${esc(e.convocatoria)} · ${e.total} preguntas · ${[...new Set(e.preguntas.map(q=>q.parte))].join(', ')} · ${e.preguntas.filter(q=>q.anulada).length} anuladas · ${e.preguntas.filter(q=>q.aviso_actualidad).length} derogadas${hecho?` · ${ok}/${tot} aciertos`+(fails.length?' · '+fails.length+' falladas':'')+(blancos.length?' · ⏳ '+blancos.length+' pendientes sin contestar':''):respFinal?' · '+respFinal+' de '+tot+' respondidas corrigiendo al final':resp?' · '+resp+' de '+tot+' respondidas':''}${!hecho&&pendE?' · ⏳ '+pendE+' pendiente'+(pendE===1?'':'s'):''}</p>
   <div class="nav">${hecho&&porReintentar.length?`<button class="primary ${clase}" data-exretry="${i}">↩ Reintentar fallos y pendientes (${porReintentar.length})</button><button data-ex="${i}">Ver todas (${tot})</button>`
    :`<button class="primary ${clase}" data-ex="${i}">${hecho?'✓ Repasar todas':clase==='doing'?'▶ Seguir':'Empezar'}</button>`}</div></div>`}).join('')+'</div>';
@@ -3879,7 +3884,7 @@ const routes={
     respuestas:(S.simulacroActivo&&S.simulacroActivo.respuestas)||{},
     t0:(S.simulacroActivo&&S.simulacroActivo.inicio)||Date.now()}),titulo)};
   app.innerHTML=`<p class="sub">75 preguntas de todo el banco con temporizador y nota oficial (aciertos − fallos/4). Elige cómo quieres hacerlo:</p>`+
-  (qsHecho.length?`<div class="card done"><div class="cardhead"><h2>Último simulacro</h2><span class="estado done">${okHecho===qsHecho.length?'✓ Dominado · 100 %':'✓ Completado · '+pctHecho+' %'}</span></div><p>${okHecho}/${qsHecho.length} aciertos${retryHecho.length?' · '+retryHecho.length+' fallos y pendientes por reintentar':''}</p><div class="nav">${retryHecho.length?`<button class="primary" id="retrySim">↩ Reintentar fallos y pendientes (${retryHecho.length})</button>`:''}<button id="verSim">Ver todas (${qsHecho.length})</button></div></div>`:'')+
+  (qsHecho.length?`<div class="card ${okHecho===qsHecho.length?'done':'casi'}"><div class="cardhead"><h2>Último simulacro</h2><span class="estado ${okHecho===qsHecho.length?'done':'casi'}">${okHecho===qsHecho.length?'✓ Dominado · 100 %':'✓ Completado · '+pctHecho+' %'}</span></div><p>${okHecho}/${qsHecho.length} aciertos${retryHecho.length?' · '+retryHecho.length+' fallos y pendientes por reintentar':''}</p><div class="nav">${retryHecho.length?`<button class="primary" id="retrySim">↩ Reintentar fallos y pendientes (${retryHecho.length})</button>`:''}<button id="verSim">Ver todas (${qsHecho.length})</button></div></div>`:'')+
   (hayActivo?`<button class="primary seguir" id="seguirSim">${ic('play')}<span>Seguir ${modoAct==='examen'?'examen':'simulacro'} a medias${posAct?' · pregunta '+posAct+' de '+qsAct.length:''} · ${respAct} respondidas</span><span class="chev">›</span></button>`:'')+
   `<button class="card menu" data-modo="normal"><span class="mi">${ic('clock')}</span><span class="mt"><h2>Corregir una a una${hayActivo?' (nuevo)':''}</h2><p>Al responder cada pregunta ves si está bien, la correcta y la explicación.</p></span><span class="chev">›</span></button>
   <button class="card menu" data-modo="examen"><span class="mi">${ic('doc')}</span><span class="mt"><h2>Corregir al final · Modo examen${hayActivo?' (nuevo)':''}</h2><p>Como el examen real: respondes las 75 sin ver aciertos ni fallos, puedes cambiar respuestas o dejarlas en blanco tocando otra vez, y al entregar ves la corrección completa y tu nota.</p></span><span class="chev">›</span></button>`;

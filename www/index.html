@@ -832,6 +832,8 @@ S.pos=S.pos||{};S.estudio=S.estudio||{};S.finales=S.finales||{};S.rapida=S.rapid
 // la respuesta queda guardada y marcada pendiente hasta que suba.
 const save=()=>{localStorage.setItem('tcc',JSON.stringify(S));if(typeof markDirty==='function')markDirty();if(typeof programarNotifDebounced==='function')programarNotifDebounced()};
 // ===== Orden de las respuestas: fijas o aleatorias =====
+// Interruptor pequeño solo ANTES de contestar (30-12-2026): tras responder
+// desaparece para dejar la pantalla limpia; en la siguiente pregunta vuelve.
 // La preferencia vive en el progreso (S.respuestasOrden) y se sincroniza con
 // la cuenta como el objetivo semanal: en la fusión gana el cambio más reciente.
 // En aleatorias solo cambia el orden en pantalla y la letra mostrada; la
@@ -1551,7 +1553,7 @@ function quiz(items,title,store,opts={}){limpiarOpciones(items);if(opts.seguir){
  const esPendiente=!answered&&pendientes.has(q.id);
  const nPend=[...pendientes].filter(id=>sel[id]===undefined).length;
  document.body.classList.add('quizfit');
- app.innerHTML=`<div class="qfitwrap"><div class="tag tagpregunta"><span>${esc(q.tag||title)} · Pregunta ${idx+1} de ${total}${(opts.simulacro||opts.finalKey)?' · ⏱️ <span id="tm">00:00</span>':''}${examen?' · Modo examen · '+Object.keys(sel).length+'/'+total+' respondidas':alFinal?' · Corrección al final · '+Object.keys(sel).length+'/'+total+' respondidas':''}${nPend?' · ⏳ '+nPend+' pendiente'+(nPend===1?'':'s'):''}${esPendiente?' <span class="pendbadge">⏳ Pendiente</span>':''}</span>${ordenHtml()}</div>
+ app.innerHTML=`<div class="qfitwrap"><div class="tag tagpregunta"><span>${esc(q.tag||title)} · Pregunta ${idx+1} de ${total}${(opts.simulacro||opts.finalKey)?' · ⏱️ <span id="tm">00:00</span>':''}${examen?' · Modo examen · '+Object.keys(sel).length+'/'+total+' respondidas':alFinal?' · Corrección al final · '+Object.keys(sel).length+'/'+total+' respondidas':''}${nPend?' · ⏳ '+nPend+' pendiente'+(nPend===1?'':'s'):''}${esPendiente?' <span class="pendbadge">⏳ Pendiente</span>':''}</span>${answered?'':ordenHtml()}</div>
  <div class="bar"><i style="width:${(idx+1)/total*100}%"></i></div>
  ${avisoPendiente?`<div class="panel warn pendpanel" role="status"><b>⏳ Pregunta pendiente.</b> ${esc(avisoPendiente)}</div>`:esPendiente?`<div class="panel warn pendpanel"><b>⏳ Pregunta pendiente:</b> la dejaste sin contestar${alFinal?' (en blanco)':''}. Contéstala cuando quieras; no cuenta como fallo.</div>`:''}
  ${q.contexto?`<div class="ctx"${wmAttr(q)}>${wmText(q.contexto)}</div>`:''}

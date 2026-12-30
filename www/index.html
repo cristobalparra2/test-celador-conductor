@@ -1304,7 +1304,7 @@ function home(){
   items.map(x=>`<button class="card menu" data-go="${x[0]}"><span class="mi">${ic(x[1])}</span><span class="mt"><h2>${x[2]}</h2><p>${x[3]}</p></span><span class="chev">›</span></button>`).join('')+'</div>';
  app.innerHTML=`<div class="panelverde"><div class="eyebrow">Celador/a-Conductor/a · Servicio Andaluz de Salud · Subgrupo C2</div>
  <h2 class="hero">Tu plaza, pregunta a pregunta</h2>
- <p class="sub">6.916 preguntas practicables en 29 temas, de tu banco de 6.961. Bloques de 25 con corrección inmediata, simulacro de 75 y refuerzo de fallos. Tu progreso y tus fallos son solo tuyos.</p>
+ <p class="sub">6.874 preguntas practicables en 29 temas, de tu banco de 6.961. Bloques de 25 con corrección inmediata, simulacro de 75 y refuerzo de fallos. Tu progreso y tus fallos son solo tuyos.</p>
  <button class="primary seguir" id="seguir">${ic('play')}<span>${seg}</span><span class="chev">›</span></button>
  <button class="sesionrapida" id="sesionRapida">${ic('clock')}<span>${sesionAct?'Seguir la sesión rápida de hoy':'Sesión rápida de hoy'}<small>10 preguntas nuevas de tus temas clave · unos 5 minutos</small></span><span class="chev">›</span></button>
  <button class="syncnote" id="syncNote"><span>🔄 ${auth?'Sesión iniciada: tu progreso se sincroniza en tus diferentes dispositivos.':'Iniciando sesión, tu progreso se sincroniza en tus diferentes dispositivos.'}</span><span class="chev">›</span></button></div>
@@ -1312,9 +1312,9 @@ function home(){
   const man=new Date(hoy.getFullYear(),hoy.getMonth(),hoy.getDate()+1),idM=planCfg().turnos[planFecha(man)],tM=idM?planTipo(idM):null;
   return `<button class="card turnocard" id="turnoHoy">${ic('cal')}<span>Tu turno de hoy: ${t?esc(planTipoLabel(id)):'Libre'}<small>${esc(hoy.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'}))} · mañana: ${tM?esc(planTipoLabel(idM)):'Libre'} · toca para abrir tu calendario de turnos</small></span><span class="chev">›</span></button>`})()}
  <div class="stats">
- <div class="card stat"><div class="lab">Respondidas</div><div class="num">${st.total} <small>/ 6.916</small></div>
-  <div class="bar"><i style="width:${Math.min(100,st.total/6916*100)}%"></i></div>
-  <div class="det">${Math.round(st.total/6916*100)} % del banco</div></div>
+ <div class="card stat"><div class="lab">Respondidas</div><div class="num">${st.total} <small>/ 6.874</small></div>
+  <div class="bar"><i style="width:${Math.min(100,st.total/6874*100)}%"></i></div>
+  <div class="det">${Math.round(st.total/6874*100)} % del banco</div></div>
  <button class="card stat" id="stAcierto" style="text-align:left"><div class="lab">Acierto</div><div class="num">${st.pct} %</div>
   <div class="det">${st.ok} de ${st.total} preguntas dominadas<br>${st.fails.length?'<span class="ok">'+st.fails.length+' fallos pendientes · toca para repetirlos</span>':'<span class="ok">✓ Sin fallos pendientes</span>'}</div></button>
  <div class="card stat"><div class="lab">🔥 Racha</div><div class="num">${r} <small>${r===1?'día':'días'}</small></div>
@@ -1334,7 +1334,7 @@ function home(){
  <div class="det">${sem>=objetivo?'<span class="ok">✓ Objetivo conseguido esta semana</span>':'Te faltan '+(objetivo-sem)+' preguntas · '+metaPct+' % del objetivo'} · semana de lunes a domingo</div>
  <div class="metaedit"><label for="metaInput">Objetivo</label><input type="number" id="metaInput" min="10" max="5000" step="10" value="${objetivo}" inputmode="numeric"><button id="metaGuardar">Guardar</button></div></div>`+
  grupo('Estudia',[
- ['temas','book','Test por temas','6.916 preguntas en bloques de 25'],
+ ['temas','book','Test por temas','6.874 preguntas en bloques de 25'],
  ['temario','layers','Temario por temas','Los resúmenes completos de los 29 temas, sin conexión'],
  ['tarjetas','cards','Tarjetas de datos clave','858 tarjetas de artículos, plazos y cifras, por tema'],
  ['aura','spark','Aura · Pregúntale a tu temario','Busca tu duda en el temario y en los test y te explica la correcta y las incorrectas, sin internet'],
@@ -1491,7 +1491,7 @@ function buscarExplicacion(q,temas,sel){
   if(!best||score>best.score)best={score,n,nb,meta,tema:t.tema,titulo:t.titulo,apartado:b.apartado,apartadoId:b.apartadoId,txt:b.txt};
  }
  }
- // Fragmento claro, calibrado sobre las 6.916 practicables: con este
+ // Fragmento claro, calibrado sobre las 6.874 practicables: con este
  // criterio hay fragmento pertinente en el 83 % (antes 72 %) y las
  // «todas falsas» encuentran el dato en las opciones descartadas.
  if(!best||best.score<14||best.n<3||(best.nb<1&&best.n<5))return null;

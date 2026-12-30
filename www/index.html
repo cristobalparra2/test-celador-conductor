@@ -1036,6 +1036,11 @@ html{scroll-padding-top:calc(var(--sat) + 84px)}
 .syncbadge.on{width:18px;height:36px;padding:0;background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:0}
 body.dark .syncbadge.on{background:none;border:0;box-shadow:none}
 .syncbadge .sdot{width:10px;height:10px}
+
+/* Diagnóstico por tema 2.11 */
+.diagresumen{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.diagchip{border:1px solid var(--bd);border-radius:999px;padding:6px 12px;font-weight:800;font-size:13.5px;background:var(--card)}
+.diagchip b{font-size:15px}
 </style></head><body>
 <header><img id="logo" src="logo.png" alt="Inicio" width="54" height="54" decoding="async" role="button" tabindex="0" aria-label="Ir a la pantalla principal" title="Inicio"><span class="brand" aria-label="Celador Conductor">Celador<br>Conductor</span><button id="back" style="display:none" aria-label="Atrás">← Atrás</button><h1 id="ttl">Test Celador Conductor</h1><span class="headright"><span id="syncBadge" class="syncbadge" role="status" aria-live="polite"><span class="sdot"></span><span class="stxt"></span></span><button class="icobtn" id="dark" aria-label="Modo oscuro"></button><button class="icobtn" id="profile" aria-label="Cuenta e inicio de sesión"></button></span></header>
 <main id="app">Cargando preguntas…</main><nav class="bottom" id="bottom"></nav>
@@ -1501,7 +1506,7 @@ function home(){
  ['aleatorio','shuffle','Test aleatorio a medida','Elige temas y número de preguntas'],
  ['fallos','target','Refuerzo de fallos',st.fails.length?st.fails.length+' fallos pendientes':'Sin fallos pendientes']])+
  grupo('Tu progreso',[
- ['estadisticas','chart','Estadísticas y calculadora OPE','Tu nota estimada, calculadora de examen y acierto por tema'],
+ ['estadisticas','chart','Estadísticas y calculadora OPE','Tu nota estimada, diagnóstico por tema y calculadora de examen'],
  ['quemirarte','bulb','Qué mirarte','Tus fallos cruzados con lo que más ha caído en las OPE'],
  ['seguimiento','target','Seguimiento de estudio','Cada punto del temario con su check, repaso y confianza'],
  ['turnos','cal','Calendario de turnos','Tus turnos, resumen de horas y año completo'],
@@ -3263,10 +3268,28 @@ function estadisticasScreen(){
  const comun=porTema.filter(t=>t.tema<=10).reduce((a,t)=>({resp:a.resp+t.resp,ok:a.ok+t.ok}),{resp:0,ok:0});
  const espec=porTema.filter(t=>t.tema>10).reduce((a,t)=>({resp:a.resp+t.resp,ok:a.ok+t.ok}),{resp:0,ok:0});
  const est=notaEstimada(tot.resp,tot.ok,75),estC=notaEstimada(comun.resp,comun.ok),estE=notaEstimada(espec.resp,espec.ok);
- const conDatos=porTema.filter(t=>t.resp>0);
- const base=conDatos.filter(t=>t.resp>=5).length?conDatos.filter(t=>t.resp>=5):conDatos;
- const flojos=[...base].sort((a,b)=>a.pct-b.pct||b.resp-a.resp).slice(0,5);
- const flojosSet=new Set(flojos.map(t=>t.tema));
+ // Diagnóstico por tema (2.11, petición de Cristobal: «El diagnóstico
+ // por tema mételo»): no solo cuántas lleva hechas. Cada tema se lee
+ // por acierto, cobertura (respondidas de su total) y fiabilidad del
+ // dato (con pocas respuestas el porcentaje engaña). Es información
+ // para que él decida dónde reforzar, no un plan ni una orden.
+ const diag=porTema.map(t=>{
+  const cob=t.total?Math.round(t.resp/t.total*100):0;
+  let nivel,orden;
+  if(t.resp===0){nivel='Sin empezar';orden=4}
+  else if(t.resp<25){nivel='Pocos datos aún';orden=3}
+  else if(t.pct<70){nivel='Flojo de verdad';orden=0}
+  else if(t.pct<85){nivel='A reforzar';orden=1}
+  else if(cob<50){nivel='Bien, poco visto';orden=2}
+  else{nivel='Bien';orden=5}
+  return {...t,cob,nivel,orden};
+ });
+ const diagOrden=[...diag].sort((a,b)=>a.orden-b.orden||(a.pct??101)-(b.pct??101)||b.bad-a.bad||a.tema-b.tema);
+ const nFlojos=diag.filter(t=>t.nivel==='Flojo de verdad').length;
+ const nReforzar=diag.filter(t=>t.nivel==='A reforzar').length;
+ const nBien=diag.filter(t=>t.nivel==='Bien'||t.nivel==='Bien, poco visto').length;
+ const nSin=diag.filter(t=>t.nivel==='Sin empezar'||t.nivel==='Pocos datos aún').length;
+ const flojosSet=new Set(diag.filter(t=>t.nivel==='Flojo de verdad').map(t=>t.tema));
  const bloque=(titulo,e,resp)=>`<div class="card"><div class="lab">${titulo}</div>
   ${e?`<div class="notaBig">${fmt1(e.nota100)} <small>/ 100</small></div>
   <div class="det mut">Acierto ${Math.round(e.p*100)} % en ${resp} respondidas</div>`
@@ -3325,9 +3348,20 @@ function estadisticasScreen(){
   </div>
   </div>
  </div>
- <h3>🎯 Temas más flojos</h3>
- ${flojos.length?'<div class="grid2">'+flojos.map(filaTema).join('')+'</div>'
-  :'<p class="mut">Cuando respondas preguntas, aquí saldrán tus temas más flojos.</p>'}
+ <h3>🩺 Diagnóstico por tema</h3>
+ <div class="card">
+  <p class="mut" style="margin-top:0">Qué temas tienes flojos de verdad según tu acierto y cuánto llevas visto de cada uno. Con menos de 25 respuestas en un tema, el porcentaje aún no dice mucho. Es información para que decidas tú dónde reforzar.</p>
+  <div class="diagresumen">
+   <span class="diagchip">🔴 Flojos de verdad: <b>${nFlojos}</b></span>
+   <span class="diagchip">🟠 A reforzar: <b>${nReforzar}</b></span>
+   <span class="diagchip">🟢 Bien: <b>${nBien}</b></span>
+   <span class="diagchip">⚪ Sin empezar o pocos datos: <b>${nSin}</b></span>
+  </div>
+  ${tot.resp?'<div class="grid2">'+diagOrden.filter(t=>t.orden<5).slice(0,10).map(t=>`<button class="card strow ${t.nivel==='Flojo de verdad'?'weak':''}" data-est-tema="${t.tema}">
+   <span class="cardhead"><b>${esc(t.titulo)}</b><span class="estado ${t.nivel==='Flojo de verdad'?'casi':t.nivel==='A reforzar'?'doing':t.nivel.startsWith('Bien')?'done':'todo'}">${t.nivel}</span></span>
+   <span class="mut">${t.resp?'Acierto <b>'+t.pct+' %</b> · '+t.ok+' bien y '+t.bad+' fallos · visto el '+t.cob+' % del tema ('+t.resp+' de '+t.total+')':'Sin empezar · '+t.total+' preguntas'}</span></button>`).join('')+'</div>'
+  :'<p class="mut">Cuando respondas preguntas, aquí saldrá tu diagnóstico tema a tema.</p>'}
+ </div>
  <h3>Acierto por tema</h3>
  <details open><summary>Temario común</summary><div class="grid2">${porTema.filter(t=>t.tema<=10).map(filaTema).join('')}</div></details>
  <details open><summary>Temario específico</summary><div class="grid2">${porTema.filter(t=>t.tema>10).map(filaTema).join('')}</div></details>

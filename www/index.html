@@ -831,7 +831,7 @@ const wmLine=()=>'<p class="mut" style="margin-top:10px">Marca de agua activa \u
 
 let D={}, stack=[];
 let S=JSON.parse(localStorage.getItem('tcc')||'{"ans":{},"prev":{},"exam":{},"sessions":[]}');
-S.pos=S.pos||{};S.recorridos=S.recorridos||{};S.estudio=S.estudio||{};S.finales=S.finales||{};S.rapida=S.rapida||{};S.reint=S.reint||{};S.fav=S.fav||{};S.notas=S.notas||{};S.cards=S.cards||{};S.metaSemanal=S.metaSemanal&&S.metaSemanal.n?S.metaSemanal:{n:250,ts:0};S.respuestasOrden=S.respuestasOrden&&(S.respuestasOrden.modo==='aleatorias'||S.respuestasOrden.modo==='fijas')?S.respuestasOrden:{modo:'fijas',ts:0};S.correccion=S.correccion&&(S.correccion.modo==='final'||S.correccion.modo==='una')?S.correccion:{modo:'una',ts:0};S.notif=S.notif&&typeof S.notif.on==='boolean'&&/^\d{2}:\d{2}$/.test(S.notif.hora||'')?S.notif:{on:true,hora:'09:00',ts:0};S.plan=S.plan&&typeof S.plan==='object'?S.plan:{turnos:{},clases:{1:'ambas',2:'especifico'},horas:3,dias:{},ts:0};S.barra=S.barra&&Array.isArray(S.barra.orden)?S.barra:{orden:['inicio','temas','seguimiento','turnos','aura'],ts:0};
+S.pos=S.pos||{};S.recorridos=S.recorridos||{};S.estudio=S.estudio||{};S.finales=S.finales||{};S.rapida=S.rapida||{};S.reint=S.reint||{};S.fav=S.fav||{};S.notas=S.notas||{};S.cards=S.cards||{};S.metaSemanal=S.metaSemanal&&S.metaSemanal.n?S.metaSemanal:{n:250,ts:0};S.respuestasOrden=S.respuestasOrden&&(S.respuestasOrden.modo==='aleatorias'||S.respuestasOrden.modo==='fijas')?S.respuestasOrden:{modo:'fijas',ts:0};S.correccion=S.correccion&&(S.correccion.modo==='final'||S.correccion.modo==='una')?S.correccion:{modo:'una',ts:0};S.notif=S.notif&&typeof S.notif.on==='boolean'&&/^\d{2}:\d{2}$/.test(S.notif.hora||'')?Object.assign({turnoOn:true,turnoHora:'21:00'},S.notif):{on:true,hora:'09:00',turnoOn:true,turnoHora:'21:00',ts:0};S.plan=S.plan&&typeof S.plan==='object'?S.plan:{turnos:{},clases:{1:'ambas',2:'especifico'},horas:3,dias:{},ts:0};S.barra=S.barra&&Array.isArray(S.barra.orden)?S.barra:{orden:['inicio','temas','seguimiento','turnos','aura'],ts:0};
 // Primero siempre en local (síncrono): aunque se cierre la app justo después,
 // la respuesta queda guardada y marcada pendiente hasta que suba.
 const save=()=>{localStorage.setItem('tcc',JSON.stringify(S));if(typeof markDirty==='function')markDirty();if(typeof programarNotifDebounced==='function')programarNotifDebounced()};
@@ -1780,7 +1780,7 @@ function markDirty(){
  syncNow();
 }
 function mergeProgress(local,remote){
- const out={ans:{},prev:{},exam:{},rapida:{},sessions:[],last:null,lastTs:0,fav:{},notas:{},cards:{},pos:{},recorridos:{},reint:{},estudio:{},finales:{},simulacroActivo:null,aleatorioActivo:null,sesionRapidaActivo:null,metaSemanal:{n:250,ts:0},respuestasOrden:{modo:'fijas',ts:0},correccion:{modo:'una',ts:0},barra:{orden:['inicio','temas','seguimiento','turnos','aura'],ts:0},notif:{on:true,hora:'09:00',ts:0},plan:{turnos:{},clases:{1:'ambas',2:'especifico'},horas:3,dias:{},ts:0}};
+ const out={ans:{},prev:{},exam:{},rapida:{},sessions:[],last:null,lastTs:0,fav:{},notas:{},cards:{},pos:{},recorridos:{},reint:{},estudio:{},finales:{},simulacroActivo:null,aleatorioActivo:null,sesionRapidaActivo:null,metaSemanal:{n:250,ts:0},respuestasOrden:{modo:'fijas',ts:0},correccion:{modo:'una',ts:0},barra:{orden:['inicio','temas','seguimiento','turnos','aura'],ts:0},notif:{on:true,hora:'09:00',turnoOn:true,turnoHora:'21:00',ts:0},plan:{turnos:{},clases:{1:'ambas',2:'especifico'},horas:3,dias:{},ts:0}};
  for(const k of ['ans','prev','exam','rapida']){
  const a=(local&&local[k])||{},b=(remote&&remote[k])||{};
  for(const id of new Set([...Object.keys(a),...Object.keys(b)])){
@@ -2031,7 +2031,14 @@ if(typeof window!=='undefined'){
 // Capacitor (también con la app cerrada, si da permiso); en la web/PWA el
 // navegador no deja programar avisos con la app cerrada sin servidor, así
 // que solo avisa si la app está abierta a esa hora (y se dice en el perfil).
-const notifCfg=()=>S.notif||{on:true,hora:'09:00',ts:0};
+const notifCfg=()=>Object.assign({on:true,hora:'09:00',turnoOn:true,turnoHora:'21:00',ts:0},S.notif||{});
+function turnoDeFecha(d){const id=planCfg().turnos[planFecha(d)];return id?planTipoLabel(id):'Libre'}
+function notifTurnoTexto(base){const man=new Date(base.getFullYear(),base.getMonth(),base.getDate()+1);
+ return{titulo:'Mañana: '+turnoDeFecha(man),texto:'Mañana '+man.getDate()+'/'+(man.getMonth()+1)+' trabajas de: '+turnoDeFecha(man)+'. Hoy: '+turnoDeFecha(base)+'.'}}
+function notifTurnoLista(){const out=[],hoy=new Date();
+ for(let i=0;i<30;i++){const d=new Date(hoy.getFullYear(),hoy.getMonth(),hoy.getDate()+i);const t=notifTurnoTexto(d);
+  out.push(planFecha(d)+'|'+t.titulo+'|'+t.texto)}
+ return out.join('\n')}
 const notifNativo=()=>typeof window!=='undefined'&&window.AndroidNotif?window.AndroidNotif:null;
 const notifPlugin=()=>{try{return window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.LocalNotifications||null}catch(e){return null}};
 async function notifTexto(){
@@ -2048,33 +2055,54 @@ async function notifTexto(){
   else if(!repasos.length)partes.push('Temario completo: toca examen final completo');
  }catch(e){}
  try{const f=D.banco?stats().fails.length:0;if(f)partes.splice(partes.length?1:0,0,f+(f===1?' fallo por repasar':' fallos por repasar'))}catch(e){}
+ if(notifCfg().turnoOn)partes.unshift('Hoy: '+turnoDeFecha(new Date()));
  if(!partes.length)partes.push('Sin repasos pendientes: sigue con el siguiente punto del seguimiento');
  return{titulo:'Hoy toca repasar 📚',texto:partes.join(' · ')};
 }
-let notifTimer=null,notifWebTimer=null;
+let notifTimer=null,notifWebTimer=null,notifTurnoWebTimer=null;
 function programarNotifDebounced(){clearTimeout(notifTimer);notifTimer=setTimeout(()=>programarNotif(false),8000)}
 async function programarNotif(pedirPermiso){
  const cfg=notifCfg(),nat=notifNativo(),plug=notifPlugin();
- clearTimeout(notifWebTimer);
+ clearTimeout(notifWebTimer);clearTimeout(notifTurnoWebTimer);
+ if(!cfg.on&&!cfg.turnoOn){
+  try{if(nat){nat.cancelar();if(nat.cancelarTurno)nat.cancelarTurno()}}catch(e){}
+  try{if(plug)await plug.cancel({notifications:[{id:7701},...Array.from({length:14},(_,i)=>({id:7710+i}))]})}catch(e){}
+  return;
+ }
+ if(!cfg.turnoOn){
+  try{if(nat&&nat.cancelarTurno)nat.cancelarTurno()}catch(e){}
+  try{if(plug)await plug.cancel({notifications:Array.from({length:14},(_,i)=>({id:7710+i}))})}catch(e){}
+ }
  if(!cfg.on){
   try{if(nat)nat.cancelar()}catch(e){}
   try{if(plug)await plug.cancel({notifications:[{id:7701}]})}catch(e){}
-  return;
  }
  const{ titulo,texto }=await notifTexto();
  const[hh,mm]=cfg.hora.split(':').map(Number);
- if(nat){try{nat.programar(cfg.hora,titulo,texto,pedirPermiso?1:0)}catch(e){}return}
+ if(nat){try{
+   if(cfg.turnoOn&&nat.programarTurno)nat.programarTurno(cfg.turnoHora,notifTurnoLista(),pedirPermiso?1:0);
+   if(cfg.on)nat.programar(cfg.hora,titulo,texto,pedirPermiso?1:0);
+  }catch(e){}return}
  if(plug){
   try{
    let perm=await plug.checkPermissions();
    if(perm.display!=='granted'&&pedirPermiso)perm=await plug.requestPermissions();
    await plug.cancel({notifications:[{id:7701}]});
-   if(perm.display==='granted')await plug.schedule({notifications:[{id:7701,title:titulo,body:texto,schedule:{on:{hour:hh,minute:mm},repeats:true,allowWhileIdle:true}}]});
+   if(perm.display==='granted'){
+    const lista=[];
+    if(cfg.on)lista.push({id:7701,title:titulo,body:texto,schedule:{on:{hour:hh,minute:mm},repeats:true,allowWhileIdle:true}});
+    if(cfg.turnoOn){const[th,tm]=cfg.turnoHora.split(':').map(Number);const hoy=new Date();
+     for(let i=0;i<14;i++){const d=new Date(hoy.getFullYear(),hoy.getMonth(),hoy.getDate()+i,th,tm);
+      if(d<=hoy)continue;const t=notifTurnoTexto(d);
+      lista.push({id:7710+i,title:t.titulo,body:t.texto,schedule:{at:d,allowWhileIdle:true}})}}
+    await plug.cancel({notifications:[{id:7701},...Array.from({length:14},(_,i)=>({id:7710+i}))]});
+    if(lista.length)await plug.schedule({notifications:lista});
+   }
   }catch(e){}
   return;
  }
  // Web/PWA: aviso solo con la app abierta a esa hora.
- if(typeof Notification!=='undefined'&&Notification.permission==='granted'){
+ if(cfg.on&&typeof Notification!=='undefined'&&Notification.permission==='granted'){
   const ahora=new Date(),cuando=new Date(ahora.getFullYear(),ahora.getMonth(),ahora.getDate(),hh,mm);
   if(cuando<=ahora)cuando.setDate(cuando.getDate()+1);
   notifWebTimer=setTimeout(async()=>{
@@ -2082,6 +2110,20 @@ async function programarNotif(pedirPermiso){
     const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();
     if(reg&&reg.showNotification)await reg.showNotification(titulo,{body:texto,icon:'logo.png'});
     else new Notification(titulo,{body:texto,icon:'logo.png'});
+   }catch(e){}
+   programarNotif(false);
+  },cuando-ahora);
+ }
+ if(cfg.turnoOn&&typeof Notification!=='undefined'&&Notification.permission==='granted'){
+  const[th,tm]=cfg.turnoHora.split(':').map(Number);
+  const ahora=new Date(),cuando=new Date(ahora.getFullYear(),ahora.getMonth(),ahora.getDate(),th,tm);
+  if(cuando<=ahora)cuando.setDate(cuando.getDate()+1);
+  notifTurnoWebTimer=setTimeout(async()=>{
+   const t=notifTurnoTexto(new Date());
+   try{
+    const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();
+    if(reg&&reg.showNotification)await reg.showNotification(t.titulo,{body:t.texto,icon:'logo.png'});
+    else new Notification(t.titulo,{body:t.texto,icon:'logo.png'});
    }catch(e){}
    programarNotif(false);
   },cuando-ahora);
@@ -2099,17 +2141,27 @@ function notifHtml(){
  <div class="notifrow"><span><b>Activada</b></span><label class="switch"><input type="checkbox" id="notifOn" ${cfg.on?'checked':''} aria-label="Notificación diaria de repaso"><span class="pista"></span></label></div>
  <div class="notifrow"><span><b>Hora</b></span><input type="time" id="notifHora" value="${esc(cfg.hora)}" ${cfg.on?'':'disabled'} aria-label="Hora de la notificación"></div>
  <p class="mut" id="notifPreview">Calculando qué te diría hoy…</p>
+ <h2 style="margin-top:16px">🌙 Aviso de turno de mañana</h2>
+ <p>La noche anterior te dice de qué trabajas mañana, según tu calendario de turnos. También sale tu turno de hoy en el aviso de repaso de la mañana.</p>
+ <div class="notifrow"><span><b>Activado</b></span><label class="switch"><input type="checkbox" id="notifTurnoOn" ${cfg.turnoOn?'checked':''} aria-label="Aviso de turno de mañana"><span class="pista"></span></label></div>
+ <div class="notifrow"><span><b>Hora (día anterior)</b></span><input type="time" id="notifTurnoHora" value="${esc(cfg.turnoHora)}" ${cfg.turnoOn?'':'disabled'} aria-label="Hora del aviso de turno"></div>
+ <p class="mut" id="notifTurnoPreview"></p>
  <p class="mut">${notifPlataformaNota()}</p>
  <div class="nav"><button id="notifPermiso">Permitir notificaciones y probar</button></div>
  <p class="mut" id="notifMsg"></p></div>`;
 }
 function bindNotif(){
  const on=$('#notifOn'),hora=$('#notifHora'),perm=$('#notifPermiso'),msg=$('#notifMsg'),prev=$('#notifPreview');
+ const tOn=$('#notifTurnoOn'),tHora=$('#notifTurnoHora'),tPrev=$('#notifTurnoPreview');
+ const pintarTurno=()=>{if(tPrev){const t=notifTurnoTexto(new Date());tPrev.textContent='Esta noche te diría: «'+t.titulo+' — '+t.texto+'»'}};
+ pintarTurno();
  notifTexto().then(({titulo,texto})=>{if(prev)prev.textContent='Hoy te diría: «'+titulo+' — '+texto+'»'}).catch(()=>{});
- const guardar=pedir=>{S.notif={on:on.checked,hora:hora.value||'09:00',ts:Date.now()};save();programarNotif(pedir);
-  if(msg)msg.textContent=on.checked?'Guardado: te avisará cada día a las '+S.notif.hora+'.':'Notificación diaria quitada. No te avisará.'};
+ const guardar=pedir=>{S.notif={on:on.checked,hora:hora.value||'09:00',turnoOn:tOn?tOn.checked:true,turnoHora:tHora&&tHora.value||'21:00',ts:Date.now()};save();programarNotif(pedir);pintarTurno();
+  if(msg)msg.textContent='Guardado: repaso '+(on.checked?'cada día a las '+S.notif.hora:'quitado')+' · aviso de turno '+(S.notif.turnoOn?'la noche anterior a las '+S.notif.turnoHora:'quitado')+'.'};
  if(on)on.onchange=()=>{hora.disabled=!on.checked;guardar(on.checked)};
  if(hora)hora.onchange=()=>guardar(false);
+ if(tOn)tOn.onchange=()=>{tHora.disabled=!tOn.checked;guardar(tOn.checked)};
+ if(tHora)tHora.onchange=()=>guardar(false);
  if(perm)perm.onclick=async()=>{
   if(!on.checked){on.checked=true;hora.disabled=false}
   guardar(true);

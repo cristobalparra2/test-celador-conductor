@@ -1020,7 +1020,7 @@ function wmInvisible(){let bits='';for(const c of wmCode())bits+=parseInt(c,16).
  return '\u2060'+bits.split('').map(b=>b==='1'?'\u200c':'\u200b').join('')+'\u2060'}
 const wmText=t=>esc(t)+wmInvisible();
 const wmAttr=q=>' data-wm="'+wmCode()+'"'+(q&&q.id?' data-wmq="'+esc(q.id)+'"':'');
-const APP_VERSION='2.8';
+const APP_VERSION='2.9';
 const PRIVACIDAD_URL='https://cristobalparra2.github.io/test-celador-conductor/www/privacidad.html';
 const privacidadLine=()=>'<p class="mut" style="margin-top:8px"><a href="'+PRIVACIDAD_URL+'" target="_blank" rel="noopener">Política de privacidad, términos y aviso legal</a> · App gratuita.</p>';
 const versionLine=()=>'<p class="mut" style="margin-top:4px">Versi\u00f3n de la app: <b>'+APP_VERSION+'</b></p>';
@@ -1556,7 +1556,7 @@ function explBloques(t){
  doc.body.querySelectorAll('h2,h3,p,li,tr,blockquote').forEach(el=>{
  const txt=(el.textContent||'').replace(/\s+/g,' ').trim();
  if(el.tagName==='H2'||el.tagName==='H3'){apartado=txt;apartadoId=el.id||'';return}
- if(txt.length<30||txt.length>700||/jsonl|\(aviso\)/i.test(txt))return;
+ if(txt.length<30||txt.length>1300||/jsonl|\(aviso\)/i.test(txt))return;
  const ws=explPalabras(txt);const bg=new Set();
  for(let i=0;i+1<ws.length;i++)bg.add(ws[i]+' '+ws[i+1]);
  out.push({apartado,apartadoId,txt,ws:new Set(ws),bg});
@@ -2155,7 +2155,12 @@ function mergeProgress(local,remote){
  const ln=(local&&local.notif)||null,rn=(remote&&remote.notif)||null;
  out.notif=!rn?ln||out.notif:!ln?rn:((rn.ts||0)>(ln.ts||0)?rn:ln);
  const lg=(local&&local.gemini)||null,rg=(remote&&remote.gemini)||null;
- out.gemini=!rg?lg||out.gemini:!lg?rg:((rg.ts||0)>(lg.ts||0)?rg:lg);
+ // Una clave vacía de otro dispositivo nunca pisa la guardada: solo gana
+ // el vacío si se quitó expresamente (borrada) y es más reciente.
+ out.gemini=!rg?lg||out.gemini:!lg?rg:
+  (lg.clave&&!rg.clave&&!rg.borrada)?lg:
+  (rg.clave&&!lg.clave&&!lg.borrada)?rg:
+  ((rg.ts||0)>(lg.ts||0)?rg:lg);
  const lav=(local&&local.avatar)||null,rav=(remote&&remote.avatar)||null;
  out.avatar=!rav?lav||out.avatar:!lav?rav:((rav.ts||0)>(lav.ts||0)?rav:lav);
  const lp=(local&&local.plan)||null,rp=(remote&&remote.plan)||null;
@@ -2538,7 +2543,7 @@ function bindGemini(){
  if(pr)pr.onclick=async()=>{const m=$('#geminiMsg');if(m)m.textContent='Probando tu clave con Gemini…';
   try{await geminiLlamada('Responde solo: OK',10);if(m)m.textContent='✅ Tu clave funciona: Gemini respondió. Aura online está activa.'}
   catch(e){if(m)m.textContent='⚠️ Gemini no respondió: '+geminiError(e)+'. Aura seguirá offline hasta que se arregle.'}};
- if(q)q.onclick=()=>{S.gemini={clave:'',ts:Date.now()};save();cuentaScreen()};
+ if(q)q.onclick=()=>{S.gemini={clave:'',ts:Date.now(),borrada:1};save();cuentaScreen()};
 }
 function bindCuenta(){
  const i=$('#accIn'),u=$('#accUp'),o=$('#accOut'),s=$('#accSync'),r=$('#accRec');
@@ -4020,6 +4025,11 @@ function auraPuntuarBloque(b,a,idx){
   const re=AURA_INT_SENAL[inten];
   if(re&&re.test(b.norm))score+=inten==='plazo'||inten==='cantidad'?4.5:2.6;
  }
+ // «Cuáles son los 3 artículos de celador conductor»: es la Orden de
+ // 12-06-1995 del Tema 11, aunque no diga «categoría».
+ const pideArticulosCategoria=a.kw.includes('art')&&(a.kw.includes('celador')||a.kw.includes('conductor')||a.kw.includes('categori'));
+ if(pideArticulosCategoria&&b.tema===11&&/art(?:iculo|\.)?\s*[123]\b/.test(b.norm))score+=34;
+ if(pideArticulosCategoria&&b.tema!==11)score-=10;
  if(a.kw.includes('categori')&&a.kw.includes('art')){
   if(/categoria|celador/.test(b.norm)||/categoria|celador/.test(explNorm(b.apartado+' '+b.titulo))){
    const arts=(b.norm.match(/art(?:iculo|\.)?\s*\d/g)||[]).length;
@@ -4061,6 +4071,16 @@ function auraBuscarUna(consulta,temas,tarjetas,contexto){
   if(f.score*penaliza<(a.seguimiento?7:a.intenciones.includes('norma')&&f.originales>=2?8:selF.length?7:8))continue;
   if(f.originales<Math.min(2,a.kw.length)&&!a.ent.art&&!a.ent.siglas.length)continue;
   selF.push(f);
+ }
+ // Los 3 artículos de la Orden de 12-06-1995 van siempre juntos: si
+ // pregunta por ellos, entran los tres bloques del Tema 11 aunque la
+ // diversidad de apartados los dejara fuera.
+ if(a.kw.includes('art')&&(a.kw.includes('celador')||a.kw.includes('conductor')||a.kw.includes('categori'))){
+  const artsBloques=cands.filter(f=>f.tema===11&&/^articulo [123]\b/.test(f.norm))
+   .sort((x,y)=>x.norm.localeCompare(y.norm));
+  for(const f of artsBloques)if(!selF.includes(f))selF.unshift(f);
+  selF.sort((x,y)=>(/^articulo [123]\b/.test(x.norm)?0:1)-(/^articulo [123]\b/.test(y.norm)?0:1));
+  selF.splice(6);
  }
  // Tarjetas de datos clave: respuesta corta y directa si encajan.
  const selT=[];
@@ -4179,24 +4199,27 @@ function auraUnaHtml(consulta,r,etiqueta,pideOpciones){
   h+=`<p><b>Está aquí:</b></p><div class="nav">`+
    r.frags.slice(0,3).map(f=>`<button data-aura-tem="${f.tema}" data-aura-ap="${esc(f.apartadoId||'')}">📖 Tema ${f.tema}${f.apartado?' · '+esc(f.apartado):''}</button>`).join('')+
    r.preguntas.slice(0,2).map(x=>`<button data-aura-q="${esc(x.q.id)}">❓ Pregunta · Tema ${x.q.tema}</button>`).join('')+'</div>'}
- // Respuesta corta: frases literales, sin redactar datos nuevos.
+ // Respuesta compuesta, no fragmentos sueltos: si el temario enumera
+ // artículos (p. ej. los 3 de la Orden de 12-06-1995, Tema 11), se
+ // enumeran limpios; si no, un párrafo con las frases que responden.
+ const limpiaFrase=t=>String(t).replace(/\*\*/g,'').replace(/★\s*\([^)]*\)/g,'').replace(/\s+/g,' ').trim();
+ const arts={};
+ for(const f of r.frags){const re=/art[íi]culo\s*([123])\b[^:]{0,170}:\s*([^]*?)(?=art[íi]culo\s*[123]\b|$)/gi;let m;
+  while((m=re.exec(f.txt))){let t=limpiaFrase(m[2]);if(/preguntado|núcleo del tema/.test(t)&&t.includes('):'))t=t.slice(t.lastIndexOf('):')+2).trim();t=t.slice(0,420);if(t.length>30&&!arts[m[1]])arts[m[1]]=t}}
  const frases=r.frags.length?auraFrases(r.frags[0],a):[];
- if(frases.length||r.tarjetas.length){
-  h+=`<p><b>Respuesta corta</b>${r.confianza==='baja'?' <span class="mut">(lo más cercano que he encontrado; compruébalo en el fragmento)</span>':''}:</p>`;
-  const comp=[];const vistosC=new Set();
-  for(const f of r.frags.slice(0,3))for(const fr of auraFrases(f,a)){
-   const k=fr.slice(0,60);if(vistosC.has(k))continue;vistosC.add(k);
-   comp.push({fr,tema:f.tema});if(comp.length>=3)break}
-  if(comp.length>1)h+=`<ul>${comp.map(x=>`<li>${auraResaltar(x.fr,a)} <span class="mut">(Tema ${x.tema})</span></li>`).join('')}</ul>`;
-  else if(frases.length)h+=`<blockquote>${frases.map(x=>auraResaltar(x,a)).join(' ')}</blockquote>`;
-  if(r.tarjetas.length)h+=r.tarjetas.map(x=>`<div class="auraq"><div class="tag">Dato clave · Tema ${x.t.tema}</div><p><b>${esc(x.t.frente)}:</b> ${auraResaltar(x.t.dorso,a)}</p></div>`).join('');
+ if(Object.keys(arts).length>=2){
+  h+=`<p>Son estos, según tu temario (Tema 11, Orden de 12 de junio de 1995):</p><ul>`+
+   Object.keys(arts).sort().map(n=>`<li><b>Artículo ${n}:</b> ${esc(arts[n])}</li>`).join('')+'</ul>';
+ }else if(frases.length||r.tarjetas.length){
+  h+=`<p>${frases.slice(0,2).map(x=>auraResaltar(limpiaFrase(x),a)).join(' ')}</p>`;
  }
- if(r.frags.length){
+ if(r.tarjetas.length)h+=r.tarjetas.map(x=>`<div class="auraq"><div class="tag">Dato clave · Tema ${x.t.tema}</div><p><b>${esc(String(x.t.frente).replace(/\*\*/g,''))}:</b> ${auraResaltar(String(x.t.dorso).replace(/\*\*/g,''),a)}</p></div>`).join('');
+ if(r.frags.length&&Object.keys(arts).length<2){
   h+=`<p>Esto dice tu temario, tal cual:</p>`;
   r.frags.forEach((f,i)=>{
    h+=`<p class="mut">${i?'También relacionado · ':''}Tema ${f.tema}. ${esc(f.titulo.replace(/^Tema \d+\.\s*/,''))}${f.apartado?' · '+esc(f.apartado):''}</p><blockquote>${auraFrag(f,a)}</blockquote><div class="nav"><button data-aura-tem="${f.tema}" data-aura-ap="${esc(f.apartadoId||'')}">Ver en el temario</button></div>`;
   });
- }else if(!r.tarjetas.length){
+ }else if(!r.frags.length&&!r.tarjetas.length){
   h+=`<p>No he localizado un fragmento claro en tu temario, pero sí preguntas de tus test sobre eso:</p>`;
  }
  if(r.preguntas.length){
@@ -4248,6 +4271,10 @@ function auraScreen(){
    const r=auraBuscar(consulta,temas,tarjetas);
    let html=null;
    let avisoGemini='';
+   // Si este dispositivo aún no tiene la clave, bajarla de su cuenta antes
+   // de decidir que no hay clave.
+   if(!geminiClave()&&typeof auth!=='undefined'&&auth&&navigator.onLine!==false){
+    try{await syncNow()}catch(e){}}
    if(geminiClave()&&navigator.onLine!==false){
     try{
      const historial=auraChat.slice(0,-2).slice(-6).map(m=>(m.de==='yo'?'Él: '+m.txt:'Aura: '+String(m.html||'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').slice(0,400))).join('\n');
@@ -4259,11 +4286,11 @@ function auraScreen(){
      html='<div class="expl auraans"><h3>✨ Aura</h3>'+
       rGem.txt.split(/\n{2,}/).map(par=>'<p>'+esc(par).replace(/\n/g,'<br>')+'</p>').join('')+
       '<details class="auraexpl"><summary>Ver las fuentes de tu temario</summary>'+auraRespuestaHtml(consulta,r)+'</details></div>';
-    }catch(e){avisoGemini=''}
+    }catch(e){avisoGemini='<div class="expl auraans"><p class="mut">⚠️ Aura online no respondió: '+esc(geminiError(e))+'. Te respondo con tu temario guardado en la app. Revisa tu clave en tu perfil, en «Aura online gratis».</p></div>'}
    }else if(geminiClave()&&navigator.onLine===false){
-    avisoGemini='';
+    avisoGemini='<div class="expl auraans"><p class="mut">Sin internet ahora mismo: te respondo con tu temario guardado en la app.</p></div>';
    }else if(!geminiClave()){
-    avisoGemini='';
+    avisoGemini='<div class="expl auraans"><p class="mut">⚠️ No hay clave de Gemini guardada en tu cuenta, así que Aura online no puede responder. Pégala una vez en tu perfil, en «Aura online gratis», y bajará a todos tus dispositivos. Mientras tanto te respondo con tu temario guardado en la app.</p></div>';
    }
    if(!html)html=avisoGemini+auraRespuestaHtml(consulta,r);
    auraChat[idx]={de:'aura',html:html||auraRespuestaHtml(consulta,r)};

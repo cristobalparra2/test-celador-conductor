@@ -920,7 +920,7 @@ function wmInvisible(){let bits='';for(const c of wmCode())bits+=parseInt(c,16).
  return '\u2060'+bits.split('').map(b=>b==='1'?'\u200c':'\u200b').join('')+'\u2060'}
 const wmText=t=>esc(t)+wmInvisible();
 const wmAttr=q=>' data-wm="'+wmCode()+'"'+(q&&q.id?' data-wmq="'+esc(q.id)+'"':'');
-const APP_VERSION='1.143';
+const APP_VERSION='1.144';
 const versionLine=()=>'<p class="mut" style="margin-top:4px">Versi\u00f3n de la app: <b>'+APP_VERSION+'</b></p>';
 const wmLine=()=>'<p class="mut" style="margin-top:10px">Marca de agua activa \u00b7\u00b7\u00b7\u00b7\u00b7'+wmCode().slice(-4)+'</p>';
 
@@ -1335,6 +1335,25 @@ function bloques(t,store,tituloTema){
  <div class="nav">${hecho&&porReintentar.length?`<button class="primary ${clase}" data-retrybl="${i}">${boton}</button><button data-bl="${i}">Ver todas (${b.length})</button>`
   :`<button class="primary ${clase}" data-bl="${i}">${boton}</button><button data-score="${i}" ${fails.length||reintB.length?'':'disabled'}>${ok}/${b.length} aciertos · ${pct}%${fails.length?' · repetir '+fails.length+' falladas':reintB.length?' · repasar '+reintB.length+' reintentadas':''}</button>`}</div></div>`}).join('')+'</div>';
  bindCorreccion(()=>render());
+ // Mensajito al acabar un tema entero (30-12-2026): una sola vez por tema.
+ if(store===S.ans){
+  const todoHecho=bl.every((b,i)=>b.every(q=>store[q.id])||recorridoDe('tema:'+t.tema+':'+i,tituloTema+' · Bloque '+(i+1),b.length));
+  S.celebrados=S.celebrados||{};
+  if(todoHecho&&!S.celebrados[t.tema]){
+   const restantes=D.banco.temas.filter(x=>{const qx=x.preguntas.filter(q=>!q.defectuosa);
+    const nb=Math.ceil(qx.length/25);let h=0;
+    for(let i=0;i<nb;i++){const bb=qx.slice(i*25,i*25+25);
+     if(bb.every(q=>S.ans[q.id])||recorridoDe('tema:'+x.tema+':'+i,'Tema '+x.tema+' · Bloque '+(i+1),bb.length))h++}
+    return !(qx.length&&h===nb)});
+   const siguiente=restantes.find(x=>x.tema>t.tema)||restantes[0];
+   const banner=document.createElement('div');banner.className='card done';banner.id='temaHecho';
+   banner.innerHTML=`<h2>🎉 ¡Muy bien, Cristobal!</h2><p>Ya te has visto el <b>Tema ${t.tema}</b> entero. Te quedan <b>${restantes.length} ${restantes.length===1?'tema':'temas'}</b> por verte de los 29.</p><div class="nav">${siguiente?`<button class="primary" id="temaSiguiente">Seguir con el Tema ${siguiente.tema} ›</button>`:''}<button id="temaHechoOk">Vale</button></div>`;
+   app.prepend(banner);
+   const cerrar=()=>{S.celebrados[t.tema]=Date.now();save()};
+   const okB=$('#temaHechoOk');if(okB)okB.onclick=()=>{cerrar();banner.remove()};
+   const sigB=$('#temaSiguiente');if(sigB)sigB.onclick=()=>{cerrar();go(()=>bloques(siguiente,S.ans,'Tema '+siguiente.tema),'Tema '+siguiente.tema,'temas')};
+  }
+ }
  app.querySelectorAll('[data-bl]').forEach(b=>b.onclick=()=>quiz(bl[+b.dataset.bl],tituloTema+' · Bloque '+(+b.dataset.bl+1),store,{seguir:{tema:t.tema,bloque:+b.dataset.bl,prev:store===S.prev},correccion:correccionPref()}));
  app.querySelectorAll('[data-retrybl]').forEach(b=>b.onclick=()=>{const i=+b.dataset.retrybl;
   const f=bl[i].filter(q=>!store[q.id]||!store[q.id].ok);

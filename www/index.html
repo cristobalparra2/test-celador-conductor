@@ -902,7 +902,7 @@ function wmInvisible(){let bits='';for(const c of wmCode())bits+=parseInt(c,16).
  return '\u2060'+bits.split('').map(b=>b==='1'?'\u200c':'\u200b').join('')+'\u2060'}
 const wmText=t=>esc(t)+wmInvisible();
 const wmAttr=q=>' data-wm="'+wmCode()+'"'+(q&&q.id?' data-wmq="'+esc(q.id)+'"':'');
-const APP_VERSION='1.134';
+const APP_VERSION='1.135';
 const versionLine=()=>'<p class="mut" style="margin-top:4px">Versi\u00f3n de la app: <b>'+APP_VERSION+'</b></p>';
 const wmLine=()=>'<p class="mut" style="margin-top:10px">Marca de agua activa \u00b7\u00b7\u00b7\u00b7\u00b7'+wmCode().slice(-4)+'</p>';
 
@@ -1891,7 +1891,7 @@ function markDirty(){
  syncNow();
 }
 function mergeProgress(local,remote){
- const out={ans:{},prev:{},exam:{},rapida:{},sessions:[],last:null,lastTs:0,fav:{},notas:{},cards:{},pos:{},recorridos:{},reint:{},estudio:{},finales:{},simulacroActivo:null,aleatorioActivo:null,sesionRapidaActivo:null,metaSemanal:{n:250,ts:0},respuestasOrden:{modo:'fijas',ts:0},correccion:{modo:'una',ts:0},barra:{orden:['inicio','temas','seguimiento','turnos','aura'],ts:0},notif:{on:true,hora:'09:00',turnoOn:true,turnoHora:'21:00',ts:0},plan:{turnos:{},clases:{1:'ambas',2:'especifico'},horas:3,dias:{},ts:0}};
+ const out={ans:{},prev:{},exam:{},rapida:{},sessions:[],last:null,lastTs:0,fav:{},notas:{},cards:{},pos:{},recorridos:{},reint:{},estudio:{},finales:{},simulacroActivo:null,aleatorioActivo:null,sesionRapidaActivo:null,metaSemanal:{n:250,ts:0},respuestasOrden:{modo:'fijas',ts:0},correccion:{modo:'una',ts:0},barra:{orden:['inicio','temas','seguimiento','turnos','aura'],ts:0},notif:{on:true,hora:'09:00',turnoOn:true,turnoHora:'21:00',ts:0},gemini:{clave:'',ts:0},plan:{turnos:{},clases:{1:'ambas',2:'especifico'},horas:3,dias:{},ts:0}};
  for(const k of ['ans','prev','exam','rapida']){
  const a=(local&&local[k])||{},b=(remote&&remote[k])||{};
  for(const id of new Set([...Object.keys(a),...Object.keys(b)])){
@@ -1922,6 +1922,8 @@ function mergeProgress(local,remote){
  out.barra=!rb?lb||out.barra:!lb?rb:((rb.ts||0)>(lb.ts||0)?rb:lb);
  const ln=(local&&local.notif)||null,rn=(remote&&remote.notif)||null;
  out.notif=!rn?ln||out.notif:!ln?rn:((rn.ts||0)>(ln.ts||0)?rn:ln);
+ const lg=(local&&local.gemini)||null,rg=(remote&&remote.gemini)||null;
+ out.gemini=!rg?lg||out.gemini:!lg?rg:((rg.ts||0)>(lg.ts||0)?rg:lg);
  const lp=(local&&local.plan)||null,rp=(remote&&remote.plan)||null;
  out.plan=!rp?lp||out.plan:!lp?rp:((rp.ts||0)>(lp.ts||0)?rp:lp);
  for(const k of ['simulacroActivo','aleatorioActivo','sesionRapidaActivo']){
@@ -2094,28 +2096,110 @@ function bindBarra(){
   const k=b.dataset.seccion;
   if(k==='inicio')irInicio();else routes[k]()});
 }
-function cuentaScreen(){app.innerHTML='<div class="narrow">'+cuentaHtml()+barraHtml()+notifHtml()+
+function cuentaScreen(){app.innerHTML='<div class="narrow">'+cuentaHtml()+geminiHtml()+barraHtml()+notifHtml()+
  `<div class="card"><h2>Corrección de los test</h2><p>Elige cómo se corrigen tus test. También puedes cambiarlo antes de empezar cada bloque, sesión rápida, examen o simulacro, y se recuerda tu última elección.</p>${correccionHtml()}</div>`+
  `<div class="card"><h2>Respuestas</h2><p>Con el interruptor apagado las respuestas son <b>fijas</b>: las opciones salen en su orden original. Encendido, <b>aleatorias</b>: se mezclan en cada pregunta y las letras cambian de sitio, para que no te aprendas la letra. La respuesta correcta es la misma.</p><div class="favbar">${ordenHtml()}</div></div>`+
- '</div>';bindCuenta();bindBarra();bindNotif();bindOrden(cuentaScreen);bindCorreccion(cuentaScreen)}
+ '</div>';bindCuenta();bindGemini();bindBarra();bindNotif();bindOrden(cuentaScreen);bindCorreccion(cuentaScreen)}
 function cuentaHtml(){
  if(!syncConfigured())return `<div class="card"><h2>Cuenta y sincronización</h2>
  <p>Falta conectar el servidor gratuito (Supabase) para compartir tu progreso entre el iPhone y el Android. Mientras tanto, todo se guarda en este dispositivo como hasta ahora.</p>${wmLine()}${versionLine()}</div>`;
  if(auth)return `<div class="card"><h2>Cuenta y sincronización</h2>
  <p>Sesión iniciada como <b>${esc(auth.user.email||'')}</b>. Tu progreso se sincroniza en tus diferentes dispositivos y cada respuesta se sincroniza al momento; si estudias sin internet queda pendiente y sube sola al volver la conexión. En la cabecera ves si está sincronizando, sincronizado o pendiente.</p>
  <p class="mut" id="syncStatus">${esc(syncStatus)}</p>
- <div class="nav"><button id="accSync">Sincronizar ahora</button><button id="accOut">Cerrar sesión</button></div>${wmLine()}${versionLine()}</div>`;
+ <div class="nav"><button id="accSync">Sincronizar ahora</button><button id="accOut">Cerrar sesión</button></div><p class="mut" id="accMsg"></p><div class="nav"><button id="accGoogleVincular">Vincular mi cuenta de Google</button></div><p class="mut">Vincular une tu cuenta de Google a esta misma cuenta: entrarás con Google o con correo y será el mismo progreso, turnos y ajustes.</p>${wmLine()}${versionLine()}</div>`;
  return `<div class="card"><h2>Cuenta y sincronización</h2>
  <p>🔄 Iniciando sesión, tu progreso se sincroniza en tus diferentes dispositivos: entra con el mismo correo y contraseña en cada uno. Si es tu primera vez, crea la cuenta aquí.</p>
  <p style="margin-top:10px"><input type="email" id="accEmail" placeholder="Tu correo" autocomplete="email" style="width:100%"></p>
  <p style="margin-top:8px"><input type="password" id="accPass" placeholder="Tu contraseña" autocomplete="current-password" style="width:100%"></p>
  <p class="mut" id="accMsg"></p>
- <div class="nav"><button class="primary" id="accIn">Entrar</button><button id="accUp">Crear cuenta</button></div>
+ <div class="nav"><button class="primary" id="accGoogle">Continuar con Google</button></div><div class="nav"><button class="primary" id="accIn">Entrar</button><button id="accUp">Crear cuenta</button></div>
  <p style="margin-top:12px;text-align:center"><button id="accRec" style="background:none;border:none;color:var(--grd);font-weight:700;cursor:pointer;text-decoration:underline">He olvidado mi contraseña</button></p>${wmLine()}${versionLine()}</div>`;
+}
+// ===== Continuar con Google (Supabase Auth) =====
+// Vincular estando dentro: la identidad de Google se une al MISMO usuario
+// (mismo progreso). Entrar con Google sin sesión: Supabase une por correo
+// verificado si coincide; nunca se crea una cuenta vacía que pise nada,
+// porque el progreso local se fusiona al sincronizar.
+const googleRedirect=()=>location.protocol.startsWith('http')?location.origin+location.pathname:'https://cristobalparra2.github.io/test-celador-conductor/app/';
+async function entrarConGoogle(vincular){
+ const msg=$('#accMsg');
+ try{
+  if(vincular&&auth){
+   await ensureToken();
+   const d=await sbFetch('/auth/v1/user/identities/authorize?provider=google&redirect_to='+encodeURIComponent(googleRedirect()),{method:'GET',headers:{'Authorization':'Bearer '+auth.access_token}});
+   if(d&&d.url){location.href=d.url;return}
+   throw new Error('No se pudo iniciar la vinculación con Google.');
+  }
+  location.href=SYNC_CFG.supabaseUrl.replace(/\/$/,'')+'/auth/v1/authorize?provider=google&redirect_to='+encodeURIComponent(googleRedirect());
+ }catch(e){if(msg)msg.textContent='Google aún no está activado en el servidor o no se pudo abrir: '+authErrorEs(e&&e.message)}
+}
+async function procesarOAuth(){
+ try{
+  const h=new URLSearchParams((location.hash||'').replace(/^#/,''));
+  const at=h.get('access_token');if(!at)return false;
+  const rt=h.get('refresh_token'),exp=+h.get('expires_in')||3600;
+  history.replaceState(null,'',location.pathname+location.search);
+  auth={access_token:at,refresh_token:rt,expires_at:Math.floor(Date.now()/1000)+exp,user:{id:null,email:null}};
+  const u=await sbFetch('/auth/v1/user',{method:'GET',headers:{'Authorization':'Bearer '+at}});
+  auth.user={id:u.id,email:u.email};saveAuth();
+  setSyncStatus('Sesión iniciada con Google. Sincronizando…');
+  return true;
+ }catch(e){return false}
+}
+// ===== Aura online con Gemini (gratis, con clave de Cristobal) =====
+// Anti-invención: solo se mandan fragmentos recuperados de su temario,
+// tarjetas y test, con instrucción estricta de contestar solo desde ellos.
+const geminiClave=()=>((S.gemini&&S.gemini.clave)||'').trim();
+function auraContexto(r){
+ const trozos=[];
+ for(const parte of (r.partes||[])){
+  const x=parte.r||parte;
+  for(const f of (x.frags||[]).slice(0,4))trozos.push('[Tema '+f.tema+'. '+String(f.titulo||'').replace(/^Tema \d+\.\s*/,'')+(f.apartado?' · '+f.apartado:'')+'] '+String(f.txt||'').slice(0,1400));
+  for(const t of (x.tarjetas||[]).slice(0,3))trozos.push('[Tarjeta · Tema '+t.t.tema+'] '+t.t.frente+': '+t.t.dorso);
+  for(const q of (x.preguntas||[]).slice(0,3))trozos.push('[Test · Tema '+q.q.tema+'] '+q.q.enunciado+' Respuesta correcta '+q.q.correcta+': '+((q.q.opciones||{})[q.q.correcta]||''));
+ }
+ return trozos.slice(0,10).join('\n\n');
+}
+async function auraGemini(consulta,contexto){
+ const clave=geminiClave();if(!clave||!contexto)throw new Error('sin clave o sin contexto');
+ const prompt='Eres Aura, la ayudante de estudio de un opositor a celador conductor del SAS. Responde en español, claro y breve.\n'+
+ 'REGLA ESTRICTA: contesta ÚNICAMENTE con la información de los fragmentos de su temario que van abajo. No uses tu memoria ni conocimiento externo. Cita el tema y el fragmento tal cual entre comillas cuando afirmes un dato. Si la respuesta no está en los fragmentos, di exactamente: «Eso no está en tu temario» y no añadas datos. Si explicas una pregunta de test, explica por qué la correcta lo es y por qué las demás no, solo desde los fragmentos.\n\nFRAGMENTOS:\n'+contexto+'\n\nPREGUNTA: '+consulta;
+ let ultimoError=null;
+ for(const modelo of ['gemini-3.5-flash-lite','gemini-3.1-flash-lite']){
+  try{
+   const resp=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+modelo+':generateContent',{
+    method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':clave},
+    body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:0.2,maxOutputTokens:900}})});
+   const d=await resp.json().catch(()=>null);
+   if(!resp.ok)throw new Error((d&&d.error&&d.error.message)||('Gemini '+resp.status));
+   const txt=((d.candidates||[])[0]&&d.candidates[0].content&&d.candidates[0].content.parts||[]).map(x=>x.text||'').join('').trim();
+   if(!txt)throw new Error('Gemini devolvió una respuesta vacía');
+   return txt;
+  }catch(e){ultimoError=e;if(!/404|not found|no encontrado/i.test(String(e&&e.message)))throw e}
+ }
+ throw ultimoError||new Error('Gemini no disponible');
+}
+function geminiHtml(){
+ const tiene=!!geminiClave();
+ return `<div class="card"><h2>✨ Aura online gratis (Gemini)</h2>
+ <p>Con internet, Aura puede responderte redactando con Gemini <b>solo desde fragmentos de tu temario</b> (cita el tema y el fragmento; si no está, te lo dice). Sin internet o sin clave, responde la Aura de siempre dentro de la app.</p>
+ <p>La clave es gratis: entra en <b>aistudio.google.com</b> con tu cuenta de Google, pulsa <b>Get API key</b>, crea la clave y pégala aquí. Se guarda en tu cuenta sincronizada, no en el código de la app. En el nivel gratuito, Google puede usar las preguntas para mejorar sus productos.</p>
+ <p style="margin-top:10px"><input type="password" id="geminiClave" placeholder="${tiene?'Clave guardada (pega otra para cambiarla)':'Pega tu clave de Gemini'}" autocomplete="off" style="width:100%"></p>
+ <p class="mut" id="geminiMsg">${tiene?'Clave guardada: Aura online está activa cuando haya internet.':'Sin clave todavía: Aura funciona offline como hasta ahora.'}</p>
+ <div class="nav"><button class="primary" id="geminiGuardar">Guardar clave</button>${tiene?'<button id="geminiQuitar">Quitar clave</button>':''}</div></div>`;
+}
+function bindGemini(){
+ const g=$('#geminiGuardar'),q=$('#geminiQuitar');
+ if(g)g.onclick=()=>{const v=($('#geminiClave').value||'').trim();const m=$('#geminiMsg');
+  if(!v){if(m)m.textContent='Pega primero tu clave de Gemini.';return}
+  S.gemini={clave:v,ts:Date.now()};save();cuentaScreen()};
+ if(q)q.onclick=()=>{S.gemini={clave:'',ts:Date.now()};save();cuentaScreen()};
 }
 function bindCuenta(){
  const i=$('#accIn'),u=$('#accUp'),o=$('#accOut'),s=$('#accSync'),r=$('#accRec');
  if(i)i.onclick=()=>doAuth('in');if(u)u.onclick=()=>doAuth('up');if(r)r.onclick=doRecover;
+ const gg=$('#accGoogle');if(gg)gg.onclick=()=>entrarConGoogle(false);
+ const gv=$('#accGoogleVincular');if(gv)gv.onclick=()=>entrarConGoogle(true);
  if(o)o.onclick=doLogout;if(s)s.onclick=()=>syncNow(true);
 }
 if(typeof window!=='undefined'){
@@ -3755,7 +3839,7 @@ function auraRespuestaHtml(consulta,r){
 function auraScreen(){
  app.innerHTML=`<div class="card qmhero aurahead"><span class="ailab">✨ Respuesta generada con IA</span>
  <h2>✨ Aura</h2>
- <p>Pregúntame lo que quieras, como se lo preguntarías a una persona: entiendo plazos, artículos, cifras, siglas y hasta dos o tres preguntas a la vez, y recuerdo de qué estábamos hablando. Busco en tu temario, tus tarjetas y tus test, aquí dentro y sin internet, y te cito el fragmento tal cual. En las preguntas relacionadas te explico por qué la correcta lo es y por qué las incorrectas no. Si no lo encuentro, te lo digo: no me lo invento.</p>
+ <p>Pregúntame lo que quieras, como se lo preguntarías a una persona: entiendo plazos, artículos, cifras, siglas y hasta dos o tres preguntas a la vez, y recuerdo de qué estábamos hablando. Busco en tu temario, tus tarjetas y tus test y te cito el fragmento tal cual; con internet y tu clave de Gemini te lo redacto, y sin internet respondo igual dentro de la app. En las preguntas relacionadas te explico por qué la correcta lo es y por qué las incorrectas no. Si no lo encuentro, te lo digo: no me lo invento.</p>
  <div class="aurachips">${['¿Qué dice el artículo 43 de la Constitución?','¿Cada cuánto se pasa la ITV de una ambulancia?','¿Qué funciones tiene el celador conductor?','Diferencia entre excedencia voluntaria y forzosa'].map(e=>`<button data-aura-ej="${esc(e)}">${esc(e)}</button>`).join('')}</div></div>
  <div id="auraChat"></div><div class="auraspacer" aria-hidden="true"></div>
  <form id="auraForm" class="auraform"><textarea id="auraIn" rows="1" placeholder="Pregúntale a Aura…" aria-label="Pregunta para Aura"></textarea><button class="primary" id="auraSend" type="submit">Preguntar</button></form>`;
@@ -3777,9 +3861,18 @@ function auraScreen(){
   auraChat.push({de:'aura',html:'<div class="expl auraans"><h3>✨ Aura</h3><p>Buscando en tu temario, tus tarjetas y tus test…</p></div>'});
   pintar();window.scrollTo(0,document.body.scrollHeight);
   const idx=auraChat.length-1;
-  Promise.all([loadTemario(),loadTarjetas().catch(()=>[])]).then(([temas,tarjetas])=>{
+  Promise.all([loadTemario(),loadTarjetas().catch(()=>[])]).then(async([temas,tarjetas])=>{
    const r=auraBuscar(consulta,temas,tarjetas);
-   auraChat[idx]={de:'aura',html:auraRespuestaHtml(consulta,r)};
+   let html=null;
+   if(geminiClave()&&navigator.onLine!==false){
+    try{
+     const txt=await auraGemini(consulta,auraContexto(r));
+     html='<div class="expl auraans"><span class="ailab">✨ Respuesta generada con IA · online</span><h3>✨ Aura</h3>'+
+      txt.split(/\n{2,}/).map(par=>'<p>'+esc(par).replace(/\n/g,'<br>')+'</p>').join('')+
+      '<p class="ainote">Respondido solo desde fragmentos de tu temario, citados arriba. Debajo tienes las fuentes tal cual.</p></div>'+auraRespuestaHtml(consulta,r);
+    }catch(e){html=null}
+   }
+   auraChat[idx]={de:'aura',html:html||auraRespuestaHtml(consulta,r)};
    pintar();
    const els=chat.querySelectorAll('.auramsg');const ult=els[els.length-1];
    if(ult)ult.scrollIntoView({block:'start'});
@@ -4180,6 +4273,6 @@ function conPrev(fn){return()=>{
   if(__D.ex)D.ex=__D.ex;if(__D.der)D.der=__D.der;if(__D.anu)D.anu=__D.anu}
  else{const load=n=>Promise.race([fetch('data/'+n+'.json').then(r=>{if(!r.ok)throw new Error(n+' HTTP '+r.status);return r.json()}),new Promise((_,rej)=>setTimeout(()=>rej(new Error('Tiempo de espera agotado cargando '+n)),15000))]);
  D={banco:await load('preguntas')}}
- const cambioBoot=[migrarRapida(),sembrarTurnos(),sembrarTurnos2026(),recalcularClaves()].some(Boolean);if(cambioBoot)save();stack=[{fn:home,title:'Test Celador Conductor',nav:'inicio'}];render();syncNow();notifAlAbrir();precargarExtra();
+ await procesarOAuth();const cambioBoot=[migrarRapida(),sembrarTurnos(),sembrarTurnos2026(),recalcularClaves()].some(Boolean);if(cambioBoot)save();stack=[{fn:home,title:'Test Celador Conductor',nav:'inicio'}];render();syncNow();notifAlAbrir();precargarExtra();
 }catch(e){app.innerHTML='<div class="card"><h2>Error cargando datos</h2><p>'+esc(e&&e.message||e)+'</p><p>Cierra y vuelve a abrir la app. Si sigue igual, reinstálala.</p></div>'}})();
 </script></body></html>

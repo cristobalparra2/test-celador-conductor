@@ -1011,7 +1011,7 @@ const wmLine=()=>'<p class="mut" style="margin-top:10px">Marca de agua activa \u
 
 let D={}, stack=[];
 let S=JSON.parse(localStorage.getItem('tcc')||'{"ans":{},"prev":{},"exam":{},"sessions":[]}');
-S.pos=S.pos||{};S.recorridos=S.recorridos||{};S.estudio=S.estudio||{};S.finales=S.finales||{};S.rapida=S.rapida||{};S.reint=S.reint||{};S.fav=S.fav||{};S.notas=S.notas||{};S.cards=S.cards||{};S.metaSemanal=S.metaSemanal&&S.metaSemanal.n?S.metaSemanal:{n:250,ts:0};S.respuestasOrden=S.respuestasOrden&&(S.respuestasOrden.modo==='aleatorias'||S.respuestasOrden.modo==='fijas')?S.respuestasOrden:{modo:'fijas',ts:0};S.correccion=S.correccion&&(S.correccion.modo==='final'||S.correccion.modo==='una')?S.correccion:{modo:'una',ts:0};S.notif=S.notif&&typeof S.notif.on==='boolean'&&/^\d{2}:\d{2}$/.test(S.notif.hora||'')?Object.assign({turnoOn:true,turnoHora:'21:00'},S.notif):{on:true,hora:'09:00',turnoOn:true,turnoHora:'21:00',ts:0};S.plan=S.plan&&typeof S.plan==='object'?S.plan:{turnos:{},clases:{1:'ambas',2:'especifico'},horas:3,dias:{},ts:0};S.barra=S.barra&&Array.isArray(S.barra.orden)?S.barra:{orden:['inicio','temas','seguimiento','turnos','aura'],ts:0};
+S.pos=S.pos||{};S.recorridos=S.recorridos||{};S.estudio=S.estudio||{};S.finales=S.finales||{};S.rapida=S.rapida||{};S.suelta=S.suelta||{};S.reint=S.reint||{};S.fav=S.fav||{};S.notas=S.notas||{};S.cards=S.cards||{};S.metaSemanal=S.metaSemanal&&S.metaSemanal.n?S.metaSemanal:{n:250,ts:0};S.respuestasOrden=S.respuestasOrden&&(S.respuestasOrden.modo==='aleatorias'||S.respuestasOrden.modo==='fijas')?S.respuestasOrden:{modo:'fijas',ts:0};S.correccion=S.correccion&&(S.correccion.modo==='final'||S.correccion.modo==='una')?S.correccion:{modo:'una',ts:0};S.notif=S.notif&&typeof S.notif.on==='boolean'&&/^\d{2}:\d{2}$/.test(S.notif.hora||'')?Object.assign({turnoOn:true,turnoHora:'21:00'},S.notif):{on:true,hora:'09:00',turnoOn:true,turnoHora:'21:00',ts:0};S.plan=S.plan&&typeof S.plan==='object'?S.plan:{turnos:{},clases:{1:'ambas',2:'especifico'},horas:3,dias:{},ts:0};S.barra=S.barra&&Array.isArray(S.barra.orden)?S.barra:{orden:['inicio','temas','seguimiento','turnos','aura'],ts:0};
 // Primero siempre en local (síncrono): aunque se cierre la app justo después,
 // la respuesta queda guardada y marcada pendiente hasta que suba.
 const save=()=>{localStorage.setItem('tcc',JSON.stringify(S));if(typeof markDirty==='function')markDirty();if(typeof programarNotifDebounced==='function')programarNotifDebounced()};
@@ -1208,15 +1208,45 @@ const byId=()=>_byId||(_byId=Object.fromEntries(practicables().map(q=>[q.id,q]))
 // las acierta desde el Refuerzo de fallos; entonces salen y el contador
 // baja hasta 0. Estado por pregunta en S.reint, sincronizado con su cuenta.
 const reintPendientes=()=>Object.keys(S.reint||{}).filter(id=>S.reint[id]&&!S.reint[id].del);
-// Sesión rápida (29-12-2026): cuenta como Temas a todos los efectos.
-// Sus respuestas viven en S.ans, así marcan su tema y bloque como
-// empezados y se precargan al entrar en el bloque. Las respuestas de
-// sesiones rápidas anteriores (S.rapida) se migran a S.ans una vez.
+// Independencia de Temas (30-12-2026, Cristobal: «No quiero que se
+// sincronicen. Lo que yo haga en test aleatorios, simulacros o sesión
+// rápida van independiente»): S.ans es SOLO el progreso dentro de cada
+// tema (sus bloques). Aleatorio, simulacro, exámenes finales, sesión
+// rápida y el Refuerzo general de fallos responden en S.suelta, que no
+// marca temas como empezados ni suma respondidas/aciertos en Temas.
+// Fallos pendientes y estadísticas generales sí cuentan ambas vías,
+// sin duplicar: por pregunta manda la respuesta más reciente.
+function ultRespuesta(id){const a=(S.ans||{})[id],b=(S.suelta||{})[id];
+ if(!a)return b||null;if(!b)return a;return (b.ts||0)>=(a.ts||0)?b:a}
 function migrarRapida(){
- let cambio=false;
+ let cambio=false;S.suelta=S.suelta||{};
  for(const id in (S.rapida||{})){const x=S.rapida[id];
-  if(x&&(!S.ans[id]||(x.ts||0)>=(S.ans[id].ts||0))){S.ans[id]=x;cambio=true}}
+  if(x&&(!S.suelta[id]||(x.ts||0)>=(S.suelta[id].ts||0))){S.suelta[id]=x;cambio=true}}
  if(Object.keys(S.rapida||{}).length){S.rapida={};cambio=true}
+ return cambio}
+// Limpieza de lo ya contaminado: un tema sin ninguna evidencia de
+// trabajo dentro de él (ni sesión de bloque, ni bloque recorrido, ni
+// posición guardada de bloque, ni último bloque) pero con respuestas
+// en S.ans solo pudo tocarse por vías sueltas: esas respuestas se
+// mueven a S.suelta (no se borran; su historial de sesiones queda) y
+// el tema vuelve a «sin hacer». Los temas que sí ha trabajado no se
+// tocan, porque ahí no se puede distinguir el origen de cada una.
+function separarSueltas(){
+ if(!D.banco)return false;S.suelta=S.suelta||{};
+ const conTrabajo=new Set();
+ for(const x of (S.sessions||[])){const m=/^Tema (\d+) · Bloque/.exec(x.titulo||'');if(m)conTrabajo.add(+m[1])}
+ for(const k of Object.keys(S.recorridos||{})){const m=/^tema:(\d+):/.exec(k);if(m)conTrabajo.add(+m[1])}
+ for(const k of Object.keys(S.pos||{})){const m=/^tema:(\d+):/.exec(k);if(m)conTrabajo.add(+m[1])}
+ if(S.last&&S.last.tema&&!S.last.prev)conTrabajo.add(S.last.tema);
+ let cambio=false;
+ for(const t of D.banco.temas){
+  if(conTrabajo.has(t.tema))continue;
+  for(const q of t.preguntas){
+   const a=S.ans[q.id];if(!a)continue;
+   if(!S.suelta[q.id]||(a.ts||0)>=(S.suelta[q.id].ts||0))S.suelta[q.id]=a;
+   delete S.ans[q.id];cambio=true;
+  }
+ }
  return cambio}
 // Si una clave del banco se corrige en una actualización, el progreso ya
 // guardado se recalcula con la clave nueva al abrir la app: una respuesta
@@ -1228,12 +1258,16 @@ function recalcularClaves(){
  // Apartada del banco practicable (derogada/fuera de programa): sale de
  // Fallos pendientes aunque la hubiera fallado antes de apartarla.
  for(const id of apartadas)if(S.reint&&S.reint[id]&&!S.reint[id].del){S.reint[id]={ts:Date.now(),del:1};cambio=true}
- for(const id in (S.ans||{})){const a=S.ans[id];if(!a||!(id in claves))continue;
+ for(const almacen of [S.ans||{},S.suelta||{}])for(const id in almacen){const a=almacen[id];if(!a||!(id in claves))continue;
   const ok=a.sel===claves[id];
   if(a.ok!==ok){a.ok=ok;cambio=true;
    if(ok&&S.reint&&S.reint[id]&&!S.reint[id].del)S.reint[id]={ts:Date.now(),del:1}}}
  return cambio}
-function respuestasBanco(){return S.ans||{}}
+function respuestasBanco(){const out={};
+ for(const id in (S.ans||{}))out[id]=S.ans[id];
+ for(const id in (S.suelta||{})){const b=S.suelta[id];
+  if(b&&(!out[id]||(b.ts||0)>=(out[id].ts||0)))out[id]=b}
+ return out}
 function stats(){const ult=respuestasBanco();
  const apartadas=new Set();if(D.banco)for(const t of D.banco.temas)for(const q of t.preguntas)if(q.defectuosa)apartadas.add(q.id);
  const ids=Object.keys(ult).filter(id=>!apartadas.has(id));const a=ids.map(id=>ult[id]);const ok=a.filter(x=>x.ok).length;
@@ -1244,7 +1278,7 @@ function racha(){const dias=new Set(S.sessions.map(x=>x.fecha.split(',')[0]));le
  for(;;){const k=d.toLocaleDateString('es-ES');if(dias.has(k)){n++;d.setDate(d.getDate()-1)}else if(n===0&&k===new Date().toLocaleDateString('es-ES')){d.setDate(d.getDate()-1)}else break}return n}
 function semana(){const hoy=new Date();const lunes=new Date(hoy.getFullYear(),hoy.getMonth(),hoy.getDate()-((hoy.getDay()+6)%7));const fin=new Date(lunes);fin.setDate(fin.getDate()+7);
  let n=0;const vistos=new Set();
- for(const id in (S.ans||{})){const x=S.ans[id];
+ for(const almacen of [S.ans||{},S.suelta||{}])for(const id in almacen){const x=almacen[id];
   if(x&&x.ts>=lunes.getTime()&&x.ts<fin.getTime()&&!vistos.has(id)){vistos.add(id);n++}}
  for(const k of ['prev','exam'])for(const x of Object.values(S[k]||{}))if(x&&x.ts>=lunes.getTime()&&x.ts<fin.getTime())n++;
  return n}
@@ -1291,7 +1325,7 @@ function bloqueEnCurso(){
 // Sesión rápida de hoy (28-12-2026): 10 preguntas nuevas de los temas
 // clave (los de más peso histórico), unos 5 minutos. Si la de hoy está a
 // medias se retoma; al terminarla, la siguiente trae otras 10 nuevas.
-// Cuenta como Temas: responde en S.ans y marca su bloque como empezado.
+// Independiente de Temas: responde en S.suelta y no marca ningún tema.
 function sesionRapida(){
  go(()=>{const hoy=new Date().toLocaleDateString('es-ES');
   const act=S.sesionRapidaActivo;
@@ -1307,10 +1341,10 @@ function empezarSesionRapida(){
  const act=S.sesionRapidaActivo;const m=byId();
  if(act&&!act.terminado&&act.fecha===hoy&&act.ids&&act.ids.length){
   const qs=act.ids.map(id=>m[id]).filter(Boolean);
-  if(qs.length){go(()=>quiz(qs,'Sesión rápida de hoy',S.ans,{sesionRapida:true,posKey:'sesion-rapida',correccion:correccionPref()}),'Sesión rápida de hoy',null);return}}
+  if(qs.length){go(()=>quiz(qs,'Sesión rápida de hoy',S.suelta,{sesionRapida:true,posKey:'sesion-rapida',correccion:correccionPref()}),'Sesión rápida de hoy',null);return}}
  const pesos=pesoHistorico();
  const clave=Object.keys(pesos).sort((a,b)=>pesos[b].peso-pesos[a].peso).slice(0,6).map(Number);
- const nueva=q=>!S.ans[q.id];
+ const nueva=q=>!S.ans[q.id]&&!(S.suelta||{})[q.id];
  let pool=practicables().filter(q=>clave.includes(q.tema)&&nueva(q));
  if(pool.length<10)pool=[...pool,...practicables().filter(q=>!clave.includes(q.tema)&&nueva(q))];
  if(pool.length<10)pool=[...pool,...practicables().filter(q=>!nueva(q))];
@@ -1320,7 +1354,7 @@ function empezarSesionRapida(){
  const qs=pool.map(q=>[azar(),q]).sort((a,b)=>a[0]-b[0]).slice(0,10).map(x=>x[1]);
  S.sesionRapidaActivo={ids:qs.map(q=>q.id),fecha:hoy,terminado:false,ts:Date.now()};
  if(S.pos)delete S.pos['sesion-rapida'];save();
- go(()=>quiz(qs,'Sesión rápida de hoy',S.ans,{sesionRapida:true,posKey:'sesion-rapida',correccion:correccionPref()}),'Sesión rápida de hoy',null);
+ go(()=>quiz(qs,'Sesión rápida de hoy',S.suelta,{sesionRapida:true,posKey:'sesion-rapida',correccion:correccionPref()}),'Sesión rápida de hoy',null);
 }
 function tiraSemana(){
  // Racha de la semana (30-12-2026): día pasado con test = ✓ verde, día
@@ -1330,7 +1364,7 @@ function tiraSemana(){
  // terminadas y marcas de tiempo de sus respuestas, sin inventar días.
  const hoy=new Date();const lunes=new Date(hoy.getFullYear(),hoy.getMonth(),hoy.getDate()-((hoy.getDay()+6)%7));
  const diasConTest=new Set(S.sessions.map(x=>x.fecha.split(',')[0]));
- for(const k of ['ans','prev','exam','rapida'])for(const x of Object.values(S[k]||{}))
+ for(const k of ['ans','prev','exam','rapida','suelta'])for(const x of Object.values(S[k]||{}))
   if(x&&x.ts)diasConTest.add(new Date(x.ts).toLocaleDateString('es-ES'));
  const letras=['L','M','X','J','V','S','D'];
  let html='<div class="semana" aria-label="Días de estudio esta semana: visto bueno verde si hiciste test, equis roja si un día pasado no hiciste ninguno">';
@@ -1827,7 +1861,7 @@ function quiz(items,title,store,opts={}){limpiarOpciones(items);if(opts.seguir){
  // las estadísticas adelanten nada. Al terminar se muestra la corrección
  // completa pregunta a pregunta con la nota.
  const examen=!!opts.examen;
- const esBanco=store===S.ans;
+ const esBanco=store===S.ans||store===S.suelta;
  let modoCorreccion;
  if(examen)modoCorreccion='final';
  else if(opts.correccion)modoCorreccion=opts.correccion;
@@ -2072,8 +2106,8 @@ function markDirty(){
  syncNow();
 }
 function mergeProgress(local,remote){
- const out={ans:{},prev:{},exam:{},rapida:{},sessions:[],last:null,lastTs:0,fav:{},notas:{},cards:{},pos:{},recorridos:{},reint:{},estudio:{},finales:{},simulacroActivo:null,aleatorioActivo:null,sesionRapidaActivo:null,metaSemanal:{n:250,ts:0},respuestasOrden:{modo:'fijas',ts:0},correccion:{modo:'una',ts:0},barra:{orden:['inicio','temas','seguimiento','turnos','aura'],ts:0},notif:{on:true,hora:'09:00',turnoOn:true,turnoHora:'21:00',ts:0},gemini:{clave:'',ts:0},avatar:{id:'',ts:0},plan:{turnos:{},clases:{1:'ambas',2:'especifico'},horas:3,dias:{},ts:0}};
- for(const k of ['ans','prev','exam','rapida']){
+ const out={ans:{},prev:{},exam:{},rapida:{},suelta:{},sessions:[],last:null,lastTs:0,fav:{},notas:{},cards:{},pos:{},recorridos:{},reint:{},estudio:{},finales:{},simulacroActivo:null,aleatorioActivo:null,sesionRapidaActivo:null,metaSemanal:{n:250,ts:0},respuestasOrden:{modo:'fijas',ts:0},correccion:{modo:'una',ts:0},barra:{orden:['inicio','temas','seguimiento','turnos','aura'],ts:0},notif:{on:true,hora:'09:00',turnoOn:true,turnoHora:'21:00',ts:0},gemini:{clave:'',ts:0},avatar:{id:'',ts:0},plan:{turnos:{},clases:{1:'ambas',2:'especifico'},horas:3,dias:{},ts:0}};
+ for(const k of ['ans','prev','exam','rapida','suelta']){
  const a=(local&&local[k])||{},b=(remote&&remote[k])||{};
  for(const id of new Set([...Object.keys(a),...Object.keys(b)])){
   const x=a[id],y=b[id];
@@ -2155,12 +2189,12 @@ function aplicarFusion(remote){
  // el objeto, la siguiente respuesta escribiría en el viejo y se perdería.
  const antes=JSON.stringify(S);
  const merged=mergeProgress(S,remote);
- for(const k of ['ans','prev','exam','rapida','fav','notas','cards','pos','recorridos','reint','estudio','finales']){
+ for(const k of ['ans','prev','exam','rapida','suelta','fav','notas','cards','pos','recorridos','reint','estudio','finales']){
  if(!S[k])S[k]={};
  for(const id of Object.keys(S[k]))if(!(id in merged[k]))delete S[k][id];
  Object.assign(S[k],merged[k]);
  }
- migrarRapida();sembrarTurnos();
+ migrarRapida();separarSueltas();sembrarTurnos();
  S.sessions=merged.sessions;S.last=merged.last;S.lastTs=merged.lastTs;S.metaSemanal=merged.metaSemanal;S.respuestasOrden=merged.respuestasOrden;S.correccion=merged.correccion;S.barra=merged.barra;S.notif=merged.notif;S.gemini=merged.gemini;S.avatar=merged.avatar;S.plan=merged.plan;if(typeof programarNotifDebounced==='function')programarNotifDebounced();S.simulacroActivo=merged.simulacroActivo;S.aleatorioActivo=merged.aleatorioActivo;S.sesionRapidaActivo=merged.sesionRapidaActivo;
  localStorage.setItem('tcc',JSON.stringify(S));
  return JSON.stringify(S)!==antes;
@@ -2819,7 +2853,7 @@ const finalTema=t=>{const disp=(D.banco?D.banco.temas.find(x=>x.tema===t.tema):n
  return{titulo:'Examen final del Tema '+t.tema,temas:[t.tema],n,
  desc:n+' preguntas del banco oficial de este tema'+(t.titulo?': '+t.titulo:'')+'.'}};
 function finalPreguntas(temas,n){
- const prio=q=>!S.ans[q.id]?0:(S.ans[q.id].ok?2:1);
+ const prio=q=>{const u=ultRespuesta(q.id);return !u?0:(u.ok?2:1)};
  const porTema=temas.map(tn=>practicables().filter(q=>q.tema===tn)
   .sort(()=>Math.random()-.5).sort((a,b)=>prio(a)-prio(b)));
  const out=[];let i=0;
@@ -2856,7 +2890,7 @@ function examenFinalScreen(clave,def){
    if(S.pos)delete S.pos['final:'+clave];save();
   }
   const titulo=def.titulo+(modo==='examen'?' · Modo examen':'');
-  go(()=>quiz(qs,titulo,S.ans,{finalKey:clave,fresco:true,examen:modo==='examen',
+  go(()=>quiz(qs,titulo,S.suelta,{finalKey:clave,fresco:true,examen:modo==='examen',
    posKey:'final:'+clave,respuestas:(S.finales[clave]&&S.finales[clave].respuestas)||{},
    t0:(S.finales[clave]&&S.finales[clave].inicio)||Date.now()}),titulo,null);
  };
@@ -2865,14 +2899,14 @@ function examenFinalScreen(clave,def){
  `<button class="card menu" data-modo="normal"><span class="mi">${ic('clock')}</span><span class="mt"><h2>Corregir una a una${hayActivo?' (nuevo)':''}</h2><p>Al responder cada pregunta ves si está bien, la correcta y la explicación.</p></span><span class="chev">›</span></button>
   <button class="card menu" data-modo="examen"><span class="mi">${ic('doc')}</span><span class="mt"><h2>Corregir al final · Modo examen${hayActivo?' (nuevo)':''}</h2><p>Como el examen real: respondes todo sin ver aciertos ni fallos, con blancos y cambio de respuesta, y al entregar ves la corrección completa y tu nota.</p></span><span class="chev">›</span></button>`+
  (f&&f.terminado?(()=>{const qsF=(f.ids||[]).map(id=>m[id]).filter(Boolean);
-   const okF=qsF.filter(q=>S.ans[q.id]?.ok).length;
-   const retryF=qsF.filter(q=>!S.ans[q.id]||!S.ans[q.id].ok);
+   const okF=qsF.filter(q=>ultRespuesta(q.id)?.ok).length;
+   const retryF=qsF.filter(q=>!ultRespuesta(q.id)||!ultRespuesta(q.id).ok);
    const pctF=qsF.length?Math.round(okF/qsF.length*100):0;
    return `<div class="card ${qsF.length&&okF===qsF.length?'done':'casi'}"><div class="cardhead"><h2>Último resultado</h2><span class="estado ${qsF.length&&okF===qsF.length?'done':'casi'}">${qsF.length&&okF===qsF.length?'✓ Dominado · 100 %':'✓ Completado · '+pctF+' %'}</span></div><p><b>${esc(f.nota||'')}</b> · ${okF}/${qsF.length} aciertos ahora${retryF.length?' · '+retryF.length+' fallos y pendientes por reintentar':''}${f.fecha?' · '+segFecha(f.fecha):''}</p><div class="nav">${retryF.length?`<button class="primary" id="retryFinal">↩ Reintentar fallos y pendientes (${retryF.length})</button>`:''}<button id="verFinal">Ver todas (${qsF.length})</button></div></div>`})():'');
- const rf=$('#retryFinal');if(rf)rf.onclick=()=>{const qsF=(f.ids||[]).map(id=>m[id]).filter(Boolean).filter(q=>!S.ans[q.id]||!S.ans[q.id].ok);
-  go(()=>quiz(qsF,def.titulo+' · Fallos y pendientes',S.ans,{refuerzo:true}),def.titulo)};
+ const rf=$('#retryFinal');if(rf)rf.onclick=()=>{const qsF=(f.ids||[]).map(id=>m[id]).filter(Boolean).filter(q=>!ultRespuesta(q.id)||!ultRespuesta(q.id).ok);
+  go(()=>quiz(qsF,def.titulo+' · Fallos y pendientes',S.suelta,{refuerzo:true}),def.titulo)};
  const vf=$('#verFinal');if(vf)vf.onclick=()=>{const qsF=(f.ids||[]).map(id=>m[id]).filter(Boolean);
-  go(()=>quiz(qsF,def.titulo,S.ans,{correccion:correccionPref()}),def.titulo)};
+  go(()=>quiz(qsF,def.titulo,S.suelta,{correccion:correccionPref()}),def.titulo)};
  const sf=$('#seguirFinal');if(sf)sf.onclick=()=>empezar(modoAct,false);
  app.querySelectorAll('[data-modo]').forEach(b=>b.onclick=()=>empezar(b.dataset.modo,true));
 }
@@ -3722,7 +3756,7 @@ function queMirarteScreen(){
  go(()=>bloques(t,S.ans,'Tema '+t.tema),'Tema '+t.tema)});
  app.querySelectorAll('[data-qm-fallos]').forEach(b=>b.onclick=()=>{
  const t=datos.find(x=>x.tema==b.dataset.qmFallos);
- if(t&&t.falladas.length)go(()=>quiz(t.falladas,'Repetir falladas · Tema '+t.tema,S.ans,{refuerzo:true}),'Repetir falladas')});
+ if(t&&t.falladas.length)go(()=>quiz(t.falladas,'Repetir falladas · Tema '+t.tema,S.suelta,{refuerzo:true}),'Repetir falladas')});
  app.querySelectorAll('[data-qm-temario]').forEach(b=>b.onclick=()=>{
  const n=+b.dataset.qmTemario;
  loadTemario().then(temas=>{const t=temas.find(x=>x.tema===n);
@@ -4460,11 +4494,11 @@ const routes={
   const qsAct=act&&!act.terminado&&act.ids?act.ids.map(id=>m[id]).filter(Boolean):[];
   const hayActivo=qsAct.length>=10;
   const modoAct=act&&act.modo==='examen'?'examen':'normal';
-  const respAct=hayActivo?(modoAct==='examen'?Object.keys(act.respuestas||{}).length:qsAct.filter(q=>S.ans[q.id]).length):0;
+  const respAct=hayActivo?(modoAct==='examen'?Object.keys(act.respuestas||{}).length:qsAct.filter(q=>(S.suelta||{})[q.id]).length):0;
   const posAct=S.pos&&S.pos['simulacro']?S.pos['simulacro'].idx+1:null;
   const qsHecho=act&&act.terminado&&act.ids?act.ids.map(id=>m[id]).filter(Boolean):[];
-  const okHecho=qsHecho.filter(q=>S.ans[q.id]?.ok).length;
-  const retryHecho=qsHecho.filter(q=>!S.ans[q.id]||!S.ans[q.id].ok);
+  const okHecho=qsHecho.filter(q=>ultRespuesta(q.id)?.ok).length;
+  const retryHecho=qsHecho.filter(q=>!ultRespuesta(q.id)||!ultRespuesta(q.id).ok);
   const pctHecho=qsHecho.length?Math.round(okHecho/qsHecho.length*100):0;
   const empezar=(modo,nuevo)=>{
    if(nuevo&&hayActivo&&!confirm('Tienes un '+(modoAct==='examen'?'examen':'simulacro')+' a medias. Si empiezas uno nuevo, el anterior se descarta. ¿Seguir?'))return;
@@ -4474,7 +4508,7 @@ const routes={
     S.correccion={modo:modo==='examen'?'final':'una',ts:Date.now()};
     if(S.pos)delete S.pos['simulacro'];save()}
    const titulo=modo==='examen'?'Simulacro · Modo examen':'Simulacro';
-   go(()=>quiz(qs,titulo,S.ans,{simulacro:true,examen:modo==='examen',posKey:'simulacro',
+   go(()=>quiz(qs,titulo,S.suelta,{simulacro:true,examen:modo==='examen',posKey:'simulacro',
     respuestas:(S.simulacroActivo&&S.simulacroActivo.respuestas)||{},
     t0:(S.simulacroActivo&&S.simulacroActivo.inicio)||Date.now()}),titulo)};
   app.innerHTML=`<p class="sub">75 preguntas de todo el banco con temporizador y nota oficial (aciertos − fallos/4). Elige cómo quieres hacerlo:</p>`+
@@ -4483,13 +4517,13 @@ const routes={
   `<button class="card menu" data-modo="normal"><span class="mi">${ic('clock')}</span><span class="mt"><h2>Corregir una a una${hayActivo?' (nuevo)':''}</h2><p>Al responder cada pregunta ves si está bien, la correcta y la explicación.</p></span><span class="chev">›</span></button>
   <button class="card menu" data-modo="examen"><span class="mi">${ic('doc')}</span><span class="mt"><h2>Corregir al final · Modo examen${hayActivo?' (nuevo)':''}</h2><p>Como el examen real: respondes las 75 sin ver aciertos ni fallos, puedes cambiar respuestas o dejarlas en blanco tocando otra vez, y al entregar ves la corrección completa y tu nota.</p></span><span class="chev">›</span></button>`;
   const ss=$('#seguirSim');if(ss)ss.onclick=()=>empezar(modoAct,false);
-  const rs=$('#retrySim');if(rs)rs.onclick=()=>go(()=>quiz(retryHecho,'Simulacro · Fallos y pendientes',S.ans,{refuerzo:true}),'Simulacro');
-  const vs=$('#verSim');if(vs)vs.onclick=()=>go(()=>quiz(qsHecho,'Simulacro',S.ans,{correccion:correccionPref()}),'Simulacro');
+  const rs=$('#retrySim');if(rs)rs.onclick=()=>go(()=>quiz(retryHecho,'Simulacro · Fallos y pendientes',S.suelta,{refuerzo:true}),'Simulacro');
+  const vs=$('#verSim');if(vs)vs.onclick=()=>go(()=>quiz(qsHecho,'Simulacro',S.suelta,{correccion:correccionPref()}),'Simulacro');
   app.querySelectorAll('[data-modo]').forEach(b=>b.onclick=()=>empezar(b.dataset.modo,true));
  },'Simulacro',null),
  fallos:()=>{const m=byId();const f=stats().fails.map(id=>m[id]).filter(Boolean);
   if(!f.length){go(()=>{app.innerHTML='<div class="card"><h2>Sin fallos pendientes 🎉</h2><p>Todas tus últimas respuestas son correctas.</p></div>'},'Refuerzo de fallos',null)}
-  else go(()=>quiz(f,'Repetir falladas',S.ans,{refuerzo:true}),'Refuerzo de fallos',null)},
+  else go(()=>quiz(f,'Repetir falladas',S.suelta,{refuerzo:true}),'Refuerzo de fallos',null)},
  aleatorio:()=>go(()=>{const act=S.aleatorioActivo;const posAle=act&&!act.terminado&&S.pos?S.pos['aleatorio']:null;
   const seguirAle=act&&!act.terminado&&act.ids&&act.ids.length?`<button class="primary" id="seguirAle" style="width:100%;margin-bottom:12px">▶ Seguir test aleatorio a medias${posAle?' · pregunta '+(posAle.idx+1)+' de '+act.ids.length:''}</button>`:'';
   const g=(nom,arr)=>`<details open><summary>${nom}</summary><div class="grid2">`+arr.map(t=>`<label class="chk"><input type="checkbox" value="${t.tema}"> ${esc(t.titulo)}</label>`).join('')+'</div></details>';
@@ -4498,13 +4532,13 @@ const routes={
   <button class="primary" id="start" style="width:100%">Generar test</button>`;
   bindCorreccion(()=>render());
   const sa=$('#seguirAle');if(sa)sa.onclick=()=>{const m=byId();const qs=S.aleatorioActivo.ids.map(id=>m[id]).filter(Boolean);
-   go(()=>quiz(qs,'Test aleatorio · Temas '+(S.aleatorioActivo.temas||[]).join(', '),S.ans,{aleatorio:true,posKey:'aleatorio'}),'Test aleatorio')};
+   go(()=>quiz(qs,'Test aleatorio · Temas '+(S.aleatorioActivo.temas||[]).join(', '),S.suelta,{aleatorio:true,posKey:'aleatorio'}),'Test aleatorio')};
   $('#start').onclick=()=>{const sel=[...app.querySelectorAll('input:checked')].map(x=>+x.value);
    if(!sel.length){alert('Elige al menos un tema');return}
    const qs=practicables().filter(q=>sel.includes(q.tema)).sort(()=>Math.random()-.5).slice(0,+$('#n').value);
    S.aleatorioActivo={ids:qs.map(q=>q.id),temas:sel,terminado:false,ts:Date.now()};
    if(S.pos)delete S.pos['aleatorio'];save();
-   go(()=>quiz(qs,'Test aleatorio · Temas '+sel.join(', '),S.ans,{aleatorio:true,posKey:'aleatorio',correccion:correccionPref()}),'Test aleatorio')}},'Test aleatorio a medida',null),
+   go(()=>quiz(qs,'Test aleatorio · Temas '+sel.join(', '),S.suelta,{aleatorio:true,posKey:'aleatorio',correccion:correccionPref()}),'Test aleatorio')}},'Test aleatorio a medida',null),
  estadisticas:()=>go(estadisticasScreen,'Estadísticas y calculadora OPE',null),
  quemirarte:()=>go(conExtra(queMirarteScreen),'Qué mirarte',null),
  favoritos:()=>go(conExtra(favoritosScreen),'Favoritos y notas',null),
@@ -4593,7 +4627,7 @@ function conPrev(fn){return()=>{
   if(__D.ex)D.ex=__D.ex;if(__D.der)D.der=__D.der;if(__D.anu)D.anu=__D.anu}
  else{const load=n=>Promise.race([fetch('data/'+n+'.json').then(r=>{if(!r.ok)throw new Error(n+' HTTP '+r.status);return r.json()}),new Promise((_,rej)=>setTimeout(()=>rej(new Error('Tiempo de espera agotado cargando '+n)),15000))]);
  D={banco:await load('preguntas')}}
- await procesarOAuth();const cambioBoot=[migrarRapida(),sembrarTurnos(),sembrarTurnos2026(),recalcularClaves()].some(Boolean);if(cambioBoot)save();stack=[{fn:home,title:'Test Celador Conductor',nav:'inicio'}];render();
+ await procesarOAuth();const cambioBoot=[migrarRapida(),separarSueltas(),sembrarTurnos(),sembrarTurnos2026(),recalcularClaves()].some(Boolean);if(cambioBoot)save();stack=[{fn:home,title:'Test Celador Conductor',nav:'inicio'}];render();
  if(auth&&syncConfigured()){(async()=>{try{await ensureToken();const u0=await sbFetch('/auth/v1/user',{method:'GET'});const n0=nombreDeMeta(u0);if(n0&&auth.user&&auth.user.nombre!==n0){auth.user.nombre=n0;saveAuth()}}catch(e){if(!/failed to fetch|network|load failed/i.test(String(e&&e.message))){auth=null;saveAuth();render()}}})()}
  syncNow();notifAlAbrir();precargarExtra();
 }catch(e){app.innerHTML='<div class="card"><h2>Error cargando datos</h2><p>'+esc(e&&e.message||e)+'</p><p>Cierra y vuelve a abrir la app. Si sigue igual, reinstálala.</p></div>'}})();

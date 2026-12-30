@@ -517,6 +517,7 @@ body.dark .notabar .marca82 span{color:#ffcf6b}
 .semana .dia{flex:1;text-align:center}
 .semana .dia i{display:flex;align-items:center;justify-content:center;width:34px;height:34px;margin:0 auto 4px;border-radius:50%;background:var(--gr2);color:var(--mut);font-style:normal;font-weight:900;font-size:14px;border:1px solid var(--bd)}
 .semana .dia.hecho i{background:linear-gradient(180deg,#0fa35c,#077a41);color:#fff;border-color:transparent}
+.semana .dia.fallo i{background:linear-gradient(180deg,#d93a2e,#b01e14);color:#fff;border-color:transparent}
 .semana .dia.hoy i{box-shadow:0 0 0 2px var(--card),0 0 0 4.5px #e3a008}
 .semana .dia span{font-size:11.5px;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
 .bottom{width:min(720px,calc(100% - 20px));bottom:calc(8px + env(safe-area-inset-bottom,0px));border:1px solid var(--bd);border-radius:24px;padding:5px 6px;box-shadow:0 12px 32px rgba(11,61,46,.20)}
@@ -1049,14 +1050,23 @@ function empezarSesionRapida(){
  go(()=>quiz(qs,'Sesión rápida de hoy',S.ans,{sesionRapida:true,posKey:'sesion-rapida',correccion:correccionPref()}),'Sesión rápida de hoy',null);
 }
 function tiraSemana(){
+ // Racha de la semana (30-12-2026): día pasado con test = ✓ verde, día
+ // pasado sin ningún test = ✗ roja, hoy sin test aún = círculo con la
+ // fecha y anillo de «hoy», sin X hasta que acabe el día. Días futuros:
+ // solo la fecha. Sale de su historial real sincronizado: sesiones
+ // terminadas y marcas de tiempo de sus respuestas, sin inventar días.
  const hoy=new Date();const lunes=new Date(hoy.getFullYear(),hoy.getMonth(),hoy.getDate()-((hoy.getDay()+6)%7));
- const diasSesion=new Set(S.sessions.map(x=>x.fecha.split(',')[0]));
+ const diasConTest=new Set(S.sessions.map(x=>x.fecha.split(',')[0]));
+ for(const k of ['ans','prev','exam','rapida'])for(const x of Object.values(S[k]||{}))
+  if(x&&x.ts)diasConTest.add(new Date(x.ts).toLocaleDateString('es-ES'));
  const letras=['L','M','X','J','V','S','D'];
- let html='<div class="semana" aria-label="Días de estudio esta semana">';
+ let html='<div class="semana" aria-label="Días de estudio esta semana: visto bueno verde si hiciste test, equis roja si un día pasado no hiciste ninguno">';
  for(let i=0;i<7;i++){const d=new Date(lunes);d.setDate(d.getDate()+i);
-  const hecho=diasSesion.has(d.toLocaleDateString('es-ES'));
+  const hecho=diasConTest.has(d.toLocaleDateString('es-ES'));
   const esHoy=d.toDateString()===hoy.toDateString();
-  html+=`<div class="dia${hecho?' hecho':''}${esHoy?' hoy':''}"><i>${hecho?'✓':d.getDate()}</i><span>${letras[i]}</span></div>`}
+  const pasado=d<new Date(hoy.getFullYear(),hoy.getMonth(),hoy.getDate());
+  const fallo=pasado&&!hecho;
+  html+=`<div class="dia${hecho?' hecho':''}${fallo?' fallo':''}${esHoy?' hoy':''}" title="${d.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'})}${hecho?': hiciste test':fallo?': sin test':esHoy?': hoy, aún sin test':''}"><i>${hecho?'✓':fallo?'✗':d.getDate()}</i><span>${letras[i]}</span></div>`}
  return html+'</div>';
 }
 function home(){

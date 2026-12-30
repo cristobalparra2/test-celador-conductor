@@ -770,6 +770,9 @@ header{background:color-mix(in srgb,var(--bg) 90%,transparent);-webkit-backdrop-
 .bottom{background:linear-gradient(180deg,color-mix(in srgb,#fff 34%,transparent),color-mix(in srgb,var(--card) 58%,transparent));-webkit-backdrop-filter:blur(22px) saturate(1.8);backdrop-filter:blur(22px) saturate(1.8);border:1px solid color-mix(in srgb,#fff 55%,transparent);box-shadow:0 14px 38px rgba(11,61,46,.22),inset 0 1px 0 rgba(255,255,255,.65),inset 0 -1px 0 rgba(255,255,255,.18);transition:transform .32s cubic-bezier(.32,.72,.24,1),opacity .25s ease}
 body.dark .bottom{background:linear-gradient(180deg,color-mix(in srgb,#fff 14%,transparent),color-mix(in srgb,var(--card) 62%,transparent));border-color:color-mix(in srgb,#fff 22%,transparent);box-shadow:0 14px 38px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.22)}
 .bottom.oculta{transform:translate(-50%,calc(100% + 28px));opacity:0;pointer-events:none}
+header{transition:transform .32s cubic-bezier(.32,.72,.24,1),opacity .25s ease}
+header.oculta{transform:translateY(calc(-100% - 12px));opacity:0;pointer-events:none}
+@media (prefers-reduced-motion:reduce){header{transition:none}}
 @media (prefers-reduced-motion:reduce){.bottom{transition:none}}
 /* Liquid Glass extendido (30-12-2026): cabecera, iconos, pastilla de
    sincronizacion, interruptores, fila de navegacion de la pregunta y
@@ -970,7 +973,7 @@ function wmInvisible(){let bits='';for(const c of wmCode())bits+=parseInt(c,16).
  return '\u2060'+bits.split('').map(b=>b==='1'?'\u200c':'\u200b').join('')+'\u2060'}
 const wmText=t=>esc(t)+wmInvisible();
 const wmAttr=q=>' data-wm="'+wmCode()+'"'+(q&&q.id?' data-wmq="'+esc(q.id)+'"':'');
-const APP_VERSION='2.5';
+const APP_VERSION='2.6';
 const PRIVACIDAD_URL='https://cristobalparra2.github.io/test-celador-conductor/www/privacidad.html';
 const privacidadLine=()=>'<p class="mut" style="margin-top:8px"><a href="'+PRIVACIDAD_URL+'" target="_blank" rel="noopener">Política de privacidad, términos y aviso legal</a> · App gratuita.</p>';
 const versionLine=()=>'<p class="mut" style="margin-top:4px">Versi\u00f3n de la app: <b>'+APP_VERSION+'</b></p>';
@@ -1006,12 +1009,14 @@ function bindCorreccion(redraw){app.querySelectorAll('[data-correccion-switch]')
  const modo=c.checked?'final':'una';if(modo===correccionPref())return;
  S.correccion={modo,ts:Date.now()};save();if(redraw)redraw()})}
 if(localStorage.getItem('tcc-dark')==='1')document.body.classList.add('dark');
-// Barra inferior Liquid Glass que se esconde al desplazar hacia abajo y
-// reaparece al desplazar hacia arriba, como en las apps normales. Arriba
-// del todo y en pantallas sin scroll (la pregunta) siempre visible.
-(function(){const barra=document.getElementById('bottom');if(!barra)return;
+// Barras superior e inferior Liquid Glass que se esconden al desplazar
+// hacia abajo y reaparecen al desplazar hacia arriba, como en las apps
+// normales. Arriba del todo y en pantallas sin scroll (la pregunta)
+// siempre visibles, para no tapar contenido ni perder los controles.
+(function(){const barra=document.getElementById('bottom');const cab=document.querySelector('header');if(!barra&&!cab)return;
  let ultimoY=window.scrollY||0,pendiente=false;
- const mostrar=()=>barra.classList.remove('oculta');
+ const mostrar=()=>{if(barra)barra.classList.remove('oculta');if(cab)cab.classList.remove('oculta')};
+ const esconder=()=>{if(barra)barra.classList.add('oculta');if(cab)cab.classList.add('oculta')};
  window.__barraMostrar=mostrar;
  window.addEventListener('scroll',()=>{
   if(pendiente)return;pendiente=true;
@@ -1019,7 +1024,7 @@ if(localStorage.getItem('tcc-dark')==='1')document.body.classList.add('dark');
    const y=Math.max(0,window.scrollY||0);
    const sinScroll=document.documentElement.scrollHeight<=window.innerHeight+8;
    if(sinScroll||y<80)mostrar();
-   else if(y-ultimoY>6&&y>120)barra.classList.add('oculta');
+   else if(y-ultimoY>6&&y>120)esconder();
    else if(ultimoY-y>6)mostrar();
    ultimoY=y;
   });

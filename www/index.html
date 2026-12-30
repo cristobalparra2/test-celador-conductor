@@ -1021,8 +1021,23 @@ html{scroll-padding-top:calc(var(--sat) + 84px)}
 .auraform.escribiendo{transform:translateX(-50%);opacity:1;pointer-events:auto}
 .auraspacer{height:calc(132px + var(--barraInferiorH))}
 @media (prefers-reduced-motion:reduce){.auraform{transition:none}}
+
+/* ===== Punto verde 2.11 (Cristobal, captura iPhone: «El punto verde
+   ahí en el medio no me gusta») =====
+   Causa: el margin-left:auto estaba en #dark, así que el punto se
+   quedaba tras «Celador Conductor» y solo modo oscuro/perfil iban a
+   la derecha. Ahora punto, modo oscuro y perfil van en un grupo a
+   la derecha, en ese orden, y el punto sin caja grande: solo el
+   punto discreto (verde sincronizado, parpadeante sincronizando,
+   ámbar pendiente), con el texto en el título accesible. */
+.headright{margin-left:auto;display:flex;align-items:center;gap:5px;flex:0 0 auto}
+@media (min-width:600px){.headright{gap:8px}}
+.headright #dark{margin-left:0}
+.syncbadge.on{width:18px;height:36px;padding:0;background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:0}
+body.dark .syncbadge.on{background:none;border:0;box-shadow:none}
+.syncbadge .sdot{width:10px;height:10px}
 </style></head><body>
-<header><img id="logo" src="logo.png" alt="Inicio" width="54" height="54" decoding="async" role="button" tabindex="0" aria-label="Ir a la pantalla principal" title="Inicio"><span class="brand" aria-label="Celador Conductor">Celador<br>Conductor</span><button id="back" style="display:none" aria-label="Atrás">← Atrás</button><h1 id="ttl">Test Celador Conductor</h1><span id="syncBadge" class="syncbadge" role="status" aria-live="polite"><span class="sdot"></span><span class="stxt"></span></span><button class="icobtn" id="dark" aria-label="Modo oscuro"></button><button class="icobtn" id="profile" aria-label="Cuenta e inicio de sesión"></button></header>
+<header><img id="logo" src="logo.png" alt="Inicio" width="54" height="54" decoding="async" role="button" tabindex="0" aria-label="Ir a la pantalla principal" title="Inicio"><span class="brand" aria-label="Celador Conductor">Celador<br>Conductor</span><button id="back" style="display:none" aria-label="Atrás">← Atrás</button><h1 id="ttl">Test Celador Conductor</h1><span class="headright"><span id="syncBadge" class="syncbadge" role="status" aria-live="polite"><span class="sdot"></span><span class="stxt"></span></span><button class="icobtn" id="dark" aria-label="Modo oscuro"></button><button class="icobtn" id="profile" aria-label="Cuenta e inicio de sesión"></button></span></header>
 <main id="app">Cargando preguntas…</main><nav class="bottom" id="bottom"></nav>
 <script src="data/preguntas.js"></script><script src="sync-config.js"></script>
 <script>
@@ -1049,7 +1064,7 @@ function wmInvisible(){let bits='';for(const c of wmCode())bits+=parseInt(c,16).
  return '\u2060'+bits.split('').map(b=>b==='1'?'\u200c':'\u200b').join('')+'\u2060'}
 const wmText=t=>esc(t)+wmInvisible();
 const wmAttr=q=>' data-wm="'+wmCode()+'"'+(q&&q.id?' data-wmq="'+esc(q.id)+'"':'');
-const APP_VERSION='2.10';
+const APP_VERSION='2.11';
 const PRIVACIDAD_URL='https://cristobalparra2.github.io/test-celador-conductor/www/privacidad.html';
 const privacidadLine=()=>'<p class="mut" style="margin-top:8px"><a href="'+PRIVACIDAD_URL+'" target="_blank" rel="noopener">Política de privacidad, términos y aviso legal</a> · App gratuita.</p>';
 const versionLine=()=>'<p class="mut" style="margin-top:4px">Versi\u00f3n de la app: <b>'+APP_VERSION+'</b></p>';

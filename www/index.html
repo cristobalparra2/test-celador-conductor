@@ -1076,7 +1076,7 @@ function wmInvisible(){let bits='';for(const c of wmCode())bits+=parseInt(c,16).
  return '\u2060'+bits.split('').map(b=>b==='1'?'\u200c':'\u200b').join('')+'\u2060'}
 const wmText=t=>esc(t)+wmInvisible();
 const wmAttr=q=>' data-wm="'+wmCode()+'"'+(q&&q.id?' data-wmq="'+esc(q.id)+'"':'');
-const APP_VERSION='2.15';
+const APP_VERSION='2.16';
 const PRIVACIDAD_URL='https://cristobalparra2.github.io/test-celador-conductor/www/privacidad.html';
 const privacidadLine=()=>'<p class="mut" style="margin-top:8px"><a href="'+PRIVACIDAD_URL+'" target="_blank" rel="noopener">Política de privacidad, términos y aviso legal</a> · App gratuita.</p>';
 const versionLine=()=>'<p class="mut" style="margin-top:4px">Versi\u00f3n de la app: <b>'+APP_VERSION+'</b></p>';
@@ -2869,16 +2869,11 @@ function temarioList(){
  loadTemario().then(temas=>{
  const grupo=(nom,arr)=>`<details open><summary>${nom}</summary><div class="grid2">`+arr.map(t=>
   {const h=t.apartados.filter(a=>segHecho(a.id)).length;return `<button class="row" data-tem="${t.tema}"><span><b>Tema ${t.tema}. ${esc(t.titulo)}</b><br><span class="mut">${t.apartados.length} apartados${h?' · ✓ '+h+' estudiados':''}</span></span><span class="pill ${h===t.apartados.length?'done':h?'doing':''}">${h}/${t.apartados.length}</span></button>`}).join('')+'</div></details>';
- const tomos=[[1,'Temario común',1,10],[2,'Específico',11,20],[3,'Específico',21,29]];
- const tomoCard=([n,nom,a,b])=>{const arr=temas.filter(t=>t.tema>=a&&t.tema<=b);const tot=arr.reduce((x,t)=>x+t.apartados.length,0);const h=arr.reduce((x,t)=>x+t.apartados.filter(ap=>segHecho(ap.id)).length,0);return `<button class="row" data-tomo="${n}"><span><b>📚 Tomo ${n} entero · ${nom}</b><br><span class="mut">Temas ${a}-${b} seguidos, para leerlo de corrido · ${tot} apartados${h?' · ✓ '+h+' estudiados':''}</span></span><span class="pill ${h===tot?'done':h?'doing':''}">${h}/${tot}</span></button>`};
  app.innerHTML='<div class="tabs tematabs"><button id="aTest" aria-pressed="false">Test</button><button class="on" aria-pressed="true">Temario</button></div>'+`<input type="search" id="tq" placeholder="Buscar en los 29 temas del temario…"><div id="tres"></div>`+
-  '<h3 class="grupotit">Los 3 tomos enteros</h3><div class="grid2">'+tomos.map(tomoCard).join('')+'</div>'+
-  librosHtml(temas)+
-  '<h3 class="grupotit">Los 29 temas por separado</h3>'+
-  grupo('📚 Tomo 1 · Temario común (temas 1-10)',temas.filter(t=>t.tema<=10))+grupo('📚 Tomo 2 · Específico (temas 11-20)',temas.filter(t=>t.tema>=11&&t.tema<=20))+grupo('📚 Tomo 3 · Específico (temas 21-29)',temas.filter(t=>t.tema>=21));
+  '<h3 class="grupotit">Los 29 temas por separado, dentro de la app</h3><p class="mut">Tema por tema, con su contenido completo aquí mismo y sin conexión.</p>'+
+  grupo('Parte común (temas 1-10)',temas.filter(t=>t.tema<=10))+grupo('Parte específica (temas 11-20)',temas.filter(t=>t.tema>=11&&t.tema<=20))+grupo('Parte específica (temas 21-29)',temas.filter(t=>t.tema>=21));
  const at=$('#aTest');if(at)at.onclick=()=>routes.temas();
  const abrir=(t,q)=>go(()=>lector(t,q),'Tema '+t.tema+' · Temario');
- app.querySelectorAll('[data-tomo]').forEach(btn=>btn.onclick=()=>{const [n,nom,a,b]=tomos.find(x=>x[0]==btn.dataset.tomo);go(()=>lectorTomo(n,nom,temas.filter(t=>t.tema>=a&&t.tema<=b)),'Tomo '+n+' · Temario')});
  app.querySelectorAll('[data-tem]').forEach(b=>b.onclick=()=>abrir(temas.find(t=>t.tema==b.dataset.tem)));
  const inp=$('#tq'),res=$('#tres');
  let tTimer=null;
@@ -2894,41 +2889,9 @@ function temarioList(){
  }).catch(e=>{app.innerHTML='<div class="card"><h2>Error cargando el temario</h2><p>'+esc(e&&e.message||e)+'</p></div>'});
 }
 
-// Libros completos: viven en el Drive privado de Cristobal (195 MB en
-// total, no caben en la app ni deben publicarse); se abren al tocarlos
-// con su cuenta. Tomo 3 va en dos archivos. Cada tema oficial enlaza a
-// su libro indicando la pagina del PDF donde empieza.
-const LIBROS=[
- {n:'Tomo 1 entero · Temario común',sub:'Temas 1-10 · libro completo',url:'https://drive.google.com/file/d/1DCitLDzuKlBkGfpjQdgISU7xUBYLKais/view?usp=drivesdk'},
- {n:'Tomo 2 entero · Específico',sub:'Temas 11-20 · libro completo',url:'https://drive.google.com/file/d/1vJfk9ndas9c6UOMPA4g7t3SqoM9boyXF/view?usp=drivesdk'},
- {n:'Tomo 3 entero · Específico (1ª parte)',sub:'Temas 21-24 · libro completo',url:'https://drive.google.com/file/d/1lUtWu-L3cfE-6FaFjpXe6aiUkfO8rCM2/view?usp=drivesdk'},
- {n:'Tomo 3 entero · Específico (2ª parte)',sub:'Temas 25-29 · libro completo',url:'https://drive.google.com/file/d/14t4AWmzTANSfVHp99Z9erWFs6dGVb6eI/view?usp=drivesdk'}];
-const TEMA_LIBRO={1:[0,4],2:[0,90],3:[0,146],4:[0,224],5:[0,340],6:[0,430],7:[0,486],8:[0,514],9:[0,576],10:[0,618],11:[1,2],12:[1,14],13:[1,172],14:[1,204],15:[1,264],16:[1,310],17:[1,332],18:[1,354],19:[1,372],20:[1,400],21:[2,2],22:[2,176],23:[2,216],24:[2,294],25:[3,2],26:[3,154],27:[3,254],28:[3,300],29:[3,412]};
-function librosHtml(temas){
- return '<h3 class="grupotit">Libros completos</h3><p class="mut">Se abren desde tu Drive privado al tocarlos, sin engordar la app. Necesitas internet y tu cuenta.</p><div class="grid2">'+
-  LIBROS.map(l=>`<a class="row" href="${l.url}" target="_blank" rel="noopener"><span><b>📕 ${l.n}</b><br><span class="mut">${l.sub}</span></span><span class="pill">Abrir</span></a>`).join('')+'</div>'+
-  '<details><summary>Los 29 temas oficiales por separado, en su libro</summary><div class="grid2">'+
-  temas.map(t=>{const [li,pg]=TEMA_LIBRO[t.tema];return `<a class="row" href="${LIBROS[li].url}" target="_blank" rel="noopener"><span><b>Tema ${t.tema}. ${esc(t.titulo)}</b><br><span class="mut">Empieza en la página ${pg} del PDF de su tomo</span></span><span class="pill">Abrir</span></a>`}).join('')+'</div></details>';
-}
-function lectorTomo(n,nom,arr){
- let fs=+localStorage.getItem('tcc-font')||17;
- app.innerHTML=`<div class="fontbar"><span class="mut">Tomo ${n} entero · ${nom} · temas ${arr[0].tema}-${arr[arr.length-1].tema}</span>
- <button id="fmenos" aria-label="Letra más pequeña">A−</button><button id="fmas" aria-label="Letra más grande">A+</button></div>
- <details><summary>Índice del tomo (${arr.length} temas)</summary><div class="indice">`+
- arr.map(t=>`<button data-tomo-tema="${t.tema}">Tema ${t.tema}. ${esc(t.titulo)}</button>`).join('')+
- `</div></details><article class="lector" id="lec" style="font-size:${fs}px">`+
- arr.map(t=>`<section id="tomo-tema-${t.tema}"><h2>Tema ${t.tema}. ${esc(t.titulo)}</h2>${t.html}</section>`).join('<hr>')+
- `</article><div class="nav"><button id="alIndice">Volver a los tomos y temas</button></div>`;
- const lec=$('#lec');
- const setFs=v=>{fs=Math.min(24,Math.max(14,v));lec.style.fontSize=fs+'px';localStorage.setItem('tcc-font',fs)};
- $('#fmenos').onclick=()=>setFs(fs-1);$('#fmas').onclick=()=>setFs(fs+1);
- arr.forEach(t=>{const sec=document.getElementById('tomo-tema-'+t.tema);if(sec)inyectarBotonesApartados(t,sec)});
- app.querySelectorAll('[data-tomo-tema]').forEach(b=>b.onclick=()=>{const el=document.getElementById('tomo-tema-'+b.dataset.tomoTema);if(el)el.scrollIntoView({behavior:'smooth'})});
- $('#alIndice').onclick=()=>routes.temario();
-}
 function lector(t,busca){
  let fs=+localStorage.getItem('tcc-font')||17;
- app.innerHTML=`<div class="fontbar"><span class="mut">Tema ${t.tema} · resumen completo</span>
+ app.innerHTML=`<div class="fontbar"><span class="mut">Tema ${t.tema}</span>
  <button id="fmenos" aria-label="Letra más pequeña">A−</button><button id="fmas" aria-label="Letra más grande">A+</button></div>
  <div class="audiobar"><button class="primary" id="auPlay">${ic('vol')}Escuchar tema</button>
  <button id="auPause" disabled>${ic('pause')}Pausa</button><button id="auStop" disabled>${ic('stop')}Parar</button>
@@ -4720,7 +4683,7 @@ const routes={
  temas:()=>goRoot(()=>{temaList('banco',S.ans,t=>go(()=>bloques(t,S.ans,'Tema '+t.tema),'Tema '+t.tema));
   app.insertAdjacentHTML('afterbegin','<div class="tabs tematabs"><button class="on" aria-pressed="true">Test</button><button id="aTemario" aria-pressed="false">Temario</button></div><button class="card turnocard" id="aExamenes" style="margin:0 0 14px">'+ic('doc')+'<span>Exámenes oficiales por año<small>13 exámenes completos, 1.648 preguntas · toca para abrirlos</small></span><span class="chev">›</span></button>');
   $('#aTemario').onclick=()=>routes.temario();$('#aExamenes').onclick=()=>routes.examenes()},'Test por temas','temas'),
- temario:()=>goRoot(temarioList,'Temario por tomos','temario'),
+ temario:()=>goRoot(temarioList,'Temario por temas','temario'),
  previsibles:()=>go(conPrev(()=>{app.innerHTML='<div class="panel warn"><b>Preguntas inventadas</b> al estilo de las oficiales, mirando lo que ha caído en las convocatorias. No son oficiales.</div><div id="pl"></div>';
   const keep=app.innerHTML;temaList('prev',S.prev,t=>go(()=>bloques(t,S.prev,'Previsibles · Tema '+t.tema),'Previsibles · Tema '+t.tema));app.insertAdjacentHTML('afterbegin',keep.split('<div id="pl">')[0])}),'Preguntas previsibles',null),
  examenes:()=>goRoot(conExtra(()=>{app.innerHTML=correccionHtml()+'<div class="examgrid">'+D.ex.examenes.map((e,i)=>{

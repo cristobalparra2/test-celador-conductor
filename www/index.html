@@ -817,13 +817,12 @@ body.dark .bottom button{color:var(--mut)}
 /* Burbuja seleccionada deslizante estilo YouTube (30-12-2026): la pastilla
    verde de cristal se desliza entre pestañas y el cristal de la barra se
    tiñe con el contenido que pasa por debajo (blur + saturación). */
-.bottom{isolation:isolate}
+.bottom{isolation:isolate;touch-action:none;-webkit-user-select:none;user-select:none}
 .bottom .burbuja{position:absolute;left:0;top:5px;height:50px;width:0;border-radius:18px;z-index:0;pointer-events:none;
  background:linear-gradient(180deg,color-mix(in srgb,#12b364 86%,transparent),color-mix(in srgb,#077a41 88%,transparent));
- -webkit-backdrop-filter:blur(14px) saturate(1.9);backdrop-filter:blur(14px) saturate(1.9);
  border:1px solid color-mix(in srgb,#fff 45%,transparent);
  box-shadow:0 6px 18px rgba(7,122,65,.38),inset 0 1px 0 rgba(255,255,255,.55),inset 0 -8px 14px rgba(0,60,35,.18);
- transition:transform .48s cubic-bezier(.3,1.22,.36,1),width .48s cubic-bezier(.3,1.22,.36,1)}
+ transition:transform .34s cubic-bezier(.3,1.15,.36,1);will-change:transform;transform:translate3d(0,0,0)}
 .bottom .burbuja.sinanim{transition:none}
 .bottom button{position:relative;z-index:1;background:none;transition:color .25s ease .1s}
 .bottom button.on{background:none;box-shadow:none;color:#fff}
@@ -1077,7 +1076,7 @@ function wmInvisible(){let bits='';for(const c of wmCode())bits+=parseInt(c,16).
  return '\u2060'+bits.split('').map(b=>b==='1'?'\u200c':'\u200b').join('')+'\u2060'}
 const wmText=t=>esc(t)+wmInvisible();
 const wmAttr=q=>' data-wm="'+wmCode()+'"'+(q&&q.id?' data-wmq="'+esc(q.id)+'"':'');
-const APP_VERSION='2.14';
+const APP_VERSION='2.15';
 const PRIVACIDAD_URL='https://cristobalparra2.github.io/test-celador-conductor/www/privacidad.html';
 const privacidadLine=()=>'<p class="mut" style="margin-top:8px"><a href="'+PRIVACIDAD_URL+'" target="_blank" rel="noopener">Política de privacidad, términos y aviso legal</a> · App gratuita.</p>';
 const versionLine=()=>'<p class="mut" style="margin-top:4px">Versi\u00f3n de la app: <b>'+APP_VERSION+'</b></p>';
@@ -1194,31 +1193,40 @@ function bottomNav(activa){const nav=$('#bottom');
   nav.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{if(nav._arrastrado)return;const k=b.dataset.nav;if(k==='inicio')irInicio();else routes[k]()});
   // La gota sigue el dedo (30-12-2026): deslizar sobre la barra mueve y
   // estira la burbuja; al soltar se queda en esa pestaña y la abre.
-  if(!nav._gota){nav._gota=1;let x0=0,arrastrando=false,ultX=0;
+  if(!nav._gota){nav._gota=1;let x0=0,arrastrando=false,ultX=0,raf=0,pendX=null,geo=null,actual=null;
    const burbuja=()=>nav.querySelector('.burbuja');
    const botones=()=>[...nav.querySelectorAll('[data-nav]')];
-   const masCercano=x=>{const r=nav.getBoundingClientRect();let mejor=null,dist=1e9;
-    botones().forEach(b=>{const c=r.left+b.offsetLeft+b.offsetWidth/2;const d=Math.abs(c-x);if(d<dist){dist=d;mejor=b}});return mejor};
-   nav.addEventListener('pointerdown',e=>{x0=ultX=e.clientX;arrastrando=false});
+   // Geometria cacheada al tocar: durante el arrastre solo se mueve
+   // transform en rAF, sin leer layout ni tocar width/top por movimiento.
+   const medir=()=>{const r=nav.getBoundingClientRect();
+    geo={left:r.left,anchoNav:nav.clientWidth,btns:botones().map(b=>({b,c:b.offsetLeft+b.offsetWidth/2,w:b.offsetWidth,h:b.offsetHeight,top:b.offsetTop}))}};
+   const masCercano=x=>{let mejor=null,dist=1e9;
+    geo.btns.forEach(g=>{const d=Math.abs(g.c-(x-geo.left));if(d<dist){dist=d;mejor=g}});return mejor};
+   const pintar=()=>{raf=0;if(pendX===null||!geo)return;const x=pendX;pendX=null;
+    const bur=burbuja(),g=masCercano(x);if(!bur||!g)return;
+    const aire=9,ancho=Math.min(geo.anchoNav-8,g.w+aire*2);
+    if(bur._ancho!==ancho){bur._ancho=ancho;bur.style.width=ancho+'px';bur.style.height=g.h+'px';bur.style.top=g.top+'px'}
+    const px=Math.max(4,Math.min(geo.anchoNav-4-ancho,x-geo.left-ancho/2));
+    const vel=Math.min(0.12,Math.abs(x-ultX)/600);ultX=x;
+    bur.style.transform='translate3d('+px+'px,0,0) scaleX('+(1+vel)+')';
+    if(actual!==g.b){actual=g.b;geo.btns.forEach(t=>t.b.classList.toggle('on',t.b===g.b))}};
+   nav.addEventListener('pointerdown',e=>{x0=ultX=e.clientX;arrastrando=false;actual=null;medir();
+    try{nav.setPointerCapture(e.pointerId)}catch(_){}});
    nav.addEventListener('pointermove',e=>{
     if(!e.buttons&&e.pointerType==='mouse')return;
-    if(Math.abs(e.clientX-x0)<8&&!arrastrando)return;
-    arrastrando=true;nav._arrastrado=true;
-    const bur=burbuja(),b=masCercano(e.clientX);if(!bur||!b)return;
-    const r=nav.getBoundingClientRect(),aire=9;
-    const ancho=Math.min(nav.clientWidth-8,b.offsetWidth+aire*2);
-    const x=Math.max(4,Math.min(nav.clientWidth-4-ancho,e.clientX-r.left-ancho/2));
-    const vel=Math.min(0.35,Math.abs(e.clientX-ultX)/120);ultX=e.clientX;
-    bur.classList.add('sinanim');bur.style.width=ancho+'px';bur.style.height=b.offsetHeight+'px';bur.style.top=b.offsetTop+'px';
-    bur.style.transform='translateX('+x+'px) scaleX('+(1+vel)+')';
-    botones().forEach(t=>t.classList.toggle('on',t===b));
+    if(Math.abs(e.clientX-x0)<6&&!arrastrando)return;
+    if(!arrastrando){arrastrando=true;nav._arrastrado=true;const bur=burbuja();if(bur)bur.classList.add('sinanim')}
+    pendX=e.clientX;if(!raf)raf=requestAnimationFrame(pintar);
    },{passive:true});
    const soltar=e=>{
+    if(raf){cancelAnimationFrame(raf);raf=0}
     if(!arrastrando)return;arrastrando=false;
     const bur=burbuja();if(bur)bur.classList.remove('sinanim');
-    const b=masCercano(e.clientX);
+    const g=geo?masCercano(e.clientX):null;
     setTimeout(()=>{nav._arrastrado=false},80);
-    if(b){const k=b.dataset.nav;if(k==='inicio')irInicio();else routes[k]()}};
+    // Deja que la gota se asiente antes de pintar la pantalla nueva:
+    // renderizar a la vez trababa la animacion y duplicaba el texto.
+    if(g)setTimeout(()=>{const k=g.b.dataset.nav;if(k==='inicio')irInicio();else routes[k]()},170)};
    nav.addEventListener('pointerup',soltar);
    nav.addEventListener('pointercancel',soltar);
   }}
@@ -1232,7 +1240,7 @@ function bottomNav(activa){const nav=$('#bottom');
  // Deslizar la burbuja de cristal hasta la pestaña activa
  const bur=nav.querySelector('.burbuja'),btn=nav.querySelector('[data-nav="'+activaBarra+'"]');
  if(bur&&btn){
-  const poner=(b,t)=>{const aire=9,ancho=Math.min(nav.clientWidth-8,t.offsetWidth+aire*2);const x=Math.max(4,Math.min(nav.clientWidth-4-ancho,t.offsetLeft-aire));b.style.width=ancho+'px';b.style.height=t.offsetHeight+'px';b.style.top=t.offsetTop+'px';b.style.transform='translateX('+x+'px)'};
+  const poner=(b,t)=>{const aire=9,ancho=Math.min(nav.clientWidth-8,t.offsetWidth+aire*2);const x=Math.max(4,Math.min(nav.clientWidth-4-ancho,t.offsetLeft-aire));b.style.width=ancho+'px';b.style.height=t.offsetHeight+'px';b.style.top=t.offsetTop+'px';b.style.transform='translate3d('+x+'px,0,0)'};
   if(bur.classList.contains('sinanim')){poner(bur,btn);requestAnimationFrame(()=>requestAnimationFrame(()=>bur.classList.remove('sinanim')))}
   else poner(bur,btn);
   if(!nav._burResize){nav._burResize=1;window.addEventListener('resize',()=>{

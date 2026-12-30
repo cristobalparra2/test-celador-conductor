@@ -1024,7 +1024,17 @@ function bottomNav(activa){const nav=$('#bottom');
   })}
  }
 }
-function render(){const cur=stack[stack.length-1];bottomNav(cur.nav);$('#ttl').textContent=cur.title;const home1=stack.length===1;$('#ttl').style.display=home1?'none':'';$('#logo').style.display='';$('#back').style.display=stack.length>1?'':'none';document.querySelector('header').classList.toggle('conatras',stack.length>1);app.innerHTML='';document.body.classList.remove('quizfit');app.style.minHeight='';if(typeof pararAudio==='function')pararAudio();cur.fn();if(typeof updateProfileIcon==='function')updateProfileIcon();if(typeof updateSyncBadge==='function')updateSyncBadge();window.scrollTo(0,0);if(window.__barraMostrar)window.__barraMostrar()}
+function accesoScreen(){
+ app.innerHTML='<div class="narrow"><div class="card qmhero" style="text-align:center"><h2>Test Celador Conductor</h2><p>Entra con tu cuenta para ver el temario, los test, Aura y tus turnos.</p></div>'+cuentaHtml()+'</div>';
+ bindCuenta();
+}
+function render(){
+ const sinSesion=typeof syncConfigured==='function'&&syncConfigured()&&!auth;
+ const navEl=$('#bottom');if(navEl)navEl.style.display=sinSesion?'none':'';
+ const buscarEl=$('#search');if(buscarEl)buscarEl.style.display=sinSesion?'none':'';
+ const perfilEl=$('#profile');if(perfilEl)perfilEl.style.display=sinSesion?'none':'';
+ if(sinSesion){$('#ttl').textContent='Iniciar sesión';$('#ttl').style.display='none';$('#back').style.display='none';app.innerHTML='';document.body.classList.remove('quizfit');if(typeof pararAudio==='function')pararAudio();accesoScreen();window.scrollTo(0,0);return}
+ const cur=stack[stack.length-1];bottomNav(cur.nav);$('#ttl').textContent=cur.title;const home1=stack.length===1;$('#ttl').style.display=home1?'none':'';$('#logo').style.display='';$('#back').style.display=stack.length>1?'':'none';document.querySelector('header').classList.toggle('conatras',stack.length>1);app.innerHTML='';document.body.classList.remove('quizfit');app.style.minHeight='';if(typeof pararAudio==='function')pararAudio();cur.fn();if(typeof updateProfileIcon==='function')updateProfileIcon();if(typeof updateSyncBadge==='function')updateSyncBadge();window.scrollTo(0,0);if(window.__barraMostrar)window.__barraMostrar()}
 $('#back').onclick=()=>{const cur=stack[stack.length-1];if(cur&&cur.raiz)irInicio();else history.back()};
 window.onpopstate=()=>{if(stack.length>1){const cur=stack[stack.length-1];if(cur&&cur.raiz)stack=[stack[0]];else stack.pop();render()}};
 // Gesto atrás: deslizar desde el borde izquierdo hacia la derecha (iPhone,
@@ -2024,6 +2034,7 @@ function authErrorEs(m){
  if(/invalid login credentials/i.test(m))return 'Correo o contraseña incorrectos.';
  if(/already registered|already exists/i.test(m))return 'Ese correo ya tiene cuenta. Pulsa «Entrar».';
  if(/at least 6/i.test(m))return 'La contraseña debe tener al menos 6 caracteres.';
+ if(/banned|user is banned/i.test(m))return 'Esta cuenta no puede entrar en la app.';
  if(/email not confirmed/i.test(m))return 'Todavía falta confirmar tu correo. Abre el correo de confirmación, pulsa el enlace y luego entra aquí con tu correo y contraseña.';
  if(/failed to fetch|network/i.test(m))return 'Sin conexión con el servidor. Revisa internet e inténtalo otra vez.';
  return m;
@@ -4334,6 +4345,8 @@ function conPrev(fn){return()=>{
   if(__D.ex)D.ex=__D.ex;if(__D.der)D.der=__D.der;if(__D.anu)D.anu=__D.anu}
  else{const load=n=>Promise.race([fetch('data/'+n+'.json').then(r=>{if(!r.ok)throw new Error(n+' HTTP '+r.status);return r.json()}),new Promise((_,rej)=>setTimeout(()=>rej(new Error('Tiempo de espera agotado cargando '+n)),15000))]);
  D={banco:await load('preguntas')}}
- await procesarOAuth();const cambioBoot=[migrarRapida(),sembrarTurnos(),sembrarTurnos2026(),recalcularClaves()].some(Boolean);if(cambioBoot)save();stack=[{fn:home,title:'Test Celador Conductor',nav:'inicio'}];render();syncNow();notifAlAbrir();precargarExtra();
+ await procesarOAuth();const cambioBoot=[migrarRapida(),sembrarTurnos(),sembrarTurnos2026(),recalcularClaves()].some(Boolean);if(cambioBoot)save();stack=[{fn:home,title:'Test Celador Conductor',nav:'inicio'}];render();
+ if(auth&&syncConfigured()){(async()=>{try{await ensureToken();await sbFetch('/auth/v1/user',{method:'GET'})}catch(e){if(!/failed to fetch|network|load failed/i.test(String(e&&e.message))){auth=null;saveAuth();render()}}})()}
+ syncNow();notifAlAbrir();precargarExtra();
 }catch(e){app.innerHTML='<div class="card"><h2>Error cargando datos</h2><p>'+esc(e&&e.message||e)+'</p><p>Cierra y vuelve a abrir la app. Si sigue igual, reinstálala.</p></div>'}})();
 </script></body></html>

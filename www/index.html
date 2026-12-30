@@ -1077,7 +1077,7 @@ function wmInvisible(){let bits='';for(const c of wmCode())bits+=parseInt(c,16).
  return '\u2060'+bits.split('').map(b=>b==='1'?'\u200c':'\u200b').join('')+'\u2060'}
 const wmText=t=>esc(t)+wmInvisible();
 const wmAttr=q=>' data-wm="'+wmCode()+'"'+(q&&q.id?' data-wmq="'+esc(q.id)+'"':'');
-const APP_VERSION='2.13';
+const APP_VERSION='2.14';
 const PRIVACIDAD_URL='https://cristobalparra2.github.io/test-celador-conductor/www/privacidad.html';
 const privacidadLine=()=>'<p class="mut" style="margin-top:8px"><a href="'+PRIVACIDAD_URL+'" target="_blank" rel="noopener">Política de privacidad, términos y aviso legal</a> · App gratuita.</p>';
 const versionLine=()=>'<p class="mut" style="margin-top:4px">Versi\u00f3n de la app: <b>'+APP_VERSION+'</b></p>';
@@ -2865,6 +2865,7 @@ function temarioList(){
  const tomoCard=([n,nom,a,b])=>{const arr=temas.filter(t=>t.tema>=a&&t.tema<=b);const tot=arr.reduce((x,t)=>x+t.apartados.length,0);const h=arr.reduce((x,t)=>x+t.apartados.filter(ap=>segHecho(ap.id)).length,0);return `<button class="row" data-tomo="${n}"><span><b>📚 Tomo ${n} entero · ${nom}</b><br><span class="mut">Temas ${a}-${b} seguidos, para leerlo de corrido · ${tot} apartados${h?' · ✓ '+h+' estudiados':''}</span></span><span class="pill ${h===tot?'done':h?'doing':''}">${h}/${tot}</span></button>`};
  app.innerHTML='<div class="tabs tematabs"><button id="aTest" aria-pressed="false">Test</button><button class="on" aria-pressed="true">Temario</button></div>'+`<input type="search" id="tq" placeholder="Buscar en los 29 temas del temario…"><div id="tres"></div>`+
   '<h3 class="grupotit">Los 3 tomos enteros</h3><div class="grid2">'+tomos.map(tomoCard).join('')+'</div>'+
+  librosHtml(temas)+
   '<h3 class="grupotit">Los 29 temas por separado</h3>'+
   grupo('📚 Tomo 1 · Temario común (temas 1-10)',temas.filter(t=>t.tema<=10))+grupo('📚 Tomo 2 · Específico (temas 11-20)',temas.filter(t=>t.tema>=11&&t.tema<=20))+grupo('📚 Tomo 3 · Específico (temas 21-29)',temas.filter(t=>t.tema>=21));
  const at=$('#aTest');if(at)at.onclick=()=>routes.temas();
@@ -2883,6 +2884,23 @@ function temarioList(){
   res.innerHTML=hits.length?hits.map(x=>`<button class="card" data-hit="${x.t.tema}"><b>Tema ${x.t.tema}. ${esc(x.t.titulo)}</b><p>${x.c} ${x.c===1?'vez':'veces'} «${esc(inp.value.trim())}» · toca para ir a la primera</p></button>`).join(''):'<p class="mut">Sin resultados en el temario.</p>';
   res.querySelectorAll('[data-hit]').forEach(b=>b.onclick=()=>abrir(temas.find(t=>t.tema==b.dataset.hit),inp.value.trim()))},160)};
  }).catch(e=>{app.innerHTML='<div class="card"><h2>Error cargando el temario</h2><p>'+esc(e&&e.message||e)+'</p></div>'});
+}
+
+// Libros completos: viven en el Drive privado de Cristobal (195 MB en
+// total, no caben en la app ni deben publicarse); se abren al tocarlos
+// con su cuenta. Tomo 3 va en dos archivos. Cada tema oficial enlaza a
+// su libro indicando la pagina del PDF donde empieza.
+const LIBROS=[
+ {n:'Tomo 1 entero · Temario común',sub:'Temas 1-10 · libro completo',url:'https://drive.google.com/file/d/1DCitLDzuKlBkGfpjQdgISU7xUBYLKais/view?usp=drivesdk'},
+ {n:'Tomo 2 entero · Específico',sub:'Temas 11-20 · libro completo',url:'https://drive.google.com/file/d/1vJfk9ndas9c6UOMPA4g7t3SqoM9boyXF/view?usp=drivesdk'},
+ {n:'Tomo 3 entero · Específico (1ª parte)',sub:'Temas 21-24 · libro completo',url:'https://drive.google.com/file/d/1lUtWu-L3cfE-6FaFjpXe6aiUkfO8rCM2/view?usp=drivesdk'},
+ {n:'Tomo 3 entero · Específico (2ª parte)',sub:'Temas 25-29 · libro completo',url:'https://drive.google.com/file/d/14t4AWmzTANSfVHp99Z9erWFs6dGVb6eI/view?usp=drivesdk'}];
+const TEMA_LIBRO={1:[0,4],2:[0,90],3:[0,146],4:[0,224],5:[0,340],6:[0,430],7:[0,486],8:[0,514],9:[0,576],10:[0,618],11:[1,2],12:[1,14],13:[1,172],14:[1,204],15:[1,264],16:[1,310],17:[1,332],18:[1,354],19:[1,372],20:[1,400],21:[2,2],22:[2,176],23:[2,216],24:[2,294],25:[3,2],26:[3,154],27:[3,254],28:[3,300],29:[3,412]};
+function librosHtml(temas){
+ return '<h3 class="grupotit">Libros completos</h3><p class="mut">Se abren desde tu Drive privado al tocarlos, sin engordar la app. Necesitas internet y tu cuenta.</p><div class="grid2">'+
+  LIBROS.map(l=>`<a class="row" href="${l.url}" target="_blank" rel="noopener"><span><b>📕 ${l.n}</b><br><span class="mut">${l.sub}</span></span><span class="pill">Abrir</span></a>`).join('')+'</div>'+
+  '<details><summary>Los 29 temas oficiales por separado, en su libro</summary><div class="grid2">'+
+  temas.map(t=>{const [li,pg]=TEMA_LIBRO[t.tema];return `<a class="row" href="${LIBROS[li].url}" target="_blank" rel="noopener"><span><b>Tema ${t.tema}. ${esc(t.titulo)}</b><br><span class="mut">Empieza en la página ${pg} del PDF de su tomo</span></span><span class="pill">Abrir</span></a>`}).join('')+'</div></details>';
 }
 function lectorTomo(n,nom,arr){
  let fs=+localStorage.getItem('tcc-font')||17;

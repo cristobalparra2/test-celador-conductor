@@ -733,7 +733,6 @@ header h1{flex:1 1 auto;min-width:0;overflow:visible;text-overflow:clip;white-sp
 }
 @media (max-width:599px){
  header{gap:5px}
- header.conatras #logo{display:none}
  header h1{font-size:15.5px}
  #back{width:38px;height:36px;padding:0;font-size:0;display:flex;align-items:center;justify-content:center}
  #back::before{content:'\2190';font-size:19px;font-weight:900;line-height:1}
@@ -907,12 +906,14 @@ input,select,textarea{font-size:16px}
 :focus-visible{outline:3px solid var(--gr);outline-offset:2px}
 @media (min-width:760px){main{max-width:980px;margin:0 auto}.grid2{grid-template-columns:1fr 1fr}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+#logo{width:54px;height:54px;border-radius:14px;cursor:pointer;flex:0 0 auto}
+#logo:active{transform:scale(.96)}
 .opts.opts1{display:block!important}
 .opts.opts1 .opt{margin:0 0 10px!important;height:auto!important}
 .opts.opts2{display:grid!important;grid-template-columns:1fr 1fr!important;gap:10px}
 .opts.opts2 .opt{margin:0!important;height:auto!important;align-items:center}
 </style></head><body>
-<header><img id="logo" src="logo.png" alt="Logotipo" width="38" height="38" decoding="async"><button id="back" style="display:none" aria-label="Atrás">← Atrás</button><h1 id="ttl">Test Celador Conductor</h1><button class="icobtn" id="dark" aria-label="Modo oscuro"></button><span id="syncBadge" class="syncbadge" role="status" aria-live="polite"><span class="sdot"></span><span class="stxt"></span></span><button class="icobtn" id="profile" aria-label="Cuenta e inicio de sesión"></button></header>
+<header><img id="logo" src="logo.png" alt="Inicio" width="54" height="54" decoding="async" role="button" tabindex="0" aria-label="Ir a la pantalla principal" title="Inicio"><button id="back" style="display:none" aria-label="Atrás">← Atrás</button><h1 id="ttl">Test Celador Conductor</h1><button class="icobtn" id="dark" aria-label="Modo oscuro"></button><span id="syncBadge" class="syncbadge" role="status" aria-live="polite"><span class="sdot"></span><span class="stxt"></span></span><button class="icobtn" id="profile" aria-label="Cuenta e inicio de sesión"></button></header>
 <main id="app">Cargando preguntas…</main><nav class="bottom" id="bottom"></nav>
 <script src="data/preguntas.js"></script><script src="sync-config.js"></script>
 <script>
@@ -939,7 +940,7 @@ function wmInvisible(){let bits='';for(const c of wmCode())bits+=parseInt(c,16).
  return '\u2060'+bits.split('').map(b=>b==='1'?'\u200c':'\u200b').join('')+'\u2060'}
 const wmText=t=>esc(t)+wmInvisible();
 const wmAttr=q=>' data-wm="'+wmCode()+'"'+(q&&q.id?' data-wmq="'+esc(q.id)+'"':'');
-const APP_VERSION='1.148';
+const APP_VERSION='1.149';
 const versionLine=()=>'<p class="mut" style="margin-top:4px">Versi\u00f3n de la app: <b>'+APP_VERSION+'</b></p>';
 const wmLine=()=>'<p class="mut" style="margin-top:10px">Marca de agua activa \u00b7\u00b7\u00b7\u00b7\u00b7'+wmCode().slice(-4)+'</p>';
 
@@ -1068,6 +1069,8 @@ function render(){
  const perfilEl=$('#profile');if(perfilEl)perfilEl.style.display=sinSesion?'none':'';
  if(sinSesion){$('#ttl').textContent='Iniciar sesión';$('#ttl').style.display='none';$('#back').style.display='none';app.innerHTML='';document.body.classList.remove('quizfit');if(typeof pararAudio==='function')pararAudio();accesoScreen();window.scrollTo(0,0);return}
  const cur=stack[stack.length-1];bottomNav(cur.nav);$('#ttl').textContent=cur.title;const home1=stack.length===1;$('#ttl').style.display=home1?'none':'';$('#logo').style.display='';$('#back').style.display=stack.length>1?'':'none';document.querySelector('header').classList.toggle('conatras',stack.length>1);app.innerHTML='';document.body.classList.remove('quizfit');app.style.minHeight='';if(typeof pararAudio==='function')pararAudio();cur.fn();if(typeof updateProfileIcon==='function')updateProfileIcon();if(typeof updateSyncBadge==='function')updateSyncBadge();window.scrollTo(0,0);if(window.__barraMostrar)window.__barraMostrar()}
+$('#logo').onclick=()=>irInicio();
+$('#logo').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();irInicio()}};
 $('#back').onclick=()=>{const cur=stack[stack.length-1];if(cur&&cur.raiz)irInicio();else history.back()};
 window.onpopstate=()=>{if(stack.length>1){const cur=stack[stack.length-1];if(cur&&cur.raiz)stack=[stack[0]];else stack.pop();render()}};
 // Gesto atrás: deslizar desde el borde izquierdo hacia la derecha (iPhone,

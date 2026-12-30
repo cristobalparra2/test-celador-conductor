@@ -126,10 +126,9 @@ body.dark .favbar .star.on{background:#3a2d10;color:#ffcf6b}
 .pendmodal{position:fixed;inset:0;background:rgba(4,30,20,.55);z-index:60;display:flex;align-items:center;justify-content:center;padding:18px}
 .pendbox{background:var(--card);color:var(--tx);border-radius:22px;padding:20px;max-width:440px;width:100%;box-shadow:0 12px 40px rgba(0,0,0,.3)}
 .pendbox h2{margin:0 0 8px;font-size:20px}.pendbox p{margin:0;color:var(--mut);line-height:1.45}
-.corbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 4px}
-.corbar>span{font-weight:800;color:var(--mut);font-size:14px}
-.cortabs{flex:1;min-width:240px}.cortabs button{padding:10px 12px;border-radius:999px;font-weight:800}
-.corhint{margin:2px 0 10px}
+.corbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 10px}
+.corbar .corlab{font-weight:800;color:var(--mut);font-size:14px}
+.corbar .corestado{font-size:13px;color:var(--mut)}
 textarea{font:inherit;width:100%;padding:12px;border-radius:14px;background:var(--card);color:var(--tx);border:1px solid var(--bd);min-height:84px;resize:vertical}
 .notaed{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:14px;margin:8px 0;box-shadow:var(--sh)}
 .notaed .nav{margin-top:10px}
@@ -358,7 +357,6 @@ header h1{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
  .favbar svg{width:15px;height:15px}
  .ordbar{gap:6px}
  .ordbar .ordlab{font-size:12px}
- .cortabs{min-width:0}.cortabs button{padding:8px 6px;font-size:13.5px}
  .opts{margin:4px 0}
  .opt{margin:6px 0;padding:11px 12px;gap:10px;font-size:15px;line-height:1.35;border-radius:15px;align-items:center}
  .opt b{flex-basis:26px;height:26px;font-size:13.5px}
@@ -855,10 +853,10 @@ function bindOrden(redraw){app.querySelectorAll('[data-orden-switch]').forEach(c
 // Preferencia recordada y sincronizada (S.correccion): el selector de cada
 // pantalla de inicio de test la cambia y el siguiente test la recuerda.
 const correccionPref=()=>S.correccion&&S.correccion.modo==='final'?'final':'una';
-function correccionHtml(){const m=correccionPref();
- return `<div class="corbar" role="group" aria-label="Modo de corrección"><span>Corrección:</span><div class="tabs cortabs"><button type="button" data-correccion="una" class="${m==='una'?'on':''}" aria-pressed="${m==='una'}">Corregir una a una</button><button type="button" data-correccion="final" class="${m==='final'?'on':''}" aria-pressed="${m==='final'}">Corregir al final</button></div></div><p class="mut corhint">${m==='final'?'Respondes todo sin ver aciertos ni fallos y al terminar ves la corrección completa pregunta a pregunta, con tu nota.':'Al responder cada pregunta ves si está bien, la correcta y la explicación.'}</p>`}
-function bindCorreccion(redraw){app.querySelectorAll('[data-correccion]').forEach(b=>b.onclick=()=>{
- const modo=b.dataset.correccion;if(modo===correccionPref())return;
+function correccionHtml(){const fin=correccionPref()==='final';
+ return `<div class="corbar"><span class="corlab">Corregir al final</span><label class="switch ordswitch" title="Interruptor: corregir al final o una a una"><input type="checkbox" data-correccion-switch role="switch" aria-label="Corregir al final" ${fin?'checked':''}><span class="pista"></span></label><span class="corestado">${fin?'al terminar ves la corrección completa y tu nota':'apagado: corrige una a una al responder'}</span></div>`}
+function bindCorreccion(redraw){app.querySelectorAll('[data-correccion-switch]').forEach(c=>c.onchange=()=>{
+ const modo=c.checked?'final':'una';if(modo===correccionPref())return;
  S.correccion={modo,ts:Date.now()};save();if(redraw)redraw()})}
 if(localStorage.getItem('tcc-dark')==='1')document.body.classList.add('dark');
 $('#search').onclick=()=>routes.buscar();
@@ -1044,7 +1042,7 @@ function sesionRapida(){
  go(()=>{const hoy=new Date().toLocaleDateString('es-ES');
   const act=S.sesionRapidaActivo;
   const enCurso=act&&!act.terminado&&act.fecha===hoy&&act.ids&&act.ids.length;
-  app.innerHTML=`<p class="sub">10 preguntas nuevas de tus temas clave, unos 5 minutos. Elige cómo quieres la corrección:</p>${correccionHtml()}
+  app.innerHTML=`<p class="sub">10 preguntas nuevas de tus temas clave, unos 5 minutos.</p>${correccionHtml()}
   <button class="primary" id="sesionStart" style="width:100%">${enCurso?'▶ Seguir la sesión rápida de hoy':'Empezar la sesión rápida de hoy'}</button>`;
   bindCorreccion(()=>render());
   $('#sesionStart').onclick=()=>empezarSesionRapida();
@@ -1178,7 +1176,7 @@ function temaList(source,store,onTema){
 function bloques(t,store,tituloTema){
  const qs=t.preguntas.filter(q=>!q.defectuosa);const bl=[];
  for(let i=0;i<qs.length;i+=25)bl.push(qs.slice(i,i+25));
- app.innerHTML=`<p class="mut">${qs.length} preguntas · ${bl.length} bloques de 25. Bloque recorrido entero = «Completado» con su %; al pulsarlo reintentas solo las falladas y pendientes, o «Ver todas».</p>${correccionHtml()}<div class="bloquegrid">`+
+ app.innerHTML=`${correccionHtml()}<p class="mut">${qs.length} preguntas · ${bl.length} bloques de 25. Bloque recorrido entero = «Completado» con su %; al pulsarlo reintentas solo las falladas y pendientes, o «Ver todas».</p><div class="bloquegrid">`+
  bl.map((b,i)=>{const resp=b.filter(q=>store[q.id]);const ok=b.filter(q=>store[q.id]?.ok).length;const fails=b.filter(q=>store[q.id]&&!store[q.id].ok);
  const blancos=b.filter(q=>!store[q.id]);
  const porReintentar=b.filter(q=>!store[q.id]||!store[q.id].ok);

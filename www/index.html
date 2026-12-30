@@ -331,7 +331,9 @@ textarea{font:inherit;width:100%;padding:12px;border-radius:14px;background:var(
 /* Indicador discreto de sincronización en cabecera */
 header h1{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .syncbadge{display:none;align-items:center;gap:6px;background:var(--card);border:1px solid var(--bd);box-shadow:var(--sh);border-radius:999px;padding:7px 11px;font-size:12px;font-weight:800;color:var(--mut);white-space:nowrap;flex:0 0 auto}
-.syncbadge.on{display:inline-flex}
+.syncbadge.on{display:inline-flex;width:36px;height:36px;padding:0;justify-content:center;border-radius:12px}
+.syncbadge .stxt{display:none}
+.syncbadge .sdot{width:12px;height:12px}
 .syncbadge .sdot{width:9px;height:9px;border-radius:50%;background:var(--gr);flex:0 0 auto}
 .syncbadge.busy{color:var(--grd)}.syncbadge.busy .sdot{animation:sdotpulse 1s ease-in-out infinite}
 .syncbadge.pend{color:var(--amber)}.syncbadge.pend .sdot{background:#f08c00}
@@ -673,6 +675,11 @@ details.perfil>summary::after{float:none;flex:0 0 auto;font-size:22px}
 details.perfil[open]{padding-bottom:18px}
 .nombreBanner{border:2px solid var(--gr)}
 .hbtns .checkAp.on{background:var(--gr);color:#fff;border-color:var(--gr)}
+.avatarGrid{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0}
+.avatarOpt{width:64px;height:64px;border-radius:50%;border:3px solid transparent;padding:0;overflow:hidden;cursor:pointer;background:none}
+.avatarOpt.on{border-color:var(--gr);box-shadow:0 0 0 3px color-mix(in srgb,var(--gr) 35%,transparent)}
+.avatarOpt svg,#profile svg.av{width:100%;height:100%;display:block}
+#profile .avwrap{display:block;width:30px;height:30px;border-radius:50%;overflow:hidden}
 .plancalhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0}
 .plancalhead select,.plancalhead input{font:inherit;font-weight:700;padding:9px 10px;border:1px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--tx)}
 .plancalhead .mes{flex:1;text-align:center;font-weight:900;font-size:18px;text-transform:capitalize}
@@ -936,7 +943,7 @@ header h1{font-weight:900;letter-spacing:-.02em}
  -webkit-backdrop-filter:blur(12px) saturate(1.5);backdrop-filter:blur(12px) saturate(1.5);
  border:1px solid color-mix(in srgb,var(--gr) 24%,transparent)}
 </style></head><body>
-<header><img id="logo" src="logo.png" alt="Inicio" width="54" height="54" decoding="async" role="button" tabindex="0" aria-label="Ir a la pantalla principal" title="Inicio"><button id="back" style="display:none" aria-label="Atrás">← Atrás</button><h1 id="ttl">Test Celador Conductor</h1><button class="icobtn" id="dark" aria-label="Modo oscuro"></button><span id="syncBadge" class="syncbadge" role="status" aria-live="polite"><span class="sdot"></span><span class="stxt"></span></span><button class="icobtn" id="profile" aria-label="Cuenta e inicio de sesión"></button></header>
+<header><img id="logo" src="logo.png" alt="Inicio" width="54" height="54" decoding="async" role="button" tabindex="0" aria-label="Ir a la pantalla principal" title="Inicio"><button id="back" style="display:none" aria-label="Atrás">← Atrás</button><h1 id="ttl">Test Celador Conductor</h1><span id="syncBadge" class="syncbadge" role="status" aria-live="polite"><span class="sdot"></span><span class="stxt"></span></span><button class="icobtn" id="dark" aria-label="Modo oscuro"></button><button class="icobtn" id="profile" aria-label="Cuenta e inicio de sesión"></button></header>
 <main id="app">Cargando preguntas…</main><nav class="bottom" id="bottom"></nav>
 <script src="data/preguntas.js"></script><script src="sync-config.js"></script>
 <script>
@@ -963,7 +970,7 @@ function wmInvisible(){let bits='';for(const c of wmCode())bits+=parseInt(c,16).
  return '\u2060'+bits.split('').map(b=>b==='1'?'\u200c':'\u200b').join('')+'\u2060'}
 const wmText=t=>esc(t)+wmInvisible();
 const wmAttr=q=>' data-wm="'+wmCode()+'"'+(q&&q.id?' data-wmq="'+esc(q.id)+'"':'');
-const APP_VERSION='2.4';
+const APP_VERSION='2.5';
 const PRIVACIDAD_URL='https://cristobalparra2.github.io/test-celador-conductor/www/privacidad.html';
 const privacidadLine=()=>'<p class="mut" style="margin-top:8px"><a href="'+PRIVACIDAD_URL+'" target="_blank" rel="noopener">Política de privacidad, términos y aviso legal</a> · App gratuita.</p>';
 const versionLine=()=>'<p class="mut" style="margin-top:4px">Versi\u00f3n de la app: <b>'+APP_VERSION+'</b></p>';
@@ -2030,7 +2037,7 @@ function markDirty(){
  syncNow();
 }
 function mergeProgress(local,remote){
- const out={ans:{},prev:{},exam:{},rapida:{},sessions:[],last:null,lastTs:0,fav:{},notas:{},cards:{},pos:{},recorridos:{},reint:{},estudio:{},finales:{},simulacroActivo:null,aleatorioActivo:null,sesionRapidaActivo:null,metaSemanal:{n:250,ts:0},respuestasOrden:{modo:'fijas',ts:0},correccion:{modo:'una',ts:0},barra:{orden:['inicio','temas','seguimiento','turnos','aura'],ts:0},notif:{on:true,hora:'09:00',turnoOn:true,turnoHora:'21:00',ts:0},gemini:{clave:'',ts:0},plan:{turnos:{},clases:{1:'ambas',2:'especifico'},horas:3,dias:{},ts:0}};
+ const out={ans:{},prev:{},exam:{},rapida:{},sessions:[],last:null,lastTs:0,fav:{},notas:{},cards:{},pos:{},recorridos:{},reint:{},estudio:{},finales:{},simulacroActivo:null,aleatorioActivo:null,sesionRapidaActivo:null,metaSemanal:{n:250,ts:0},respuestasOrden:{modo:'fijas',ts:0},correccion:{modo:'una',ts:0},barra:{orden:['inicio','temas','seguimiento','turnos','aura'],ts:0},notif:{on:true,hora:'09:00',turnoOn:true,turnoHora:'21:00',ts:0},gemini:{clave:'',ts:0},avatar:{id:'',ts:0},plan:{turnos:{},clases:{1:'ambas',2:'especifico'},horas:3,dias:{},ts:0}};
  for(const k of ['ans','prev','exam','rapida']){
  const a=(local&&local[k])||{},b=(remote&&remote[k])||{};
  for(const id of new Set([...Object.keys(a),...Object.keys(b)])){
@@ -2063,6 +2070,8 @@ function mergeProgress(local,remote){
  out.notif=!rn?ln||out.notif:!ln?rn:((rn.ts||0)>(ln.ts||0)?rn:ln);
  const lg=(local&&local.gemini)||null,rg=(remote&&remote.gemini)||null;
  out.gemini=!rg?lg||out.gemini:!lg?rg:((rg.ts||0)>(lg.ts||0)?rg:lg);
+ const lav=(local&&local.avatar)||null,rav=(remote&&remote.avatar)||null;
+ out.avatar=!rav?lav||out.avatar:!lav?rav:((rav.ts||0)>(lav.ts||0)?rav:lav);
  const lp=(local&&local.plan)||null,rp=(remote&&remote.plan)||null;
  out.plan=!rp?lp||out.plan:!lp?rp:((rp.ts||0)>(lp.ts||0)?rp:lp);
  for(const k of ['simulacroActivo','aleatorioActivo','sesionRapidaActivo']){
@@ -2117,7 +2126,7 @@ function aplicarFusion(remote){
  Object.assign(S[k],merged[k]);
  }
  migrarRapida();sembrarTurnos();
- S.sessions=merged.sessions;S.last=merged.last;S.lastTs=merged.lastTs;S.metaSemanal=merged.metaSemanal;S.respuestasOrden=merged.respuestasOrden;S.correccion=merged.correccion;S.barra=merged.barra;S.notif=merged.notif;S.gemini=merged.gemini;S.plan=merged.plan;if(typeof programarNotifDebounced==='function')programarNotifDebounced();S.simulacroActivo=merged.simulacroActivo;S.aleatorioActivo=merged.aleatorioActivo;S.sesionRapidaActivo=merged.sesionRapidaActivo;
+ S.sessions=merged.sessions;S.last=merged.last;S.lastTs=merged.lastTs;S.metaSemanal=merged.metaSemanal;S.respuestasOrden=merged.respuestasOrden;S.correccion=merged.correccion;S.barra=merged.barra;S.notif=merged.notif;S.gemini=merged.gemini;S.avatar=merged.avatar;S.plan=merged.plan;if(typeof programarNotifDebounced==='function')programarNotifDebounced();S.simulacroActivo=merged.simulacroActivo;S.aleatorioActivo=merged.aleatorioActivo;S.sesionRapidaActivo=merged.sesionRapidaActivo;
  localStorage.setItem('tcc',JSON.stringify(S));
  return JSON.stringify(S)!==antes;
 }
@@ -2208,7 +2217,8 @@ async function doRecover(){
 }
 function updateProfileIcon(){
  const b=$('#profile');if(!b)return;
- if(auth&&auth.user&&auth.user.email){b.innerHTML='<span class="ini">'+esc(auth.user.email.trim().charAt(0).toUpperCase())+'</span><span class="dot"></span>';b.setAttribute('aria-label','Cuenta: '+auth.user.email)}
+ if(S.avatar&&S.avatar.id){b.innerHTML='<span class="avwrap">'+avatarSvg(S.avatar.id)+'</span>';b.setAttribute('aria-label','Tu perfil'+(auth&&auth.user&&auth.user.email?': '+auth.user.email:''))}
+ else if(auth&&auth.user&&auth.user.email){b.innerHTML='<span class="ini">'+esc(auth.user.email.trim().charAt(0).toUpperCase())+'</span><span class="dot"></span>';b.setAttribute('aria-label','Cuenta: '+auth.user.email)}
  else{b.innerHTML=ic('user');b.setAttribute('aria-label','Cuenta e inicio de sesión')}
 }
 function barraHtml(){
@@ -2277,14 +2287,41 @@ function bindNombreBanner(){
   try{await guardarNombreServidor(v);marcar();cuentaScreen()}
   catch(e){if(m)m.textContent='No se pudo guardar el nombre: '+authErrorEs(e&&e.message)}};
 }
+// Avatar de ambulancia (30-12-2026): se elige en el perfil, se ve en la
+// barra superior y se sincroniza con la cuenta (S.avatar).
+const AVATARES=[['verde','#0d9a55','#ffffff'],['azul','#1c7ed6','#ffffff'],['roja','#e03131','#ffffff'],['naranja','#f08c00','#ffffff'],['morada','#7048e8','#ffffff'],['turquesa','#0ca678','#ffffff'],['rosa','#d6336c','#ffffff'],['negra','#212529','#ffd43b']];
+function avatarSvg(id){
+ const a=AVATARES.find(x=>x[0]===id)||AVATARES[0];
+ return `<svg class="av" viewBox="0 0 64 64" role="img" aria-label="Avatar ambulancia ${a[0]}"><circle cx="32" cy="32" r="32" fill="${a[1]}"/><rect x="8" y="24" width="30" height="18" rx="3" fill="${a[2]}"/><path d="M38 30h8l8 7v5H38z" fill="${a[2]}"/><rect x="41" y="32" width="6" height="5" fill="${a[1]}"/><path d="M21 28h4v4h4v4h-4v4h-4v-4h-4v-4h4z" fill="${a[1]}"/><circle cx="18" cy="44" r="5" fill="#212529"/><circle cx="18" cy="44" r="2" fill="#fff"/><circle cx="46" cy="44" r="5" fill="#212529"/><circle cx="46" cy="44" r="2" fill="#fff"/></svg>`;
+}
+function avatarHtml(){
+ const sel=(S.avatar&&S.avatar.id)||'';
+ return `<div class="card"><h2>Tu avatar y tu nombre</h2>
+ <p>Elige tu ambulancia: se verá arriba a la derecha, en tu perfil, y se guarda en tu cuenta para todos tus dispositivos.</p>
+ <div class="avatarGrid">${AVATARES.map(a=>`<button type="button" class="avatarOpt${sel===a[0]?' on':''}" data-avatar="${a[0]}" aria-label="Avatar ambulancia ${a[0]}" aria-pressed="${sel===a[0]}">${avatarSvg(a[0])}</button>`).join('')}</div>
+ <p><label for="accNombreAvatar"><b>Nombre y apellidos</b></label></p>
+ <p style="margin-top:6px"><input type="text" id="accNombreAvatar" placeholder="Nombre y apellidos" autocomplete="name" value="${esc((auth&&auth.user&&auth.user.nombre)||'')}" style="width:100%"></p>
+ <p class="mut" id="accNombreAvatarMsg"></p>
+ <div class="nav"><button id="accNombreAvatarGuardar">Guardar nombre</button></div></div>`;
+}
+function bindAvatar(){
+ app.querySelectorAll('[data-avatar]').forEach(b=>b.onclick=()=>{S.avatar={id:b.dataset.avatar,ts:Date.now()};save();updateProfileIcon();cuentaScreen()});
+ const g=$('#accNombreAvatarGuardar');
+ if(g)g.onclick=async()=>{const v=($('#accNombreAvatar').value||'').trim();const m=$('#accNombreAvatarMsg');
+  if(v.split(/\s+/).filter(Boolean).length<2){if(m)m.textContent='Escribe tu nombre y apellidos.';return}
+  if(!auth){if(m)m.textContent='Entra primero con tu cuenta.';return}
+  try{await guardarNombreServidor(v);if(m)m.textContent='Nombre guardado en tu cuenta.';cuentaScreen()}
+  catch(e){if(m)m.textContent='No se pudo guardar el nombre: '+authErrorEs(e&&e.message)}};
+}
 function cuentaScreen(){app.innerHTML='<div class="narrow">'+nombreBannerHtml()+
  perfilDesplegable('cuenta','Cuenta y sincronización',cuentaHtml())+
+ perfilDesplegable('avatar','Tu avatar y tu nombre',avatarHtml())+
  perfilDesplegable('gemini','✨ Aura online gratis (Gemini)',geminiHtml())+
  perfilDesplegable('barra','Barra inferior',barraHtml())+
  perfilDesplegable('notif','🔔 Notificaciones',notifHtml())+
  perfilDesplegable('correccion','Corrección de los test',`<div class="card"><h2>Corrección de los test</h2><p>Elige cómo se corrigen tus test. También puedes cambiarlo antes de empezar cada bloque, sesión rápida, examen o simulacro, y se recuerda tu última elección.</p>${correccionHtml()}</div>`)+
  perfilDesplegable('respuestas','Respuestas',`<div class="card"><h2>Respuestas</h2><p>Con el interruptor apagado las respuestas son <b>fijas</b>: las opciones salen en su orden original. Encendido, <b>aleatorias</b>: se mezclan en cada pregunta y las letras cambian de sitio, para que no te aprendas la letra. La respuesta correcta es la misma.</p><div class="favbar">${ordenHtml()}</div></div>`)+
- '</div>';bindPerfilDesplegables();bindNombreBanner();bindCuenta();bindGemini();bindBarra();bindNotif();bindOrden(cuentaScreen);bindCorreccion(cuentaScreen)}
+ '</div>';bindPerfilDesplegables();bindNombreBanner();bindAvatar();bindCuenta();bindGemini();bindBarra();bindNotif();bindOrden(cuentaScreen);bindCorreccion(cuentaScreen)}
 function cuentaHtml(){
  if(!syncConfigured())return `<div class="card"><h2>Cuenta y sincronización</h2>
  <p>Falta conectar el servidor gratuito (Supabase) para compartir tu progreso entre el iPhone y el Android. Mientras tanto, todo se guarda en este dispositivo como hasta ahora.</p>${privacidadLine()}${wmLine()}${versionLine()}</div>`;

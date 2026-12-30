@@ -55,3 +55,5 @@ con la misma web app y datos en `ios/App/App/public`. Para obtener el IPA:
 <!-- Relanzamiento de la compilación del IPA 1.132 (13): 2026-12-30 -->
 <!-- Relanzamiento de la compilación del IPA 1.132 (14): 2026-12-30 -->
 <!-- Relanzamiento de la compilación del IPA 1.132 (15): 2026-12-30 -->
+
+Versión actual: 2.1 (clasificación total pregunta a pregunta, 30-12-2026).

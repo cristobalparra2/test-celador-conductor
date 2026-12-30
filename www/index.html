@@ -7,7 +7,7 @@ header{max-width:760px;margin:0 auto;position:sticky;top:0;background:var(--bg);
 header h1{font-size:19px;font-weight:800;margin:0;flex:1;letter-spacing:-.01em}
 header img{width:38px;height:38px;border-radius:11px}
 .icobtn{width:44px;height:44px;border-radius:14px;background:var(--card);border:1px solid var(--bd);box-shadow:var(--sh);display:flex;align-items:center;justify-content:center;color:var(--tx);padding:0}
-.icobtn svg{width:21px;height:21px}#search{margin-left:auto}#profile{position:relative}#profile .dot{position:absolute;top:7px;right:7px;width:10px;height:10px;border-radius:50%;background:var(--gr);border:2px solid var(--card)}#profile .ini{font-weight:900;font-size:17px;color:var(--grd)}
+.icobtn svg{width:21px;height:21px}#dark{margin-left:auto}#profile{position:relative}#profile .dot{position:absolute;top:7px;right:7px;width:10px;height:10px;border-radius:50%;background:var(--gr);border:2px solid var(--card)}#profile .ini{font-weight:900;font-size:17px;color:var(--grd)}
 button{font:inherit;cursor:pointer;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:16px;padding:11px 15px;box-shadow:var(--sh)}
 button.primary{background:linear-gradient(180deg,#0d9a55,#078047);color:#fff;border-color:transparent;font-weight:800;border-radius:18px;padding:16px;font-size:16px}
 button:disabled{opacity:.45;cursor:default}
@@ -893,7 +893,7 @@ input,select,textarea{max-width:100%}
 .lector h1,.lector h2,.lector h3,.lector h4,.lector h5,.lector h6,
 .expl h3,.auraans h3{text-align:left;-webkit-hyphens:none;hyphens:none}
 </style></head><body>
-<header><img id="logo" src="logo.png" alt="Logotipo" width="38" height="38" decoding="async"><button id="back" style="display:none" aria-label="Atrás">← Atrás</button><h1 id="ttl">Test Celador Conductor</h1><button class="icobtn" id="search" aria-label="Buscar"></button><button class="icobtn" id="dark" aria-label="Modo oscuro"></button><span id="syncBadge" class="syncbadge" role="status" aria-live="polite"><span class="sdot"></span><span class="stxt"></span></span><button class="icobtn" id="profile" aria-label="Cuenta e inicio de sesión"></button></header>
+<header><img id="logo" src="logo.png" alt="Logotipo" width="38" height="38" decoding="async"><button id="back" style="display:none" aria-label="Atrás">← Atrás</button><h1 id="ttl">Test Celador Conductor</h1><button class="icobtn" id="dark" aria-label="Modo oscuro"></button><span id="syncBadge" class="syncbadge" role="status" aria-live="polite"><span class="sdot"></span><span class="stxt"></span></span><button class="icobtn" id="profile" aria-label="Cuenta e inicio de sesión"></button></header>
 <main id="app">Cargando preguntas…</main><nav class="bottom" id="bottom"></nav>
 <script src="data/preguntas.js"></script><script src="sync-config.js"></script>
 <script>
@@ -920,7 +920,7 @@ function wmInvisible(){let bits='';for(const c of wmCode())bits+=parseInt(c,16).
  return '\u2060'+bits.split('').map(b=>b==='1'?'\u200c':'\u200b').join('')+'\u2060'}
 const wmText=t=>esc(t)+wmInvisible();
 const wmAttr=q=>' data-wm="'+wmCode()+'"'+(q&&q.id?' data-wmq="'+esc(q.id)+'"':'');
-const APP_VERSION='1.140';
+const APP_VERSION='1.141';
 const versionLine=()=>'<p class="mut" style="margin-top:4px">Versi\u00f3n de la app: <b>'+APP_VERSION+'</b></p>';
 const wmLine=()=>'<p class="mut" style="margin-top:10px">Marca de agua activa \u00b7\u00b7\u00b7\u00b7\u00b7'+wmCode().slice(-4)+'</p>';
 
@@ -974,7 +974,6 @@ if(localStorage.getItem('tcc-dark')==='1')document.body.classList.add('dark');
  },{passive:true});
  window.addEventListener('resize',()=>{if(document.documentElement.scrollHeight<=window.innerHeight+8)mostrar()});
 })();
-$('#search').onclick=()=>routes.buscar();
 $('#profile').onclick=()=>routes.cuenta();
 $('#dark').onclick=()=>{document.body.classList.toggle('dark');localStorage.setItem('tcc-dark',document.body.classList.contains('dark')?'1':'0')};
 // Navegación (29-12-2026, arreglo del bucle de atrás): las secciones
@@ -996,7 +995,7 @@ function goRoot(fn,title,nav){
 function irInicio(){stack=[stack[0]];history.pushState({},'');render()}
 const IC={home:'<path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/>',book:'<path d="M5 4h13a1 1 0 0 1 1 1v15H6a1 1 0 0 1-1-1z"/><path d="M5 16a1 1 0 0 1 1-1h13"/>',doc:'<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>',clock:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2M9 2h6"/>',target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/>',hist:'<path d="M4 12a8 8 0 1 1 2.3 5.6M4 12V6m0 6h6"/><path d="M12 8v4l3 2"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/>',moon:'<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/>',shuffle:'<path d="M4 6h4l8 12h4m0 0-3-3m3 3-3 3M4 18h4l2.5-3.8M13.5 9.8 16 6h4m0 0-3-3m3 3-3 3"/>',bulb:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 1 3.5 10.9c-.7.5-1 1.2-1 2.1h-5c0-.9-.3-1.6-1-2.1A6 6 0 0 1 12 3z"/>',ban:'<circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/>',play:'<path d="M7 5l12 7-12 7z" fill="currentColor" stroke="none"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>',layers:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',chart:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',star:'<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>',note:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',vol:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>',pause:'<path d="M9 5v14M15 5v14"/>',stop:'<rect x="6" y="6" width="12" height="12" rx="2"/>',spark:'<path d="M12 3l1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',cards:'<rect x="3" y="6" width="13" height="15" rx="2"/><path d="M8 6V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-3M7 11h6M7 15h4"/>'};
 const ic=n=>`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${IC[n]}</svg>`;
-$('#search').innerHTML=ic('search');$('#dark').innerHTML=ic('moon');$('#profile').innerHTML=ic('user');
+$('#dark').innerHTML=ic('moon');$('#profile').innerHTML=ic('user');
 // Barra inferior despejada y personalizable (29-12-2026): por defecto 5
 // secciones (Inicio, Temas, Seguimiento, Turnos, Aura; Turnos tiene que
 // estar, pidió Cristobal). En el perfil
@@ -1047,7 +1046,6 @@ function accesoScreen(){
 function render(){
  const sinSesion=typeof syncConfigured==='function'&&syncConfigured()&&!auth;
  const navEl=$('#bottom');if(navEl)navEl.style.display=sinSesion?'none':'';
- const buscarEl=$('#search');if(buscarEl)buscarEl.style.display=sinSesion?'none':'';
  const perfilEl=$('#profile');if(perfilEl)perfilEl.style.display=sinSesion?'none':'';
  if(sinSesion){$('#ttl').textContent='Iniciar sesión';$('#ttl').style.display='none';$('#back').style.display='none';app.innerHTML='';document.body.classList.remove('quizfit');if(typeof pararAudio==='function')pararAudio();accesoScreen();window.scrollTo(0,0);return}
  const cur=stack[stack.length-1];bottomNav(cur.nav);$('#ttl').textContent=cur.title;const home1=stack.length===1;$('#ttl').style.display=home1?'none':'';$('#logo').style.display='';$('#back').style.display=stack.length>1?'':'none';document.querySelector('header').classList.toggle('conatras',stack.length>1);app.innerHTML='';document.body.classList.remove('quizfit');app.style.minHeight='';if(typeof pararAudio==='function')pararAudio();cur.fn();if(typeof updateProfileIcon==='function')updateProfileIcon();if(typeof updateSyncBadge==='function')updateSyncBadge();window.scrollTo(0,0);if(window.__barraMostrar)window.__barraMostrar()}
@@ -1271,7 +1269,7 @@ function home(){
  ['aura','spark','Aura · Pregúntale a tu temario','Busca tu duda en el temario y en los test y te explica la correcta y las incorrectas, sin internet'],
  ['previsibles','bulb','Preguntas previsibles','1.078 inventadas al estilo oficial · no oficiales'],
  ['derogadas','ban','Derogadas y anuladas','197 derogadas/fuera de programa y 36 anuladas, por tema · solo consulta'],
- ['buscar','search','Buscador global','Busca a la vez en preguntas y en el temario']])+
+])+
  grupo('Como el examen',[
  ['simulacro','clock','Simulacro','75 preguntas · corregir una a una o al final'],
  ['examenes','doc','Exámenes oficiales por año','13 exámenes completos, 1.648 preguntas'],
@@ -1566,7 +1564,7 @@ function pintarExplicacion(q,sel,letraSel,letraOk,orden,letraDe){
  z.innerHTML=`<div class="expl">
   <p>${explRedaccion(q,r,sel,letraSel,letraOk)}</p>
   ${auraDetalleHtml(q,expl,orden,letraDe)}
-  <div class="nav"><button id="explVer">Ver en el temario</button></div></div>`;
+  <div class="nav"><button id="explVer">Abrir en el temario</button></div></div>`;
  programarAjuste();
  const btn=$('#explVer');
  if(btn)btn.onclick=()=>{
@@ -3373,51 +3371,7 @@ function mazo(cartas,titulo){
  draw();
 }
 
-// ===== Buscador global: preguntas + temario =====
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
-function buscarScreen(){
- app.innerHTML=`<input type="search" id="q" placeholder="Buscar en preguntas y temario… (ej.: tacógrafo, art. 43, plazo)">
- <div id="res"><p class="mut">Escribe al menos 3 letras. Busca a la vez en las preguntas del banco y en los 29 temas del temario.</p></div>`;
- const inp=$('#q');inp.focus();
- let timer=null,seq=0;
- inp.oninput=()=>{clearTimeout(timer);timer=setTimeout(()=>buscarGlobal(inp.value.trim(),++seq),220)};
- function buscarGlobal(v,miSeq){
- const res=$('#res');if(!res)return;
- if(v.length<3){res.innerHTML='<p class="mut">Escribe al menos 3 letras.</p>';return}
- const nv=norm(v);
- if(!buscarScreen._idx)buscarScreen._idx=practicables().map(q=>({q,n:norm(q.enunciado+' '+Object.values(q.opciones||{}).join(' '))}));
- const hitsQ=buscarScreen._idx.filter(x=>x.n.includes(nv)).map(x=>x.q);
- const shownQ=hitsQ.slice(0,30);
- res.innerHTML=`<h3>❓ Preguntas del banco (${hitsQ.length})</h3>`+
-  (shownQ.length?'<div class="grid2">'+shownQ.map(q=>`<button class="card" data-id="${q.id}">
-   <div class="tag">Tema ${q.tema}</div><p style="color:var(--tx)"${wmAttr(q)}>${wmText(q.enunciado)}</p></button>`).join('')+'</div>'+
-   (hitsQ.length>30?'<p class="mut">Mostrando las 30 primeras; afina la búsqueda para ver menos.</p>':'')
-  :'<p class="mut">Ninguna pregunta con «'+esc(v)+'».</p>')+
-  `<h3>📖 Temario</h3><div id="resTem"><p class="mut">Buscando en los 29 temas…</p></div>`;
- res.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{
-  const q=byId()[b.dataset.id];go(()=>quiz([q],'Tema '+q.tema,S.ans),'Pregunta','temas')});
- loadTemario().then(temas=>{
-  if(miSeq!==seq)return;
-  const zona=$('#resTem');if(!zona)return;
-  const cache=buscarScreen._tc||(buscarScreen._tc=new Map());
-  const hits=temas.map(t=>{
-  let c0=cache.get(t.tema);if(!c0){const tx=stripHtml(t.html);c0={txt:tx,ntxt:norm(tx)};cache.set(t.tema,c0)}
-  const txt=c0.txt,ntxt=c0.ntxt;
-  let c=0,p=ntxt.indexOf(nv),primera=p;
-  while(p>=0&&c<999){c++;p=ntxt.indexOf(nv,p+nv.length)}
-  const snip=primera>=0?txt.slice(Math.max(0,primera-90),primera+nv.length+110).trim():'';
-  return {t,c,snip};
-  }).filter(x=>x.c);
-  zona.innerHTML=hits.length?'<div class="grid2">'+hits.map(x=>
-   `<button class="card" data-temhit="${x.t.tema}"><div class="tag">Tema ${x.t.tema} · ${x.c} ${x.c===1?'vez':'veces'}</div>
-   <p style="color:var(--tx)"><b>${esc(x.t.titulo)}</b></p><p class="snip">…${esc(x.snip)}…</p></button>`).join('')+'</div>'
-  :'<p class="mut">«'+esc(v)+'» no aparece en el temario.</p>';
-  zona.querySelectorAll('[data-temhit]').forEach(b=>b.onclick=()=>{
-  const t=temas.find(x=>x.tema==b.dataset.temhit);
-  go(()=>lector(t,v),'Tema '+t.tema+' · Temario')});
- }).catch(()=>{const zona=$('#resTem');if(zona)zona.innerHTML='<p class="mut">No se pudo cargar el temario para buscar.</p>'});
- }
-}
 /*TARJETAS-END*/
 
 // ===== Qué mirarte: tus fallos cruzados con el peso histórico =====
@@ -3881,6 +3835,10 @@ function auraUnaHtml(consulta,r,etiqueta,pideOpciones){
  let h='';
  if(etiqueta)h+=`<h3 style="margin-top:14px">🔎 ${esc(etiqueta)}</h3>`;
  if(a.seguimiento)h+=`<p class="mut">Lo busco teniendo en cuenta tu pregunta anterior.</p>`;
+ if(a.intenciones.includes('donde')&&(r.frags.length||r.preguntas.length)){
+  h+=`<p><b>Está aquí:</b></p><div class="nav">`+
+   r.frags.slice(0,3).map(f=>`<button data-aura-tem="${f.tema}" data-aura-ap="${esc(f.apartadoId||'')}">📖 Tema ${f.tema}${f.apartado?' · '+esc(f.apartado):''}</button>`).join('')+
+   r.preguntas.slice(0,2).map(x=>`<button data-aura-q="${esc(x.q.id)}">❓ Pregunta · Tema ${x.q.tema}</button>`).join('')+'</div>'}
  // Respuesta corta: frases literales, sin redactar datos nuevos.
  const frases=r.frags.length?auraFrases(r.frags[0],a):[];
  if(frases.length||r.tarjetas.length){
@@ -3922,7 +3880,7 @@ function auraScreen(){
  // queda la conversación limpia (petición de Cristobal, 30-12-2026).
  const intro=auraChat.length?'':`<div class="card qmhero aurahead" id="auraIntro">
  <h2>✨ Aura</h2>
- <p>Pregúntame lo que quieras de tu temario: busco en tu temario, tus tarjetas y tus test y te cito el fragmento tal cual. Si no lo encuentro, te lo digo: no me lo invento.</p>
+ <p>Pregúntame lo que quieras de tu temario, o dónde está algo: busco en tu temario, tus tarjetas y tus test, te cito el fragmento tal cual y te llevo al sitio exacto. Si no lo encuentro, te lo digo: no me lo invento.</p>
  <div class="aurachips">${['¿Qué dice el artículo 43 de la Constitución?','¿Cada cuánto se pasa la ITV de una ambulancia?','¿Qué funciones tiene el celador conductor?','Diferencia entre excedencia voluntaria y forzosa'].map(e=>`<button data-aura-ej="${esc(e)}">${esc(e)}</button>`).join('')}</div></div>`;
  app.innerHTML=intro+`
  <div id="auraChat"></div><div class="auraspacer" aria-hidden="true"></div>
@@ -4207,7 +4165,6 @@ function turnosScreen(){
 
 const routes={
  cuenta:()=>go(cuentaScreen,'Cuenta y sincronización',null),
- buscar:()=>go(buscarScreen,'Buscador global',null),
  tarjetas:()=>go(tarjetasScreen,'Tarjetas de datos clave',null),
  temas:()=>goRoot(()=>{temaList('banco',S.ans,t=>go(()=>bloques(t,S.ans,'Tema '+t.tema),'Tema '+t.tema));
   app.insertAdjacentHTML('afterbegin','<div class="tabs tematabs"><button class="on" aria-pressed="true">Test</button><button id="aTemario" aria-pressed="false">Temario</button></div><button class="card turnocard" id="aExamenes" style="margin:0 0 14px">'+ic('doc')+'<span>Exámenes oficiales por año<small>13 exámenes completos, 1.648 preguntas · toca para abrirlos</small></span><span class="chev">›</span></button>');
@@ -4349,8 +4306,7 @@ function precargarExtra(){
  const go2=()=>{ensureExtra().catch(()=>{});ensurePrev().catch(()=>{});
   // Índices del buscador y de preguntas listos en reposo: la primera
   // búsqueda no paga la construcción del índice al teclear.
-  try{practicables();byId();
-   if(!buscarScreen._idx)buscarScreen._idx=practicables().map(q=>({q,n:norm(q.enunciado+' '+Object.values(q.opciones||{}).join(' '))}))}catch(e){}};
+  try{practicables();byId()}catch(e){}};
  if(window.requestIdleCallback)requestIdleCallback(go2,{timeout:2500});
  else setTimeout(go2,900)}
 /* Previsibles (1.078 inventadas, ~766 KB): tampoco bloquean el arranque

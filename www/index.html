@@ -2505,17 +2505,18 @@ function auraContexto(r){
  const trozos=[];
  for(const parte of (r.partes||[])){
   const x=parte.r||parte;
-  for(const f of (x.frags||[]).slice(0,6))trozos.push('[Tema '+f.tema+'. '+String(f.titulo||'').replace(/^Tema \d+\.\s*/,'')+(f.apartado?' · '+f.apartado:'')+'] '+String(f.txt||'').slice(0,1400));
+  for(const f of (x.frags||[]).slice(0,8))trozos.push('[Tema '+f.tema+'. '+String(f.titulo||'').replace(/^Tema \d+\.\s*/,'')+(f.apartado?' · '+f.apartado:'')+'] '+String(f.txt||'').slice(0,1600));
   for(const t of (x.tarjetas||[]).slice(0,3))trozos.push('[Tarjeta · Tema '+t.t.tema+'] '+t.t.frente+': '+t.t.dorso);
   for(const q of (x.preguntas||[]).slice(0,3))trozos.push('[Test · Tema '+q.q.tema+'] '+q.q.enunciado+' Respuesta correcta '+q.q.correcta+': '+((q.q.opciones||{})[q.q.correcta]||''));
  }
- return trozos.slice(0,14).join('\n\n');
+ return trozos.slice(0,20).join('\n\n');
 }
 async function auraGemini(consulta,contexto,historial){
  if(!contexto)throw new Error('sin contexto');
- const prompt='Eres Aura, la ayudante de estudio de un opositor a celador conductor del SAS. Responde en español, claro y directo, razonando como un buen profesor: primero la respuesta, después el porqué con el dato concreto, y cita el tema y el fragmento tal cual entre comillas. Si hay trampa o confusión frecuente en los fragmentos, avísala.\n'+(historial?'CONVERSACIÓN ANTERIOR (solo para entender referencias como «la categoría» o «eso»; no es fuente de datos):\n'+historial+'\n\n':'')+
- 'REGLA ESTRICTA: contesta ÚNICAMENTE con la información de los fragmentos de su temario que van abajo. No uses tu memoria ni conocimiento externo. Cita el tema y el fragmento tal cual entre comillas cuando afirmes un dato. Si la respuesta no está en los fragmentos, di exactamente: «Eso no está en tu temario» y no añadas datos. Si explicas una pregunta de test, explica por qué la correcta lo es y por qué las demás no, solo desde los fragmentos. Si pregunta cuáles son o pide una lista (p. ej. los artículos de la categoría), enuméralos uno a uno desde los fragmentos aunque estén repartidos en varios.\n\nFRAGMENTOS:\n'+contexto+'\n\nPREGUNTA: '+consulta;
- return geminiLlamada(prompt,900);
+ const prompt='Eres Aura, la ayudante de estudio de un opositor a celador conductor del SAS. Responde en español claro y directo, razonando como un buen profesor que conoce las trampas del examen.\n'+(historial?'CONVERSACIÓN ANTERIOR (solo para entender referencias como «la categoría», «eso» o «y si es al revés»; no es fuente de datos):\n'+historial+'\n\n':'')+
+ 'CÓMO RESPONDER: 1) Primero la respuesta directa en una o dos frases, con el dato exacto (número, plazo, artículo, órgano) tal como sale en los fragmentos. 2) Después el porqué, explicando el razonamiento y citando el tema y el fragmento tal cual entre comillas. 3) Si hay trampa, confusión frecuente, excepción o negación («no», «excepto», «salvo») en los fragmentos, avísala al final en una línea que empiece por «Ojo:». Si pide una diferencia, compáralos punto por punto. Si pide una lista o «cuáles son», enumera uno a uno aunque estén repartidos en varios fragmentos. Si la pregunta viene mal escrita, con faltas o con rodeos, interpreta lo que quiere decir y responde a eso, sin corregirle la ortografía. Si pregunta por un caso práctico, aplica la regla de los fragmentos al caso paso a paso.\n'+
+ 'REGLA ESTRICTA: contesta ÚNICAMENTE con la información de los fragmentos de su temario que van abajo. No uses tu memoria ni conocimiento externo, aunque creas saberlo. No completes huecos con datos de fuera: si los fragmentos responden solo en parte, di lo que sí está y añade «eso otro no está en tu temario». Solo si la respuesta no está en absoluto en los fragmentos, di exactamente: «Eso no está en tu temario» y no añadas datos. Si explicas una pregunta de test, explica por qué la correcta lo es y por qué cada una de las demás no, solo desde los fragmentos, y nunca digas que una respuesta correcta no encaja.\n\nFRAGMENTOS:\n'+contexto+'\n\nPREGUNTA: '+consulta;
+ return geminiLlamada(prompt,1200);
 }
 function geminiHtml(){
  const tiene=!!geminiClave();
@@ -3864,9 +3865,40 @@ const AURA_SIN=[
  ['silencio','administrativo'],['prescripcion','caducidad'],['responsabilidad','patrimonial'],
  ['contrato','contratacion'],['presupuesto','gasto'],['subvencion','ayuda'],
  ['tasa','precio','publico'],['impuesto','tributo'],['empadronamiento','padron'],['constitucion','ce','constitucional'],['lgs','ley','general','sanidad'],['estatuto','personal','sanitario'],
+ ['fallo','error','penalizacion','descuento','resta'],['acierto','correcta','respuesta'],
+ ['nota','puntuacion','calificacion'],['quirofano','bloque','quirurgico'],
+ ['esteril','asepsia','antisepsia'],['sueros','suero','perfusion'],
+ ['tension','presion','arterial'],['pulso','frecuencia','cardiaca'],
+ ['temperatura','fiebre','termometro'],['saturacion','oximetro','oxigeno'],
+ ['glucemia','glucosa','diabetes'],['camilla','silla','ruedas','traslado'],
+ ['muletas','andador','baston'],['grua','elevador','paciente'],
+ ['aislamiento','contagio','infeccion'],['mascarilla','guantes','bata'],
+ ['lavado','manos','higiene'],['residuos','contenedor','bolsa'],
+ ['mortuorio','autopsia','cadaver'],['urgencias','triaje','clasificacion'],
+ ['ambulancia','soporte','vital','medicalizado'],['conductor','permiso','categoria'],
+ ['itv','revision','inspeccion'],['tacografo','discos','descanso'],
+ ['velocidad','limite','maxima'],['distancia','frenado','reaccion'],
+ ['alcohol','tasa','aire','espirado'],['movil','telefono','detraccion'],
+ ['excedencia','voluntaria','forzosa'],['permiso','sin','sueldo'],
+ ['trienio','antiguedad','anos'],['carrera','profesional','nivel'],
+ ['bolsa','seleccion','contratacion'],['ope','oposicion','convocatoria'],
+ ['recurso','alzada','reposicion','plazo'],['silencio','estimatorio','desestimatorio'],
 ];
+function auraDistancia(a,b){if(Math.abs(a.length-b.length)>2)return 9;
+ let prev=[...Array(b.length+1).keys()];
+ for(let i=1;i<=a.length;i++){const cur=[i];
+  for(let j=1;j<=b.length;j++)cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));
+  prev=cur}return prev[b.length]}
 function auraExpansion(kw){
  const peso={};kw.forEach(w=>peso[w]=1);
+ // Tolerancia a faltas: «esedencia», «quirofano» mal escrito, etc.
+ // Si una palabra no está en el vocabulario conocido, se añaden las
+ // parecidas (distancia 1, o 2 en palabras largas) con peso menor.
+ const vocab=new Set();for(const g of AURA_SIN)for(const w of g)vocab.add(auraStem(w));
+ for(const w of kw){if(w.length<5||vocab.has(w)||/^\d/.test(w))continue;
+  for(const v of vocab){if(Math.abs(v.length-w.length)>2)continue;
+   const d=auraDistancia(w,v);
+   if(d===1||(d===2&&w.length>=8)||v.startsWith(w.slice(0,5)))if(!(v in peso))peso[v]=1}}
  const presentes=new Set(kw);
  for(const grupo of AURA_SIN){
   const stems=grupo.map(auraStem);
@@ -4026,7 +4058,7 @@ function auraBuscarUna(consulta,temas,tarjetas,contexto){
   const solapa=selF.some(s=>s.tema===f.tema&&s.apartado===f.apartado);
   const casiIgual=selF.some(s=>s.norm.slice(0,90)===f.norm.slice(0,90));
   const penaliza=solapa||casiIgual?0.55:1;
-  if(f.score*penaliza<(a.seguimiento?7:a.intenciones.includes('norma')&&f.originales>=2?8:selF.length?9:11))continue;
+  if(f.score*penaliza<(a.seguimiento?7:a.intenciones.includes('norma')&&f.originales>=2?8:selF.length?7:8))continue;
   if(f.originales<Math.min(2,a.kw.length)&&!a.ent.art&&!a.ent.siglas.length)continue;
   selF.push(f);
  }

@@ -920,7 +920,7 @@ function wmInvisible(){let bits='';for(const c of wmCode())bits+=parseInt(c,16).
  return '\u2060'+bits.split('').map(b=>b==='1'?'\u200c':'\u200b').join('')+'\u2060'}
 const wmText=t=>esc(t)+wmInvisible();
 const wmAttr=q=>' data-wm="'+wmCode()+'"'+(q&&q.id?' data-wmq="'+esc(q.id)+'"':'');
-const APP_VERSION='1.139';
+const APP_VERSION='1.140';
 const versionLine=()=>'<p class="mut" style="margin-top:4px">Versi\u00f3n de la app: <b>'+APP_VERSION+'</b></p>';
 const wmLine=()=>'<p class="mut" style="margin-top:10px">Marca de agua activa \u00b7\u00b7\u00b7\u00b7\u00b7'+wmCode().slice(-4)+'</p>';
 
@@ -2220,16 +2220,16 @@ function auraContexto(r){
  const trozos=[];
  for(const parte of (r.partes||[])){
   const x=parte.r||parte;
-  for(const f of (x.frags||[]).slice(0,4))trozos.push('[Tema '+f.tema+'. '+String(f.titulo||'').replace(/^Tema \d+\.\s*/,'')+(f.apartado?' · '+f.apartado:'')+'] '+String(f.txt||'').slice(0,1400));
+  for(const f of (x.frags||[]).slice(0,6))trozos.push('[Tema '+f.tema+'. '+String(f.titulo||'').replace(/^Tema \d+\.\s*/,'')+(f.apartado?' · '+f.apartado:'')+'] '+String(f.txt||'').slice(0,1400));
   for(const t of (x.tarjetas||[]).slice(0,3))trozos.push('[Tarjeta · Tema '+t.t.tema+'] '+t.t.frente+': '+t.t.dorso);
   for(const q of (x.preguntas||[]).slice(0,3))trozos.push('[Test · Tema '+q.q.tema+'] '+q.q.enunciado+' Respuesta correcta '+q.q.correcta+': '+((q.q.opciones||{})[q.q.correcta]||''));
  }
- return trozos.slice(0,10).join('\n\n');
+ return trozos.slice(0,14).join('\n\n');
 }
-async function auraGemini(consulta,contexto){
+async function auraGemini(consulta,contexto,historial){
  if(!contexto)throw new Error('sin contexto');
- const prompt='Eres Aura, la ayudante de estudio de un opositor a celador conductor del SAS. Responde en español, claro y breve.\n'+
- 'REGLA ESTRICTA: contesta ÚNICAMENTE con la información de los fragmentos de su temario que van abajo. No uses tu memoria ni conocimiento externo. Cita el tema y el fragmento tal cual entre comillas cuando afirmes un dato. Si la respuesta no está en los fragmentos, di exactamente: «Eso no está en tu temario» y no añadas datos. Si explicas una pregunta de test, explica por qué la correcta lo es y por qué las demás no, solo desde los fragmentos.\n\nFRAGMENTOS:\n'+contexto+'\n\nPREGUNTA: '+consulta;
+ const prompt='Eres Aura, la ayudante de estudio de un opositor a celador conductor del SAS. Responde en español, claro y directo, razonando como un buen profesor: primero la respuesta, después el porqué con el dato concreto, y cita el tema y el fragmento tal cual entre comillas. Si hay trampa o confusión frecuente en los fragmentos, avísala.\n'+(historial?'CONVERSACIÓN ANTERIOR (solo para entender referencias como «la categoría» o «eso»; no es fuente de datos):\n'+historial+'\n\n':'')+
+ 'REGLA ESTRICTA: contesta ÚNICAMENTE con la información de los fragmentos de su temario que van abajo. No uses tu memoria ni conocimiento externo. Cita el tema y el fragmento tal cual entre comillas cuando afirmes un dato. Si la respuesta no está en los fragmentos, di exactamente: «Eso no está en tu temario» y no añadas datos. Si explicas una pregunta de test, explica por qué la correcta lo es y por qué las demás no, solo desde los fragmentos. Si pregunta cuáles son o pide una lista (p. ej. los artículos de la categoría), enuméralos uno a uno desde los fragmentos aunque estén repartidos en varios.\n\nFRAGMENTOS:\n'+contexto+'\n\nPREGUNTA: '+consulta;
  return geminiLlamada(prompt,900);
 }
 function geminiHtml(){
@@ -3531,6 +3531,7 @@ let auraChat=[];let auraQIndex=null;let auraTIndex=null;let auraUltima=null;
 const AURA_STOP=new Set(('aura dime explicame explica explicamelo correcta correctas incorrecta incorrectas opcion opciones quiero saber busca buscame donde pone que dice sobre tema test pregunta preguntas examen oposicion cada cuanto cuanta cuantos cuantas pasa pasan pasar tiempo veces forma manera tipo tipos parte cosa cosas cual cuales cuando quien quienes como para por con sin una uno unos unas los las del es se en el la de al lo su sus este esta estos estas entre segun siguiente hay son ser tiene tienen puede pueden debe deben me te le les nos ya muy mas menos tambien ademas entonces eso esto ello ahi aqui alli mismo misma otro otra otros otras todo toda todos todas algun alguna ningun ninguna hace hacer hecho va van ir ser sido estar esta estan estoy eres somos favor gracias hola buenas vale ok tengo tienes pillan quitan corresponden corresponde han caido caen si no y o u e ni pero porque pues como cuando donde quien que cual').split(' '));
 function auraStem(w){
  if(/^\d/.test(w))return w.replace(',','.');
+ if(/^(articulo|articulos|arts|art)$/.test(w))return 'art';
  w=w.replace(/ciones$/,'cion').replace(/siones$/,'sion').replace(/mente$/,'')
     .replace(/(ando|iendo|ado|ada|ados|adas|ido|ida|idos|idas)$/,'')
     .replace(/(ar|er|ir)$/,m=>w.length>7?'':m);
@@ -3589,7 +3590,8 @@ const AURA_SIN=[
  ['infarto','corazon','cardiaco'],['ictus','cerebral'],['diabetes','glucosa','azucar'],
  ['higiene','limpieza','desinfeccion','esterilizacion'],['residuo','basura','desecho'],
  ['lenceria','ropa','sabana'],['mortuorio','cadaver','fallecido','exitus'],
- ['celador','conductor'],['quirófano','quirofano'],['urgencias','emergencias'],
+ ['celador','conductor'],['categoria','celador','conductor','creacion','orden'],
+ ['articulo','art','norma','orden','estatuto','decreto'],['quirófano','quirofano'],['urgencias','emergencias'],
  ['farmacia','medicamento','farmaco'],['radiologia','rayos'],['laboratorio','analisis'],
  ['cita','consulta'],['ingreso','hospitalizacion'],['alta','informe'],
  ['trasplante','organo'],['donacion','sangre'],['vacuna','vacunacion'],
@@ -3599,7 +3601,7 @@ const AURA_SIN=[
  ['firma','electronica','certificado'],['sede','electronica'],['notificacion','comunicacion'],
  ['silencio','administrativo'],['prescripcion','caducidad'],['responsabilidad','patrimonial'],
  ['contrato','contratacion'],['presupuesto','gasto'],['subvencion','ayuda'],
- ['tasa','precio','publico'],['impuesto','tributo'],['empadronamiento','padron'],
+ ['tasa','precio','publico'],['impuesto','tributo'],['empadronamiento','padron'],['constitucion','ce','constitucional'],['lgs','ley','general','sanidad'],['estatuto','personal','sanitario'],
 ];
 function auraExpansion(kw){
  const peso={};kw.forEach(w=>peso[w]=1);
@@ -3643,9 +3645,10 @@ function auraAnalizar(consulta,contexto){
  let kw=auraTokens(consulta);
  // Fuera el número de tema/artículo como palabra suelta: va como entidad.
  if(ent.tema)kw=kw.filter(w=>w!==String(ent.tema));
- const seguimiento=/^(y|e|pero|entonces|vale|ok)\b|eso|esto|ello|ese|esa|esos|esas|el mismo|la misma|ahi|alli|mas sencillo|mas simple|ejemplo|preguntas/.test(ent.norm.trim())||kw.length<=2;
+ const seguimiento=/^(y|e|pero|entonces|vale|ok)\b|eso|esto|ello|ese|esa|esos|esas|el mismo|la misma|ahi|alli|mas sencillo|mas simple|ejemplo|preguntas/.test(ent.norm.trim())||/\b(la|esa|esta|su) categoria\b/.test(ent.norm)||(kw.includes('categori')&&!!contexto);
  if(seguimiento)kw=kw.filter(w=>!['pregunta','ejempl','caido','sencill','simple','eso','esto'].includes(w));
  let peso=auraExpansion(kw);
+ if(kw.includes('categori')){for(const w of ['celador','conductor','creacion','orden'])if(!(w in peso))peso[w]=0.8}
  let usadoContexto=false;
  if(contexto&&seguimiento&&contexto.kw&&contexto.kw.length){
   usadoContexto=true;
@@ -3713,6 +3716,7 @@ function auraPuntuarBloque(b,a,idx){
  }
  for(const n of a.ent.numeros){
   const num=n.replace(/\s+/g,' ');
+  if(/^\d$/.test(num))continue; // un «3 artículos» no es un dato que buscar tal cual
   if(b.norm.includes(num))score+=4;
   else if(b.norm.includes(num.split(' ')[0]))score+=1.5;
  }
@@ -3722,6 +3726,12 @@ function auraPuntuarBloque(b,a,idx){
   const re=AURA_INT_SENAL[inten];
   if(re&&re.test(b.norm))score+=inten==='plazo'||inten==='cantidad'?4.5:2.6;
  }
+ if(a.kw.includes('categori')&&a.kw.includes('art')){
+  if(/categoria|celador/.test(b.norm)||/categoria|celador/.test(explNorm(b.apartado+' '+b.titulo))){
+   const arts=(b.norm.match(/art(?:iculo|\.)?\s*\d/g)||[]).length;
+   score+=Math.min(arts,4)*3;if(/datos clave/.test(explNorm(b.apartado)))score+=4;
+   if(/art\.?\s*[123]\b|articulo [123]\b/.test(b.norm))score+=5;
+  }else score-=12}
  if(a.ent.tema&&b.tema===a.ent.tema)score+=6;
  if(a.intenciones.includes('funciones')&&/funcion/.test(explNorm(b.apartado)))score+=6;
  if(a.kw.length>=2&&a.kw.every(w=>b.apToks.has(w)))score+=8;
@@ -3750,11 +3760,11 @@ function auraBuscarUna(consulta,temas,tarjetas,contexto){
  // Selección con diversidad: no repetir apartado ni casi el mismo texto.
  const selF=[];
  for(const f of cands){
-  if(selF.length>=4)break;
+  if(selF.length>=(a.intenciones.includes('norma')?6:4))break;
   const solapa=selF.some(s=>s.tema===f.tema&&s.apartado===f.apartado);
   const casiIgual=selF.some(s=>s.norm.slice(0,90)===f.norm.slice(0,90));
   const penaliza=solapa||casiIgual?0.55:1;
-  if(f.score*penaliza<(a.seguimiento?7:selF.length?9:11))continue;
+  if(f.score*penaliza<(a.seguimiento?7:a.intenciones.includes('norma')&&f.originales>=2?8:selF.length?9:11))continue;
   if(f.originales<Math.min(2,a.kw.length)&&!a.ent.art&&!a.ent.siglas.length)continue;
   selF.push(f);
  }
@@ -3875,7 +3885,12 @@ function auraUnaHtml(consulta,r,etiqueta,pideOpciones){
  const frases=r.frags.length?auraFrases(r.frags[0],a):[];
  if(frases.length||r.tarjetas.length){
   h+=`<p><b>Respuesta corta</b>${r.confianza==='baja'?' <span class="mut">(lo más cercano que he encontrado; compruébalo en el fragmento)</span>':''}:</p>`;
-  if(frases.length)h+=`<blockquote>${frases.map(x=>auraResaltar(x,a)).join(' ')}</blockquote>`;
+  const comp=[];const vistosC=new Set();
+  for(const f of r.frags.slice(0,3))for(const fr of auraFrases(f,a)){
+   const k=fr.slice(0,60);if(vistosC.has(k))continue;vistosC.add(k);
+   comp.push({fr,tema:f.tema});if(comp.length>=3)break}
+  if(comp.length>1)h+=`<ul>${comp.map(x=>`<li>${auraResaltar(x.fr,a)} <span class="mut">(Tema ${x.tema})</span></li>`).join('')}</ul>`;
+  else if(frases.length)h+=`<blockquote>${frases.map(x=>auraResaltar(x,a)).join(' ')}</blockquote>`;
   if(r.tarjetas.length)h+=r.tarjetas.map(x=>`<div class="auraq"><div class="tag">Dato clave · Tema ${x.t.tema}</div><p><b>${esc(x.t.frente)}:</b> ${auraResaltar(x.t.dorso,a)}</p></div>`).join('');
  }
  if(r.frags.length){
@@ -3937,7 +3952,9 @@ function auraScreen(){
    let avisoGemini='';
    if(geminiClave()&&navigator.onLine!==false){
     try{
-     const rGem=await auraGemini(consulta,auraContexto(r));
+     const historial=auraChat.slice(0,-2).slice(-6).map(m=>(m.de==='yo'?'Él: '+m.txt:'Aura: '+String(m.html||'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').slice(0,400))).join('\n');
+     const rGem=await auraGemini(consulta,auraContexto(r),historial);
+     if(/eso no está en tu temario/i.test(rGem.txt)&&r.partes.some(p=>(p.r.frags||[]).length))throw new Error('Gemini no lo vio en los fragmentos');
      // Una sola respuesta por pregunta (Cristobal, 30-12-2026): con
      // internet y clave solo Gemini; las fuentes van en desplegable
      // cerrado, sin la respuesta offline debajo.
@@ -4060,7 +4077,7 @@ function planResumen(desde,hasta){
 function turnosScreen(){
   let mesVista=new Date();mesVista.setDate(1);
   let diaSel=planFecha(new Date());
-  let vistaExtra='resumen',resumenModo='mes';
+  let vistaExtra='resumen',resumenModo='mes',turnosAbierto=false;
   let rangoDesde=planFecha(new Date(new Date().getFullYear(),new Date().getMonth(),1));
   let rangoHasta=planFecha(new Date(new Date().getFullYear(),new Date().getMonth()+1,0));
   const draw=()=>{
@@ -4092,6 +4109,7 @@ function turnosScreen(){
      ${planTipos().map(t=>`<button class="plantipo${p.turnos[diaSel]===t.id?' on':''}" data-plan-tipo="${esc(t.id)}" style="background:${esc(t.color)}" title="${esc(t.desc)}">${esc(t.label)}</button>`).join('')}
      <button class="plantipo borrar" data-plan-borrar>Borrar</button>
     </div>
+    <details id="planTurnosDet"${turnosAbierto?' open':''} style="margin-top:14px"><summary>Tus turnos: duración y quitar</summary>
     <h3>Crear un turno nuevo</h3>
     <div class="planadd">
      <input type="text" id="planNuevoNombre" placeholder="Nombre (ej.: Guardia, Curso…)" maxlength="24">
@@ -4100,9 +4118,9 @@ function turnosScreen(){
      <input type="color" id="planNuevoColor" value="#ffd6a5" aria-label="Color">
      <button class="primary" id="planNuevoAdd">Añadir</button>
     </div>
-    <h3>Tus turnos: duración y quitar</h3>
     <p class="mut">Pon cuánto dura cada turno en horas: se usa en el resumen y en el aviso de turno. Puedes quitar el turno que quieras; si está puesto en días, te aviso antes.</p>
     <div>${planTipos().map(t=>`<div class="plantiporow"><span class="chip" style="background:${esc(t.color)}"></span><span class="tnom">${esc(t.label)}${t.desc!==t.label?' <span class="mut">'+esc(t.desc)+'</span>':''}</span><input type="number" min="0" max="24" step="0.5" value="${planHorasTipo(t)}" data-plan-horastipo="${esc(t.id)}" aria-label="Horas de ${esc(t.label)}"><span class="mut">h</span><button class="quitar" data-plan-quitar-tipo="${esc(t.id)}" aria-label="Quitar ${esc(t.label)}">Quitar</button></div>`).join('')}</div>
+    </details>
    </div>
    <div class="card"><h2>📊 Resumen y año</h2>
     <div class="tabs" style="flex-wrap:wrap">
@@ -4144,6 +4162,7 @@ function turnosScreen(){
     })()}
    </div>
 `;
+   const ptd=app.querySelector('#planTurnosDet');if(ptd)ptd.ontoggle=()=>{turnosAbierto=ptd.open};
    app.querySelectorAll('[data-plan-dia]').forEach(b=>b.onclick=()=>{diaSel=b.dataset.planDia;draw()});
    app.querySelectorAll('[data-plan-tipo]').forEach(b=>b.onclick=()=>{p.turnos[diaSel]=b.dataset.planTipo;p.ts=Date.now();save();draw()});
    const bb=app.querySelector('[data-plan-borrar]');if(bb)bb.onclick=()=>{delete p.turnos[diaSel];p.ts=Date.now();save();draw()};

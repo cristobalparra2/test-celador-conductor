@@ -486,10 +486,12 @@ body.dark ::-webkit-scrollbar-thumb{background:#234433;border-color:var(--bg)}
 .auraopt.ko b{color:var(--red)}
 details.auraexpl{margin:8px 0}
 details.auraexpl>summary{cursor:pointer;font-weight:800;color:var(--grd);padding:8px 0}
-.auraform{position:sticky;bottom:calc(96px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;align-items:flex-end;background:color-mix(in srgb,var(--card) 92%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);border:1px solid var(--bd);border-radius:20px;padding:10px;margin-top:16px;box-shadow:var(--sh2);z-index:4}
+/* Barra de pregunta de Aura fija abajo, justo encima de la barra inferior
+   (Cristobal, 30-12-2026): nunca flotando en mitad de la pantalla. */
+.auraform{position:fixed;left:50%;transform:translateX(-50%);width:min(720px,calc(100% - 20px));bottom:calc(76px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;align-items:flex-end;background:color-mix(in srgb,var(--card) 92%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);border:1px solid var(--bd);border-radius:20px;padding:10px;box-shadow:var(--sh2);z-index:5}
 .auraform textarea{flex:1;min-width:0;min-height:48px;max-height:120px}
 #auraChat{padding-bottom:8px}
-.auraspacer{height:104px}
+.auraspacer{height:196px}
 .auraform button.primary{padding:13px 18px;flex:0 0 auto}
 
 /* ===== Diseño portada 1.112: el que gustaba en la página =====
@@ -902,7 +904,7 @@ function wmInvisible(){let bits='';for(const c of wmCode())bits+=parseInt(c,16).
  return '\u2060'+bits.split('').map(b=>b==='1'?'\u200c':'\u200b').join('')+'\u2060'}
 const wmText=t=>esc(t)+wmInvisible();
 const wmAttr=q=>' data-wm="'+wmCode()+'"'+(q&&q.id?' data-wmq="'+esc(q.id)+'"':'');
-const APP_VERSION='1.137';
+const APP_VERSION='1.138';
 const versionLine=()=>'<p class="mut" style="margin-top:4px">Versi\u00f3n de la app: <b>'+APP_VERSION+'</b></p>';
 const wmLine=()=>'<p class="mut" style="margin-top:10px">Marca de agua activa \u00b7\u00b7\u00b7\u00b7\u00b7'+wmCode().slice(-4)+'</p>';
 
@@ -3872,10 +3874,14 @@ function auraRespuestaHtml(consulta,r){
  return h;
 }
 function auraScreen(){
- app.innerHTML=`<div class="card qmhero aurahead"><span class="ailab">✨ Respuesta generada con IA</span>
+ // Presentación solo antes de la primera pregunta de la sesión, y corta:
+ // en cuanto pregunta algo desaparece con las sugerencias iniciales y
+ // queda la conversación limpia (petición de Cristobal, 30-12-2026).
+ const intro=auraChat.length?'':`<div class="card qmhero aurahead" id="auraIntro"><span class="ailab">✨ Respuesta generada con IA</span>
  <h2>✨ Aura</h2>
- <p>Pregúntame lo que quieras, como se lo preguntarías a una persona: entiendo plazos, artículos, cifras, siglas y hasta dos o tres preguntas a la vez, y recuerdo de qué estábamos hablando. Busco en tu temario, tus tarjetas y tus test y te cito el fragmento tal cual; con internet y tu clave de Gemini te lo redacto, y sin internet respondo igual dentro de la app. En las preguntas relacionadas te explico por qué la correcta lo es y por qué las incorrectas no. Si no lo encuentro, te lo digo: no me lo invento.</p>
- <div class="aurachips">${['¿Qué dice el artículo 43 de la Constitución?','¿Cada cuánto se pasa la ITV de una ambulancia?','¿Qué funciones tiene el celador conductor?','Diferencia entre excedencia voluntaria y forzosa'].map(e=>`<button data-aura-ej="${esc(e)}">${esc(e)}</button>`).join('')}</div></div>
+ <p>Pregúntame lo que quieras de tu temario: busco en tu temario, tus tarjetas y tus test y te cito el fragmento tal cual. Si no lo encuentro, te lo digo: no me lo invento.</p>
+ <div class="aurachips">${['¿Qué dice el artículo 43 de la Constitución?','¿Cada cuánto se pasa la ITV de una ambulancia?','¿Qué funciones tiene el celador conductor?','Diferencia entre excedencia voluntaria y forzosa'].map(e=>`<button data-aura-ej="${esc(e)}">${esc(e)}</button>`).join('')}</div></div>`;
+ app.innerHTML=intro+`
  <div id="auraChat"></div><div class="auraspacer" aria-hidden="true"></div>
  <form id="auraForm" class="auraform"><textarea id="auraIn" rows="1" placeholder="Pregúntale a Aura…" aria-label="Pregunta para Aura"></textarea><button class="primary" id="auraSend" type="submit">Preguntar</button></form>`;
  const chat=$('#auraChat'),inp=$('#auraIn');
@@ -3892,6 +3898,7 @@ function auraScreen(){
  };
  const preguntar=consulta=>{
   consulta=String(consulta||'').trim();if(!consulta)return;
+  const introEl=document.getElementById('auraIntro');if(introEl)introEl.remove();
   auraChat.push({de:'yo',txt:consulta});
   auraChat.push({de:'aura',html:'<div class="expl auraans"><h3>✨ Aura</h3><p>Buscando en tu temario, tus tarjetas y tus test…</p></div>'});
   pintar();window.scrollTo(0,document.body.scrollHeight);
@@ -3903,14 +3910,18 @@ function auraScreen(){
    if(geminiClave()&&navigator.onLine!==false){
     try{
      const rGem=await auraGemini(consulta,auraContexto(r));
+     // Una sola respuesta por pregunta (Cristobal, 30-12-2026): con
+     // internet y clave solo Gemini; las fuentes van en desplegable
+     // cerrado, sin la respuesta offline debajo.
      html='<div class="expl auraans"><span class="ailab">✨ Respondió Gemini (online)</span><h3>✨ Aura</h3>'+
       rGem.txt.split(/\n{2,}/).map(par=>'<p>'+esc(par).replace(/\n/g,'<br>')+'</p>').join('')+
-      '<p class="ainote">Respondido por Gemini solo desde fragmentos de tu temario. Debajo tienes las fuentes tal cual.</p></div>'+auraRespuestaHtml(consulta,r);
-    }catch(e){avisoGemini='<div class="expl auraans"><p>⚠️ Gemini no respondió: '+esc(geminiError(e))+'. Te respondo con la Aura de dentro de la app (offline).</p></div>'}
+      '<p class="ainote">Respondido por Gemini solo desde fragmentos de tu temario.</p>'+
+      '<details class="auraexpl"><summary>Ver las fuentes de tu temario</summary>'+auraRespuestaHtml(consulta,r)+'</details></div>';
+    }catch(e){avisoGemini='<p class="mut">⚠️ Gemini no respondió: '+esc(geminiError(e))+'. Te respondo con la Aura normal.</p>'}
    }else if(geminiClave()&&navigator.onLine===false){
-    avisoGemini='<div class="expl auraans"><p>Sin internet: te respondo con la Aura de dentro de la app (offline).</p></div>';
+    avisoGemini='<p class="mut">Sin internet: te respondo con la Aura normal.</p>';
    }else if(!geminiClave()){
-    avisoGemini='<div class="expl auraans"><p>Respondió la Aura de dentro de la app (offline): no hay clave de Gemini guardada.</p></div>';
+    avisoGemini='<p class="mut">Aura normal: no hay clave de Gemini guardada.</p>';
    }
    if(!html)html=avisoGemini+auraRespuestaHtml(consulta,r);
    auraChat[idx]={de:'aura',html:html||auraRespuestaHtml(consulta,r)};
@@ -3923,6 +3934,15 @@ function auraScreen(){
   });
  };
  pintar();
+ // Con el teclado abierto, la barra de pregunta sube con él (visualViewport).
+ if(window.visualViewport&&!window.__auraKb){
+  window.__auraKb=true;
+  const ajustar=()=>{const f=document.getElementById('auraForm');if(!f)return;
+   const kb=Math.max(0,window.innerHeight-window.visualViewport.height-window.visualViewport.offsetTop);
+   f.style.bottom=kb>40?(kb+10)+'px':''};
+  window.visualViewport.addEventListener('resize',ajustar);
+  window.visualViewport.addEventListener('scroll',ajustar);
+ }
  $('#auraForm').onsubmit=e=>{e.preventDefault();const v=inp.value;inp.value='';preguntar(v)};
  inp.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#auraForm').requestSubmit()}};
  app.querySelectorAll('[data-aura-ej]').forEach(b=>b.onclick=()=>preguntar(b.dataset.auraEj));

@@ -667,6 +667,11 @@ details.auraexpl{scroll-margin-top:calc(72px + env(safe-area-inset-top,0px))}
 .planrow:last-child{border-bottom:0}
 .planrow select{font:inherit;font-weight:700;padding:9px 10px;border:1px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--tx);max-width:58%}
 details.card summary{cursor:pointer;padding:4px 0}
+details.perfil{padding:6px 18px}
+details.perfil>summary{cursor:pointer;font-size:19px;font-weight:900;padding:14px 2px;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+details.perfil>summary::after{float:none;flex:0 0 auto;font-size:22px}
+details.perfil[open]{padding-bottom:18px}
+.nombreBanner{border:2px solid var(--gr)}
 .plancalhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0}
 .plancalhead select,.plancalhead input{font:inherit;font-weight:700;padding:9px 10px;border:1px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--tx)}
 .plancalhead .mes{flex:1;text-align:center;font-weight:900;font-size:18px;text-transform:capitalize}
@@ -957,7 +962,7 @@ function wmInvisible(){let bits='';for(const c of wmCode())bits+=parseInt(c,16).
  return '\u2060'+bits.split('').map(b=>b==='1'?'\u200c':'\u200b').join('')+'\u2060'}
 const wmText=t=>esc(t)+wmInvisible();
 const wmAttr=q=>' data-wm="'+wmCode()+'"'+(q&&q.id?' data-wmq="'+esc(q.id)+'"':'');
-const APP_VERSION='2.2';
+const APP_VERSION='2.3';
 const PRIVACIDAD_URL='https://cristobalparra2.github.io/test-celador-conductor/www/privacidad.html';
 const privacidadLine=()=>'<p class="mut" style="margin-top:8px"><a href="'+PRIVACIDAD_URL+'" target="_blank" rel="noopener">Política de privacidad, términos y aviso legal</a> · App gratuita, sin anuncios de momento.</p>';
 const versionLine=()=>'<p class="mut" style="margin-top:4px">Versi\u00f3n de la app: <b>'+APP_VERSION+'</b></p>';
@@ -2078,7 +2083,9 @@ async function sbFetch(path,opts={}){
 // Nombre y apellidos en el servidor (30-12-2026): viajan en los metadatos
 // de la cuenta Supabase (full_name), así en Authentication → Users se ve
 // quién es cada persona junto a su correo. Con Google vienen de su cuenta.
-const nombreDeMeta=u=>{const m=(u&&u.user_metadata)||{};return String(m.full_name||m.name||m.nombre||'').trim()};
+const nombreDeMeta=u=>{const m=(u&&u.user_metadata)||{};let n=String(m.full_name||m.name||m.nombre||'').trim();
+ if(!n&&u&&Array.isArray(u.identities)){for(const i of u.identities){const d=i.identity_data||{};n=String(d.full_name||d.name||'').trim();if(n)break}}
+ return n};
 async function guardarNombreServidor(nombre){
  nombre=String(nombre||'').trim();if(!nombre||!auth)return false;
  await ensureToken();
@@ -2109,7 +2116,7 @@ function aplicarFusion(remote){
  Object.assign(S[k],merged[k]);
  }
  migrarRapida();sembrarTurnos();
- S.sessions=merged.sessions;S.last=merged.last;S.lastTs=merged.lastTs;S.metaSemanal=merged.metaSemanal;S.respuestasOrden=merged.respuestasOrden;S.correccion=merged.correccion;S.barra=merged.barra;S.notif=merged.notif;S.plan=merged.plan;if(typeof programarNotifDebounced==='function')programarNotifDebounced();S.simulacroActivo=merged.simulacroActivo;S.aleatorioActivo=merged.aleatorioActivo;S.sesionRapidaActivo=merged.sesionRapidaActivo;
+ S.sessions=merged.sessions;S.last=merged.last;S.lastTs=merged.lastTs;S.metaSemanal=merged.metaSemanal;S.respuestasOrden=merged.respuestasOrden;S.correccion=merged.correccion;S.barra=merged.barra;S.notif=merged.notif;S.gemini=merged.gemini;S.plan=merged.plan;if(typeof programarNotifDebounced==='function')programarNotifDebounced();S.simulacroActivo=merged.simulacroActivo;S.aleatorioActivo=merged.aleatorioActivo;S.sesionRapidaActivo=merged.sesionRapidaActivo;
  localStorage.setItem('tcc',JSON.stringify(S));
  return JSON.stringify(S)!==antes;
 }
@@ -2241,10 +2248,42 @@ function bindBarra(){
   const k=b.dataset.seccion;
   if(k==='inicio')irInicio();else routes[k]()});
 }
-function cuentaScreen(){app.innerHTML='<div class="narrow">'+cuentaHtml()+geminiHtml()+barraHtml()+notifHtml()+
- `<div class="card"><h2>Corrección de los test</h2><p>Elige cómo se corrigen tus test. También puedes cambiarlo antes de empezar cada bloque, sesión rápida, examen o simulacro, y se recuerda tu última elección.</p>${correccionHtml()}</div>`+
- `<div class="card"><h2>Respuestas</h2><p>Con el interruptor apagado las respuestas son <b>fijas</b>: las opciones salen en su orden original. Encendido, <b>aleatorias</b>: se mezclan en cada pregunta y las letras cambian de sitio, para que no te aprendas la letra. La respuesta correcta es la misma.</p><div class="favbar">${ordenHtml()}</div></div>`+
- '</div>';bindCuenta();bindGemini();bindBarra();bindNotif();bindOrden(cuentaScreen);bindCorreccion(cuentaScreen)}
+// Perfil en desplegables cerrados por defecto (30-12-2026): cada tarjeta
+// de Cuenta y sincronización se abre al tocarla, para que el perfil no sea
+// una lista larguísima. El estado abierto se recuerda al repintar.
+const perfilAbiertos=new Set();
+function perfilDesplegable(id,titulo,cardHtml){
+ const inner=String(cardHtml).replace(/^<div class="card"><h2>[\s\S]*?<\/h2>/,'').replace(/<\/div>\s*$/,'');
+ return `<details class="perfil" data-perfil="${id}"${perfilAbiertos.has(id)?' open':''}><summary>${titulo}</summary>${inner}</details>`;
+}
+function bindPerfilDesplegables(){
+ app.querySelectorAll('details.perfil').forEach(d=>{d.ontoggle=()=>{if(d.open)perfilAbiertos.add(d.dataset.perfil);else perfilAbiertos.delete(d.dataset.perfil)}});
+}
+function nombreBannerHtml(){
+ if(!auth||!auth.user||auth.user.nombre)return '';
+ try{if(localStorage.getItem('tcc-nombre-pedido-'+(auth.user.id||auth.user.email)))return ''}catch(e){}
+ return `<div class="card nombreBanner"><h2>¿Cómo te llamas?</h2><p>Escribe tu nombre y apellidos una vez para que tu cuenta quede identificada en el servidor junto a tu correo. Puedes seguir estudiando sin hacerlo.</p>
+ <p style="margin-top:8px"><input type="text" id="accNombreBanner" placeholder="Nombre y apellidos" autocomplete="name" style="width:100%"></p>
+ <p class="mut" id="accNombreBannerMsg"></p>
+ <div class="nav"><button class="primary" id="accNombreBannerGuardar">Guardar nombre</button><button id="accNombreBannerLuego">Ahora no</button></div></div>`;
+}
+function bindNombreBanner(){
+ const g=$('#accNombreBannerGuardar'),l=$('#accNombreBannerLuego');
+ const marcar=()=>{try{localStorage.setItem('tcc-nombre-pedido-'+(auth.user.id||auth.user.email),'1')}catch(e){}};
+ if(l)l.onclick=()=>{marcar();cuentaScreen()};
+ if(g)g.onclick=async()=>{const v=($('#accNombreBanner').value||'').trim();const m=$('#accNombreBannerMsg');
+  if(v.split(/\s+/).filter(Boolean).length<2){if(m)m.textContent='Escribe tu nombre y apellidos.';return}
+  try{await guardarNombreServidor(v);marcar();cuentaScreen()}
+  catch(e){if(m)m.textContent='No se pudo guardar el nombre: '+authErrorEs(e&&e.message)}};
+}
+function cuentaScreen(){app.innerHTML='<div class="narrow">'+nombreBannerHtml()+
+ perfilDesplegable('cuenta','Cuenta y sincronización',cuentaHtml())+
+ perfilDesplegable('gemini','✨ Aura online gratis (Gemini)',geminiHtml())+
+ perfilDesplegable('barra','Barra inferior',barraHtml())+
+ perfilDesplegable('notif','🔔 Notificaciones',notifHtml())+
+ perfilDesplegable('correccion','Corrección de los test',`<div class="card"><h2>Corrección de los test</h2><p>Elige cómo se corrigen tus test. También puedes cambiarlo antes de empezar cada bloque, sesión rápida, examen o simulacro, y se recuerda tu última elección.</p>${correccionHtml()}</div>`)+
+ perfilDesplegable('respuestas','Respuestas',`<div class="card"><h2>Respuestas</h2><p>Con el interruptor apagado las respuestas son <b>fijas</b>: las opciones salen en su orden original. Encendido, <b>aleatorias</b>: se mezclan en cada pregunta y las letras cambian de sitio, para que no te aprendas la letra. La respuesta correcta es la misma.</p><div class="favbar">${ordenHtml()}</div></div>`)+
+ '</div>';bindPerfilDesplegables();bindNombreBanner();bindCuenta();bindGemini();bindBarra();bindNotif();bindOrden(cuentaScreen);bindCorreccion(cuentaScreen)}
 function cuentaHtml(){
  if(!syncConfigured())return `<div class="card"><h2>Cuenta y sincronización</h2>
  <p>Falta conectar el servidor gratuito (Supabase) para compartir tu progreso entre el iPhone y el Android. Mientras tanto, todo se guarda en este dispositivo como hasta ahora.</p>${privacidadLine()}${wmLine()}${versionLine()}</div>`;
@@ -2258,7 +2297,8 @@ function cuentaHtml(){
  <div class="nav"><button id="accBorrar" style="color:#c0392b">Borrar mi cuenta y mis datos</button></div><p class="mut" id="accMsg"></p><div class="nav"><button id="accGoogleVincular">Vincular mi cuenta de Google</button></div><p class="mut" id="accGoogleEstado"></p><p class="mut">Vincular une tu cuenta de Google a esta misma cuenta: entrarás con Google o con correo y será el mismo progreso, turnos y ajustes.</p>${privacidadLine()}${wmLine()}${versionLine()}</div>`;
  return `<div class="card"><h2>Cuenta y sincronización</h2>
  <p>🔄 Iniciando sesión, tu progreso se sincroniza en tus diferentes dispositivos: entra con el mismo correo y contraseña en cada uno. Si es tu primera vez, crea la cuenta aquí.</p>
- <p style="margin-top:10px"><input type="text" id="accNombre" placeholder="Nombre y apellidos (solo para crear cuenta)" autocomplete="name" style="width:100%"></p>
+ <p style="margin-top:10px"><label for="accNombre"><b>Nombre y apellidos</b> (antes de crear la cuenta, para que quede identificada en el servidor junto a tu correo; si entras con Google se toman de Google)</label></p>
+ <p style="margin-top:6px"><input type="text" id="accNombre" placeholder="Nombre y apellidos" autocomplete="name" style="width:100%"></p>
  <p style="margin-top:8px"><input type="email" id="accEmail" placeholder="Tu correo" autocomplete="email" style="width:100%"></p>
  <p style="margin-top:8px"><input type="password" id="accPass" placeholder="Tu contraseña" autocomplete="current-password" style="width:100%"></p>
  <p class="mut" id="accMsg"></p>
@@ -2356,7 +2396,7 @@ async function auraGemini(consulta,contexto,historial){
 function geminiHtml(){
  const tiene=!!geminiClave();
  return `<div class="card"><h2>✨ Aura online gratis (Gemini)</h2>
- <p>Con internet, Aura puede responderte redactando con Gemini <b>solo desde fragmentos de tu temario</b> (cita el tema y el fragmento; si no está, te lo dice). Sin internet o sin clave, responde la Aura de siempre dentro de la app, y te dirá cuál de las dos respondió.</p>
+ <p>Con internet, Aura puede responderte redactando con Gemini <b>solo desde fragmentos de tu temario</b> (cita el tema y el fragmento; si no está, te lo dice). Sin internet o sin clave, responde la Aura de siempre dentro de la app.</p>
  <p>La clave es gratis: entra en <b>aistudio.google.com</b> con tu cuenta de Google, pulsa <b>Get API key</b>, crea la clave y pégala aquí. Se guarda en tu cuenta sincronizada, no en el código de la app. En el nivel gratuito, Google puede usar las preguntas para mejorar sus productos.</p>
  <p style="margin-top:10px"><input type="password" id="geminiClave" placeholder="${tiene?'Clave guardada (pega otra para cambiarla)':'Pega tu clave de Gemini'}" autocomplete="off" style="width:100%"></p>
  <p class="mut" id="geminiMsg">${tiene?'Clave guardada. Pulsa «Probar clave» para comprobar que Gemini responde.':'Sin clave todavía: Aura funciona offline como hasta ahora.'}</p>
@@ -2382,6 +2422,7 @@ function bindCuenta(){
  const gv=$('#accGoogleVincular');if(gv)gv.onclick=()=>entrarConGoogle(true);
  const ge=$('#accGoogleEstado');
  if(ge&&auth){(async()=>{try{await ensureToken();const u=await sbFetch('/auth/v1/user',{method:'GET'});
+  const nom=nombreDeMeta(u);if(nom&&auth&&!auth.user.nombre){auth.user.nombre=nom;saveAuth();cuentaScreen();return}
   const ids=(u&&u.identities)||[];const g=ids.find(i=>i.provider==='google');
   if(g){ge.textContent='✅ Google vinculado a esta cuenta.';if(gv)gv.textContent='Google ya está vinculado';if(gv)gv.disabled=true}
   else ge.textContent='Google aún no está vinculado a esta cuenta.';

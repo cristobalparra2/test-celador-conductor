@@ -876,6 +876,22 @@ input,select,textarea{max-width:100%}
  .aurachips button{min-height:48px}
  .plantipo{min-height:46px}
 }
+
+/* Texto justificado en párrafos largos (Cristobal, 30-12-2026): Aura,
+   lector de temario, explicaciones y tarjetas de seguimiento. Guiones de
+   separación automáticos para que no queden huecos feos entre palabras.
+   Títulos, botones, etiquetas y opciones de test quedan como estaban. */
+.lector p,.lector li,.lector blockquote,
+.expl p,.expl li,.expl blockquote,
+.auraans p,.auraans li,.auraans blockquote,
+.auraq p,.auraopt p,.aurahead p,
+.segpanel .lector p,.segpanel .lector li,
+.cara .dorsotx,.snip,.ctx,.sub{
+ text-align:justify;text-align-last:left;
+ -webkit-hyphens:auto;hyphens:auto;
+}
+.lector h1,.lector h2,.lector h3,.lector h4,.lector h5,.lector h6,
+.expl h3,.auraans h3{text-align:left;-webkit-hyphens:none;hyphens:none}
 </style></head><body>
 <header><img id="logo" src="logo.png" alt="Logotipo" width="38" height="38" decoding="async"><button id="back" style="display:none" aria-label="Atrás">← Atrás</button><h1 id="ttl">Test Celador Conductor</h1><button class="icobtn" id="search" aria-label="Buscar"></button><button class="icobtn" id="dark" aria-label="Modo oscuro"></button><span id="syncBadge" class="syncbadge" role="status" aria-live="polite"><span class="sdot"></span><span class="stxt"></span></span><button class="icobtn" id="profile" aria-label="Cuenta e inicio de sesión"></button></header>
 <main id="app">Cargando preguntas…</main><nav class="bottom" id="bottom"></nav>
@@ -904,7 +920,7 @@ function wmInvisible(){let bits='';for(const c of wmCode())bits+=parseInt(c,16).
  return '\u2060'+bits.split('').map(b=>b==='1'?'\u200c':'\u200b').join('')+'\u2060'}
 const wmText=t=>esc(t)+wmInvisible();
 const wmAttr=q=>' data-wm="'+wmCode()+'"'+(q&&q.id?' data-wmq="'+esc(q.id)+'"':'');
-const APP_VERSION='1.138';
+const APP_VERSION='1.139';
 const versionLine=()=>'<p class="mut" style="margin-top:4px">Versi\u00f3n de la app: <b>'+APP_VERSION+'</b></p>';
 const wmLine=()=>'<p class="mut" style="margin-top:10px">Marca de agua activa \u00b7\u00b7\u00b7\u00b7\u00b7'+wmCode().slice(-4)+'</p>';
 

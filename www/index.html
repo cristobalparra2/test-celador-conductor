@@ -985,8 +985,15 @@ header h1{font-weight:900;letter-spacing:-.02em}
  .plancal .plandia{height:64px;min-height:64px}
  .plancal .plandia .tip{font-size:11.5px}
 }
+
+/* Marca 2.8 (Cristobal: «Pon Celador Conductor»): nombre junto al
+   icono en dos líneas; en móvil el título de pantalla se oculta para
+   que no se corte nada ni tape punto verde, modo oscuro ni perfil. */
+.brand{font-weight:900;font-size:15px;line-height:1.05;letter-spacing:-.01em;white-space:nowrap}
+@media (max-width:599px){header h1{display:none}}
+@media (min-width:600px){.brand{font-size:16px}}
 </style></head><body>
-<header><img id="logo" src="logo.png" alt="Inicio" width="54" height="54" decoding="async" role="button" tabindex="0" aria-label="Ir a la pantalla principal" title="Inicio"><button id="back" style="display:none" aria-label="Atrás">← Atrás</button><h1 id="ttl">Test Celador Conductor</h1><span id="syncBadge" class="syncbadge" role="status" aria-live="polite"><span class="sdot"></span><span class="stxt"></span></span><button class="icobtn" id="dark" aria-label="Modo oscuro"></button><button class="icobtn" id="profile" aria-label="Cuenta e inicio de sesión"></button></header>
+<header><img id="logo" src="logo.png" alt="Inicio" width="54" height="54" decoding="async" role="button" tabindex="0" aria-label="Ir a la pantalla principal" title="Inicio"><span class="brand" aria-label="Celador Conductor">Celador<br>Conductor</span><button id="back" style="display:none" aria-label="Atrás">← Atrás</button><h1 id="ttl">Test Celador Conductor</h1><span id="syncBadge" class="syncbadge" role="status" aria-live="polite"><span class="sdot"></span><span class="stxt"></span></span><button class="icobtn" id="dark" aria-label="Modo oscuro"></button><button class="icobtn" id="profile" aria-label="Cuenta e inicio de sesión"></button></header>
 <main id="app">Cargando preguntas…</main><nav class="bottom" id="bottom"></nav>
 <script src="data/preguntas.js"></script><script src="sync-config.js"></script>
 <script>
@@ -4299,7 +4306,10 @@ function planTipo(id){
  id=PLAN_LEGACY[id]||id;
  return planTipos().find(t=>t.id===id)||PLAN_TIPOS.find(t=>t.id===id)||PLAN_TIPOS.find(t=>t.id==='libre');
 }
-const planTipoLabel=id=>{const t=planTipo(id);return t.desc===t.label?t.label:t.label+' · '+t.desc};
+// Una sola vez: si la descripción ya empieza por la etiqueta
+// (D2 -> «D2 (12H) NOCHE»), no se repite («D2 · D2…» era el fallo).
+const planTipoLabel=id=>{const t=planTipo(id);if(!t.desc||t.desc===t.label)return t.label;
+ return t.desc.startsWith(t.label)?t.desc:t.label+' · '+t.desc};
 function planHorasTipo(t){const p=planCfg();const v=p.horasTipo[t.id];return v!=null&&v!==''?+v:(t.horas||0)}
 // Turnos de Cristobal dic 2026 y ene 2027, rellenados una vez a petición
 // suya (29-12-2026). Solo rellena días sin marcar; si luego los cambia o

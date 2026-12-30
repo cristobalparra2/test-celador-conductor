@@ -957,7 +957,7 @@ function wmInvisible(){let bits='';for(const c of wmCode())bits+=parseInt(c,16).
  return '\u2060'+bits.split('').map(b=>b==='1'?'\u200c':'\u200b').join('')+'\u2060'}
 const wmText=t=>esc(t)+wmInvisible();
 const wmAttr=q=>' data-wm="'+wmCode()+'"'+(q&&q.id?' data-wmq="'+esc(q.id)+'"':'');
-const APP_VERSION='2.1';
+const APP_VERSION='2.2';
 const PRIVACIDAD_URL='https://cristobalparra2.github.io/test-celador-conductor/www/privacidad.html';
 const privacidadLine=()=>'<p class="mut" style="margin-top:8px"><a href="'+PRIVACIDAD_URL+'" target="_blank" rel="noopener">Política de privacidad, términos y aviso legal</a> · App gratuita, sin anuncios de momento.</p>';
 const versionLine=()=>'<p class="mut" style="margin-top:4px">Versi\u00f3n de la app: <b>'+APP_VERSION+'</b></p>';
@@ -4468,7 +4468,7 @@ function conPrev(fn){return()=>{
  ensurePrev().then(()=>{if(stack[stack.length-1]===cur)fn()})
  .catch(e=>{if(stack[stack.length-1]===cur)app.innerHTML='<div class="card"><h2>Error cargando datos</h2><p>'+esc(e&&e.message||e)+'</p><p>Vuelve atrás e inténtalo otra vez.</p></div>'})}}
 (async()=>{try{
- if(window.__D&&__D.banco){D={banco:__D.banco};
+ if(window.__D&&(__D.banco||__D.temas)){D={banco:__D.banco||__D};
   if(__D.prev)D.prev=__D.prev;
   if(__D.ex)D.ex=__D.ex;if(__D.der)D.der=__D.der;if(__D.anu)D.anu=__D.anu}
  else{const load=n=>Promise.race([fetch('data/'+n+'.json').then(r=>{if(!r.ok)throw new Error(n+' HTTP '+r.status);return r.json()}),new Promise((_,rej)=>setTimeout(()=>rej(new Error('Tiempo de espera agotado cargando '+n)),15000))]);

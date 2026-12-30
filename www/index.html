@@ -902,7 +902,7 @@ function wmInvisible(){let bits='';for(const c of wmCode())bits+=parseInt(c,16).
  return '\u2060'+bits.split('').map(b=>b==='1'?'\u200c':'\u200b').join('')+'\u2060'}
 const wmText=t=>esc(t)+wmInvisible();
 const wmAttr=q=>' data-wm="'+wmCode()+'"'+(q&&q.id?' data-wmq="'+esc(q.id)+'"':'');
-const APP_VERSION='1.135';
+const APP_VERSION='1.136';
 const versionLine=()=>'<p class="mut" style="margin-top:4px">Versi\u00f3n de la app: <b>'+APP_VERSION+'</b></p>';
 const wmLine=()=>'<p class="mut" style="margin-top:10px">Marca de agua activa \u00b7\u00b7\u00b7\u00b7\u00b7'+wmCode().slice(-4)+'</p>';
 
@@ -2149,7 +2149,43 @@ async function procesarOAuth(){
 // ===== Aura online con Gemini (gratis, con clave de Cristobal) =====
 // Anti-invención: solo se mandan fragmentos recuperados de su temario,
 // tarjetas y test, con instrucción estricta de contestar solo desde ellos.
-const geminiClave=()=>((S.gemini&&S.gemini.clave)||'').trim();
+const geminiClave=()=>String((S.gemini&&S.gemini.clave)||'').replace(/\s+/g,'');
+function geminiError(e){
+ const m=String((e&&e.message)||e||''),st=e&&e.status;
+ if(/sin clave/i.test(m))return 'no hay clave guardada';
+ if(st===400||/API_KEY_INVALID|api key not valid|invalid api key/i.test(m))return 'la clave no es válida (revísala o crea otra en Google AI Studio)';
+ if(st===401||st===403||/PERMISSION_DENIED|permission|billing|FAILED_PRECONDITION/i.test(m))return 'Google rechaza la clave: puede que el proyecto no tenga activada la API de Gemini o que pida facturación';
+ if(st===404||/not found|NOT_FOUND/i.test(m))return 'el modelo de Gemini no está disponible para tu clave';
+ if(st===429||/RESOURCE_EXHAUSTED|quota|rate limit/i.test(m))return 'se ha acabado la cuota gratuita de Gemini por ahora';
+ if(st>=500)return 'Gemini está fallando ahora mismo en Google';
+ if(/abort|timeout|tard/i.test(m))return 'Gemini tardó demasiado en responder';
+ if(/failed to fetch|network|load failed|sin internet/i.test(m))return 'no hubo conexión con Gemini';
+ return 'Gemini no respondió'+(m?' ('+m.slice(0,140)+')':'');
+}
+async function geminiLlamada(prompt,maxTokens){
+ const clave=geminiClave();if(!clave){const e=new Error('sin clave');throw e}
+ let ultimo=null;
+ for(const modelo of ['gemini-3.5-flash-lite','gemini-3.1-flash-lite']){
+  try{
+   const ctrl=(typeof AbortController!=='undefined')?new AbortController():null;
+   const to=ctrl?setTimeout(()=>ctrl.abort(),30000):null;
+   let resp;
+   try{resp=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+modelo+':generateContent',{
+    method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':clave},
+    body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:0.2,maxOutputTokens:maxTokens||900}}),
+    signal:ctrl?ctrl.signal:undefined})}finally{if(to)clearTimeout(to)}
+   const d=await resp.json().catch(()=>null);
+   if(!resp.ok){const e=new Error((d&&d.error&&d.error.message)||('Gemini '+resp.status));e.status=resp.status;throw e}
+   const txt=((d.candidates||[])[0]&&d.candidates[0].content&&d.candidates[0].content.parts||[]).map(x=>x.text||'').join('').trim();
+   if(!txt){const e=new Error('Gemini devolvió una respuesta vacía');e.status=resp.status;throw e}
+   return {txt,modelo};
+  }catch(e){ultimo=e;
+   // Solo se prueba el modelo de respaldo si este no existe, hay cuota o
+   // Google falla; con clave mala no se reintenta.
+   if(!(e.status===404||e.status===429||e.status>=500||/not found|quota|RESOURCE_EXHAUSTED/i.test(String(e.message))))throw e}
+ }
+ throw ultimo||new Error('Gemini no disponible');
+}
 function auraContexto(r){
  const trozos=[];
  for(const parte of (r.partes||[])){
@@ -2161,38 +2197,31 @@ function auraContexto(r){
  return trozos.slice(0,10).join('\n\n');
 }
 async function auraGemini(consulta,contexto){
- const clave=geminiClave();if(!clave||!contexto)throw new Error('sin clave o sin contexto');
+ if(!contexto)throw new Error('sin contexto');
  const prompt='Eres Aura, la ayudante de estudio de un opositor a celador conductor del SAS. Responde en español, claro y breve.\n'+
  'REGLA ESTRICTA: contesta ÚNICAMENTE con la información de los fragmentos de su temario que van abajo. No uses tu memoria ni conocimiento externo. Cita el tema y el fragmento tal cual entre comillas cuando afirmes un dato. Si la respuesta no está en los fragmentos, di exactamente: «Eso no está en tu temario» y no añadas datos. Si explicas una pregunta de test, explica por qué la correcta lo es y por qué las demás no, solo desde los fragmentos.\n\nFRAGMENTOS:\n'+contexto+'\n\nPREGUNTA: '+consulta;
- let ultimoError=null;
- for(const modelo of ['gemini-3.5-flash-lite','gemini-3.1-flash-lite']){
-  try{
-   const resp=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+modelo+':generateContent',{
-    method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':clave},
-    body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:0.2,maxOutputTokens:900}})});
-   const d=await resp.json().catch(()=>null);
-   if(!resp.ok)throw new Error((d&&d.error&&d.error.message)||('Gemini '+resp.status));
-   const txt=((d.candidates||[])[0]&&d.candidates[0].content&&d.candidates[0].content.parts||[]).map(x=>x.text||'').join('').trim();
-   if(!txt)throw new Error('Gemini devolvió una respuesta vacía');
-   return txt;
-  }catch(e){ultimoError=e;if(!/404|not found|no encontrado/i.test(String(e&&e.message)))throw e}
- }
- throw ultimoError||new Error('Gemini no disponible');
+ return geminiLlamada(prompt,900);
 }
 function geminiHtml(){
  const tiene=!!geminiClave();
  return `<div class="card"><h2>✨ Aura online gratis (Gemini)</h2>
- <p>Con internet, Aura puede responderte redactando con Gemini <b>solo desde fragmentos de tu temario</b> (cita el tema y el fragmento; si no está, te lo dice). Sin internet o sin clave, responde la Aura de siempre dentro de la app.</p>
+ <p>Con internet, Aura puede responderte redactando con Gemini <b>solo desde fragmentos de tu temario</b> (cita el tema y el fragmento; si no está, te lo dice). Sin internet o sin clave, responde la Aura de siempre dentro de la app, y te dirá cuál de las dos respondió.</p>
  <p>La clave es gratis: entra en <b>aistudio.google.com</b> con tu cuenta de Google, pulsa <b>Get API key</b>, crea la clave y pégala aquí. Se guarda en tu cuenta sincronizada, no en el código de la app. En el nivel gratuito, Google puede usar las preguntas para mejorar sus productos.</p>
  <p style="margin-top:10px"><input type="password" id="geminiClave" placeholder="${tiene?'Clave guardada (pega otra para cambiarla)':'Pega tu clave de Gemini'}" autocomplete="off" style="width:100%"></p>
- <p class="mut" id="geminiMsg">${tiene?'Clave guardada: Aura online está activa cuando haya internet.':'Sin clave todavía: Aura funciona offline como hasta ahora.'}</p>
- <div class="nav"><button class="primary" id="geminiGuardar">Guardar clave</button>${tiene?'<button id="geminiQuitar">Quitar clave</button>':''}</div></div>`;
+ <p class="mut" id="geminiMsg">${tiene?'Clave guardada. Pulsa «Probar clave» para comprobar que Gemini responde.':'Sin clave todavía: Aura funciona offline como hasta ahora.'}</p>
+ <div class="nav"><button class="primary" id="geminiGuardar">Guardar clave</button>${tiene?'<button id="geminiProbar">Probar clave</button><button id="geminiQuitar">Quitar clave</button>':''}</div></div>`;
 }
 function bindGemini(){
- const g=$('#geminiGuardar'),q=$('#geminiQuitar');
- if(g)g.onclick=()=>{const v=($('#geminiClave').value||'').trim();const m=$('#geminiMsg');
+ const g=$('#geminiGuardar'),q=$('#geminiQuitar'),pr=$('#geminiProbar');
+ if(g)g.onclick=async()=>{const v=String(($('#geminiClave').value||'')).replace(/\s+/g,'');const m=$('#geminiMsg');
   if(!v){if(m)m.textContent='Pega primero tu clave de Gemini.';return}
-  S.gemini={clave:v,ts:Date.now()};save();cuentaScreen()};
+  S.gemini={clave:v,ts:Date.now()};save();cuentaScreen();
+  const m2=$('#geminiMsg');if(m2)m2.textContent='Clave guardada. Probándola con Gemini…';
+  try{const r=await geminiLlamada('Responde solo: OK',10);const m3=$('#geminiMsg');if(m3)m3.textContent='✅ Tu clave funciona: Gemini respondió. Aura online está activa.'}
+  catch(e){const m3=$('#geminiMsg');if(m3)m3.textContent='⚠️ Clave guardada, pero Gemini no respondió: '+geminiError(e)+'. Aura seguirá offline hasta que se arregle.'}};
+ if(pr)pr.onclick=async()=>{const m=$('#geminiMsg');if(m)m.textContent='Probando tu clave con Gemini…';
+  try{await geminiLlamada('Responde solo: OK',10);if(m)m.textContent='✅ Tu clave funciona: Gemini respondió. Aura online está activa.'}
+  catch(e){if(m)m.textContent='⚠️ Gemini no respondió: '+geminiError(e)+'. Aura seguirá offline hasta que se arregle.'}};
  if(q)q.onclick=()=>{S.gemini={clave:'',ts:Date.now()};save();cuentaScreen()};
 }
 function bindCuenta(){
@@ -3864,14 +3893,20 @@ function auraScreen(){
   Promise.all([loadTemario(),loadTarjetas().catch(()=>[])]).then(async([temas,tarjetas])=>{
    const r=auraBuscar(consulta,temas,tarjetas);
    let html=null;
+   let avisoGemini='';
    if(geminiClave()&&navigator.onLine!==false){
     try{
-     const txt=await auraGemini(consulta,auraContexto(r));
-     html='<div class="expl auraans"><span class="ailab">✨ Respuesta generada con IA · online</span><h3>✨ Aura</h3>'+
-      txt.split(/\n{2,}/).map(par=>'<p>'+esc(par).replace(/\n/g,'<br>')+'</p>').join('')+
-      '<p class="ainote">Respondido solo desde fragmentos de tu temario, citados arriba. Debajo tienes las fuentes tal cual.</p></div>'+auraRespuestaHtml(consulta,r);
-    }catch(e){html=null}
+     const rGem=await auraGemini(consulta,auraContexto(r));
+     html='<div class="expl auraans"><span class="ailab">✨ Respondió Gemini (online)</span><h3>✨ Aura</h3>'+
+      rGem.txt.split(/\n{2,}/).map(par=>'<p>'+esc(par).replace(/\n/g,'<br>')+'</p>').join('')+
+      '<p class="ainote">Respondido por Gemini solo desde fragmentos de tu temario. Debajo tienes las fuentes tal cual.</p></div>'+auraRespuestaHtml(consulta,r);
+    }catch(e){avisoGemini='<div class="expl auraans"><p>⚠️ Gemini no respondió: '+esc(geminiError(e))+'. Te respondo con la Aura de dentro de la app (offline).</p></div>'}
+   }else if(geminiClave()&&navigator.onLine===false){
+    avisoGemini='<div class="expl auraans"><p>Sin internet: te respondo con la Aura de dentro de la app (offline).</p></div>';
+   }else if(!geminiClave()){
+    avisoGemini='<div class="expl auraans"><p>Respondió la Aura de dentro de la app (offline): no hay clave de Gemini guardada.</p></div>';
    }
+   if(!html)html=avisoGemini+auraRespuestaHtml(consulta,r);
    auraChat[idx]={de:'aura',html:html||auraRespuestaHtml(consulta,r)};
    pintar();
    const els=chat.querySelectorAll('.auramsg');const ult=els[els.length-1];

@@ -108,9 +108,9 @@ input[type=search]{width:100%}
 body.dark .favbar .star.on{background:#3a2d10;color:#ffcf6b}
 .ordbar{display:inline-flex;align-items:center;gap:7px;margin:0 0 0 auto;padding:2px 0}
 .ordbar .ordlab{font-weight:700;color:var(--mut);font-size:13px;white-space:nowrap}
-.switch.ordswitch{flex:0 0 44px;width:44px;height:26px}
-.switch.ordswitch .pista::after{top:3px;left:3px;width:20px;height:20px}
-.switch.ordswitch input:checked+.pista::after{left:21px}
+.switch.ordswitch{flex:0 0 58px;width:58px;height:34px}
+.switch.ordswitch .pista::after{top:4px;left:4px;width:26px;height:26px}
+.switch.ordswitch input:checked+.pista::after{left:28px}
 .switch.ordswitch input:focus-visible+.pista{outline:3px solid var(--gr);outline-offset:2px}
 .tag.tagpregunta{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}
 .tag.tagpregunta .ordbar{margin-left:auto;text-transform:none;letter-spacing:0}
@@ -130,9 +130,9 @@ body.dark .favbar .star.on{background:#3a2d10;color:#ffcf6b}
 .pendmodal{position:fixed;inset:0;background:rgba(4,30,20,.55);z-index:60;display:flex;align-items:center;justify-content:center;padding:18px}
 .pendbox{background:var(--card);color:var(--tx);border-radius:22px;padding:20px;max-width:440px;width:100%;box-shadow:0 12px 40px rgba(0,0,0,.3)}
 .pendbox h2{margin:0 0 8px;font-size:20px}.pendbox p{margin:0;color:var(--mut);line-height:1.45}
-.corbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 10px}
-.corbar .corlab{font-weight:800;color:var(--mut);font-size:14px}
-.corbar .corestado{font-size:13px;color:var(--mut)}
+.corbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:8px 0 12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.corbar .corlab{font-weight:900;color:var(--tx);font-size:17px}
+.corbar .corestado{font-size:14px;color:var(--mut)}
 textarea{font:inherit;width:100%;padding:12px;border-radius:14px;background:var(--card);color:var(--tx);border:1px solid var(--bd);min-height:84px;resize:vertical}
 .notaed{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:14px;margin:8px 0;box-shadow:var(--sh)}
 .notaed .nav{margin-top:10px}
@@ -920,7 +920,7 @@ function wmInvisible(){let bits='';for(const c of wmCode())bits+=parseInt(c,16).
  return '\u2060'+bits.split('').map(b=>b==='1'?'\u200c':'\u200b').join('')+'\u2060'}
 const wmText=t=>esc(t)+wmInvisible();
 const wmAttr=q=>' data-wm="'+wmCode()+'"'+(q&&q.id?' data-wmq="'+esc(q.id)+'"':'');
-const APP_VERSION='1.141';
+const APP_VERSION='1.142';
 const versionLine=()=>'<p class="mut" style="margin-top:4px">Versi\u00f3n de la app: <b>'+APP_VERSION+'</b></p>';
 const wmLine=()=>'<p class="mut" style="margin-top:10px">Marca de agua activa \u00b7\u00b7\u00b7\u00b7\u00b7'+wmCode().slice(-4)+'</p>';
 
@@ -1278,9 +1278,9 @@ function home(){
  grupo('Tu progreso',[
  ['estadisticas','chart','Estadísticas y calculadora OPE','Tu nota estimada, calculadora de examen y acierto por tema'],
  ['quemirarte','bulb','Qué mirarte','Tus fallos cruzados con lo que más ha caído en las OPE'],
- ['favoritos','star','Favoritos y notas','Tus preguntas marcadas y tus notas personales'],
  ['seguimiento','target','Seguimiento de estudio','Cada punto del temario con su check, repaso y confianza'],
- ['turnos','cal','Calendario de turnos','Tus turnos, resumen de horas y año completo']]);
+ ['turnos','cal','Calendario de turnos','Tus turnos, resumen de horas y año completo'],
+ ['favoritos','star','Favoritos y notas','Tus preguntas marcadas y tus notas personales']]);
  app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>routes[b.dataset.go]());
  $('#syncNote').onclick=()=>routes.cuenta();
  $('#turnoHoy').onclick=()=>routes.turnos();

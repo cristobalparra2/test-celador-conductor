@@ -957,7 +957,9 @@ function wmInvisible(){let bits='';for(const c of wmCode())bits+=parseInt(c,16).
  return '\u2060'+bits.split('').map(b=>b==='1'?'\u200c':'\u200b').join('')+'\u2060'}
 const wmText=t=>esc(t)+wmInvisible();
 const wmAttr=q=>' data-wm="'+wmCode()+'"'+(q&&q.id?' data-wmq="'+esc(q.id)+'"':'');
-const APP_VERSION='1.152';
+const APP_VERSION='1.153';
+const PRIVACIDAD_URL='https://cristobalparra2.github.io/test-celador-conductor/www/privacidad.html';
+const privacidadLine=()=>'<p class="mut" style="margin-top:8px"><a href="'+PRIVACIDAD_URL+'" target="_blank" rel="noopener">Política de privacidad</a> · App gratuita, sin anuncios de momento.</p>';
 const versionLine=()=>'<p class="mut" style="margin-top:4px">Versi\u00f3n de la app: <b>'+APP_VERSION+'</b></p>';
 const wmLine=()=>'<p class="mut" style="margin-top:10px">Marca de agua activa \u00b7\u00b7\u00b7\u00b7\u00b7'+wmCode().slice(-4)+'</p>';
 
@@ -2245,14 +2247,15 @@ function cuentaScreen(){app.innerHTML='<div class="narrow">'+cuentaHtml()+gemini
  '</div>';bindCuenta();bindGemini();bindBarra();bindNotif();bindOrden(cuentaScreen);bindCorreccion(cuentaScreen)}
 function cuentaHtml(){
  if(!syncConfigured())return `<div class="card"><h2>Cuenta y sincronización</h2>
- <p>Falta conectar el servidor gratuito (Supabase) para compartir tu progreso entre el iPhone y el Android. Mientras tanto, todo se guarda en este dispositivo como hasta ahora.</p>${wmLine()}${versionLine()}</div>`;
+ <p>Falta conectar el servidor gratuito (Supabase) para compartir tu progreso entre el iPhone y el Android. Mientras tanto, todo se guarda en este dispositivo como hasta ahora.</p>${privacidadLine()}${wmLine()}${versionLine()}</div>`;
  if(auth)return `<div class="card"><h2>Cuenta y sincronización</h2>
  <p>Sesión iniciada como <b>${esc(auth.user.nombre||auth.user.email||'')}</b>${auth.user.nombre?' ('+esc(auth.user.email||'')+')':''}. Tu progreso se sincroniza en tus diferentes dispositivos y cada respuesta se sincroniza al momento; si estudias sin internet queda pendiente y sube sola al volver la conexión. En la cabecera ves si está sincronizando, sincronizado o pendiente.</p>
  <p class="mut" id="syncStatus">${esc(syncStatus)}</p>
  ${auth.user.nombre?'':'<p><b>¿Cómo te llamas?</b> Escribe tu nombre y apellidos una vez para que tu cuenta quede identificada.</p>'}
  <p style="margin-top:8px"><input type="text" id="accNombrePerfil" placeholder="Nombre y apellidos" autocomplete="name" value="${esc(auth.user.nombre||'')}" style="width:100%"></p>
  <div class="nav"><button id="accNombreGuardar">Guardar nombre</button></div>
- <div class="nav"><button id="accSync">Sincronizar ahora</button><button id="accOut">Cerrar sesión</button></div><p class="mut" id="accMsg"></p><div class="nav"><button id="accGoogleVincular">Vincular mi cuenta de Google</button></div><p class="mut" id="accGoogleEstado"></p><p class="mut">Vincular une tu cuenta de Google a esta misma cuenta: entrarás con Google o con correo y será el mismo progreso, turnos y ajustes.</p>${wmLine()}${versionLine()}</div>`;
+ <div class="nav"><button id="accSync">Sincronizar ahora</button><button id="accOut">Cerrar sesión</button></div>
+ <div class="nav"><button id="accBorrar" style="color:#c0392b">Borrar mi cuenta y mis datos</button></div><p class="mut" id="accMsg"></p><div class="nav"><button id="accGoogleVincular">Vincular mi cuenta de Google</button></div><p class="mut" id="accGoogleEstado"></p><p class="mut">Vincular une tu cuenta de Google a esta misma cuenta: entrarás con Google o con correo y será el mismo progreso, turnos y ajustes.</p>${privacidadLine()}${wmLine()}${versionLine()}</div>`;
  return `<div class="card"><h2>Cuenta y sincronización</h2>
  <p>🔄 Iniciando sesión, tu progreso se sincroniza en tus diferentes dispositivos: entra con el mismo correo y contraseña en cada uno. Si es tu primera vez, crea la cuenta aquí.</p>
  <p style="margin-top:10px"><input type="text" id="accNombre" placeholder="Nombre y apellidos (solo para crear cuenta)" autocomplete="name" style="width:100%"></p>
@@ -2260,7 +2263,7 @@ function cuentaHtml(){
  <p style="margin-top:8px"><input type="password" id="accPass" placeholder="Tu contraseña" autocomplete="current-password" style="width:100%"></p>
  <p class="mut" id="accMsg"></p>
  <div class="nav"><button class="primary" id="accGoogle">Continuar con Google</button></div><div class="nav"><button class="primary" id="accIn">Entrar</button><button id="accUp">Crear cuenta</button></div>
- <p style="margin-top:12px;text-align:center"><button id="accRec" style="background:none;border:none;color:var(--grd);font-weight:700;cursor:pointer;text-decoration:underline">He olvidado mi contraseña</button></p>${wmLine()}${versionLine()}</div>`;
+ <p style="margin-top:12px;text-align:center"><button id="accRec" style="background:none;border:none;color:var(--grd);font-weight:700;cursor:pointer;text-decoration:underline">He olvidado mi contraseña</button></p>${privacidadLine()}${wmLine()}${versionLine()}</div>`;
 }
 // ===== Continuar con Google (Supabase Auth) =====
 // Vincular estando dentro: la identidad de Google se une al MISMO usuario
@@ -2384,6 +2387,15 @@ function bindCuenta(){
   else ge.textContent='Google aún no está vinculado a esta cuenta.';
  }catch(e){ge.textContent=''}})()}
  if(o)o.onclick=doLogout;if(s)s.onclick=()=>syncNow(true);
+ const ab=$('#accBorrar');
+ if(ab)ab.onclick=async()=>{
+  if(!confirm('¿Seguro que quieres borrar tu cuenta y tus datos? Se eliminará tu progreso sincronizado del servidor y se cerrará tu sesión. No se puede deshacer.'))return;
+  const m=$('#accMsg');
+  try{await ensureToken();
+   await sbFetch('/rest/v1/progreso?user_id=eq.'+encodeURIComponent(auth.user.id),{method:'DELETE',headers:{'Prefer':'return=minimal'}});
+   try{await sbFetch('/auth/v1/user',{method:'DELETE'})}catch(e){}
+   await doLogout();
+  }catch(e){if(m)m.textContent='No se pudo borrar: '+authErrorEs(e&&e.message)}};
  const ng=$('#accNombreGuardar');
  if(ng)ng.onclick=async()=>{const v=($('#accNombrePerfil').value||'').trim();const m=$('#accMsg');
   if(v.split(/\s+/).filter(Boolean).length<2){if(m)m.textContent='Escribe tu nombre y apellidos.';return}

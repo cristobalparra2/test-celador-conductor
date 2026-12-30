@@ -740,6 +740,19 @@ header{background:color-mix(in srgb,var(--bg) 90%,transparent);-webkit-backdrop-
 body.dark .bottom{background:linear-gradient(180deg,color-mix(in srgb,#fff 14%,transparent),color-mix(in srgb,var(--card) 62%,transparent));border-color:color-mix(in srgb,#fff 22%,transparent);box-shadow:0 14px 38px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.22)}
 .bottom.oculta{transform:translate(-50%,calc(100% + 28px));opacity:0;pointer-events:none}
 @media (prefers-reduced-motion:reduce){.bottom{transition:none}}
+/* Liquid Glass extendido (30-12-2026): cabecera, iconos, pastilla de
+   sincronizacion, interruptores, fila de navegacion de la pregunta y
+   avisos flotantes. Tarjetas de contenido y respuestas quedan claras. */
+header{background:linear-gradient(180deg,color-mix(in srgb,#fff 30%,transparent),color-mix(in srgb,var(--bg) 62%,transparent));-webkit-backdrop-filter:blur(22px) saturate(1.8);backdrop-filter:blur(22px) saturate(1.8);border-bottom:1px solid color-mix(in srgb,#fff 45%,transparent);box-shadow:0 8px 26px rgba(11,61,46,.10),inset 0 1px 0 rgba(255,255,255,.55)}
+body.dark header{background:linear-gradient(180deg,color-mix(in srgb,#fff 12%,transparent),color-mix(in srgb,var(--bg) 66%,transparent));border-bottom-color:color-mix(in srgb,#fff 18%,transparent);box-shadow:0 8px 26px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.18)}
+.icobtn,#back,.syncbadge{background:linear-gradient(180deg,color-mix(in srgb,#fff 42%,transparent),color-mix(in srgb,var(--card) 60%,transparent));-webkit-backdrop-filter:blur(16px) saturate(1.7);backdrop-filter:blur(16px) saturate(1.7);border:1px solid color-mix(in srgb,#fff 55%,transparent);box-shadow:0 6px 18px rgba(11,61,46,.14),inset 0 1px 0 rgba(255,255,255,.65)}
+body.dark .icobtn,body.dark #back,body.dark .syncbadge{background:linear-gradient(180deg,color-mix(in srgb,#fff 16%,transparent),color-mix(in srgb,var(--card) 64%,transparent));border-color:color-mix(in srgb,#fff 24%,transparent);box-shadow:0 6px 18px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.22)}
+.switch .pista{background:color-mix(in srgb,var(--bd) 72%,transparent);-webkit-backdrop-filter:blur(10px) saturate(1.6);backdrop-filter:blur(10px) saturate(1.6);box-shadow:inset 0 1px 3px rgba(11,61,46,.18),inset 0 1px 0 rgba(255,255,255,.5)}
+.switch input:checked+.pista{background:linear-gradient(180deg,color-mix(in srgb,var(--gr) 82%,#fff),var(--gr))}
+.qfitwrap .nav button:not(.primary){background:linear-gradient(180deg,color-mix(in srgb,#fff 40%,transparent),color-mix(in srgb,var(--card) 62%,transparent));-webkit-backdrop-filter:blur(16px) saturate(1.7);backdrop-filter:blur(16px) saturate(1.7);border:1px solid color-mix(in srgb,#fff 52%,transparent);box-shadow:0 8px 22px rgba(11,61,46,.14),inset 0 1px 0 rgba(255,255,255,.6)}
+body.dark .qfitwrap .nav button:not(.primary){background:linear-gradient(180deg,color-mix(in srgb,#fff 15%,transparent),color-mix(in srgb,var(--card) 66%,transparent));border-color:color-mix(in srgb,#fff 22%,transparent)}
+.pendbox{background:linear-gradient(180deg,color-mix(in srgb,#fff 36%,transparent),color-mix(in srgb,var(--card) 72%,transparent));-webkit-backdrop-filter:blur(24px) saturate(1.8);backdrop-filter:blur(24px) saturate(1.8);border:1px solid color-mix(in srgb,#fff 55%,transparent);box-shadow:0 18px 48px rgba(11,61,46,.28),inset 0 1px 0 rgba(255,255,255,.65)}
+body.dark .pendbox{background:linear-gradient(180deg,color-mix(in srgb,#fff 14%,transparent),color-mix(in srgb,var(--card) 76%,transparent));border-color:color-mix(in srgb,#fff 24%,transparent)}
 .auraform{background:color-mix(in srgb,var(--card) 96%,transparent);-webkit-backdrop-filter:blur(8px) saturate(1.25);backdrop-filter:blur(8px) saturate(1.25)}
 .eyebrow,.tag{color:var(--grd)}
 body.dark .eyebrow,body.dark .tag{color:var(--gr)}

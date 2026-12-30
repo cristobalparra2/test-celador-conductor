@@ -967,16 +967,21 @@ function migrarRapida(){
 // Fallos pendientes (30-12-2026, pregunta del traslado a quirófano).
 function recalcularClaves(){
  if(!D.banco)return false;let cambio=false;
- const claves={};for(const t of D.banco.temas)for(const q of t.preguntas)claves[q.id]=q.correcta;
+ const claves={},apartadas=new Set();for(const t of D.banco.temas)for(const q of t.preguntas){claves[q.id]=q.correcta;if(q.defectuosa)apartadas.add(q.id)}
+ // Apartada del banco practicable (derogada/fuera de programa): sale de
+ // Fallos pendientes aunque la hubiera fallado antes de apartarla.
+ for(const id of apartadas)if(S.reint&&S.reint[id]&&!S.reint[id].del){S.reint[id]={ts:Date.now(),del:1};cambio=true}
  for(const id in (S.ans||{})){const a=S.ans[id];if(!a||!(id in claves))continue;
   const ok=a.sel===claves[id];
   if(a.ok!==ok){a.ok=ok;cambio=true;
    if(ok&&S.reint&&S.reint[id]&&!S.reint[id].del)S.reint[id]={ts:Date.now(),del:1}}}
  return cambio}
 function respuestasBanco(){return S.ans||{}}
-function stats(){const ult=respuestasBanco();const a=Object.values(ult);const ok=a.filter(x=>x.ok).length;
- const mal=Object.keys(ult).filter(id=>!ult[id].ok);
- const reint=reintPendientes().filter(id=>!(id in ult)||ult[id].ok);
+function stats(){const ult=respuestasBanco();
+ const apartadas=new Set();if(D.banco)for(const t of D.banco.temas)for(const q of t.preguntas)if(q.defectuosa)apartadas.add(q.id);
+ const ids=Object.keys(ult).filter(id=>!apartadas.has(id));const a=ids.map(id=>ult[id]);const ok=a.filter(x=>x.ok).length;
+ const mal=ids.filter(id=>!ult[id].ok);
+ const reint=reintPendientes().filter(id=>!apartadas.has(id)&&(!(id in ult)||ult[id].ok));
  return{total:a.length,ok,pct:a.length?Math.round(ok/a.length*100):0,fails:[...new Set([...mal,...reint])],reint:reint.length}}
 function racha(){const dias=new Set(S.sessions.map(x=>x.fecha.split(',')[0]));let n=0;const d=new Date();
  for(;;){const k=d.toLocaleDateString('es-ES');if(dias.has(k)){n++;d.setDate(d.getDate()-1)}else if(n===0&&k===new Date().toLocaleDateString('es-ES')){d.setDate(d.getDate()-1)}else break}return n}
@@ -1079,7 +1084,7 @@ function home(){
   items.map(x=>`<button class="card menu" data-go="${x[0]}"><span class="mi">${ic(x[1])}</span><span class="mt"><h2>${x[2]}</h2><p>${x[3]}</p></span><span class="chev">›</span></button>`).join('')+'</div>';
  app.innerHTML=`<div class="panelverde"><div class="eyebrow">Celador/a-Conductor/a · Servicio Andaluz de Salud · Subgrupo C2</div>
  <h2 class="hero">Tu plaza, pregunta a pregunta</h2>
- <p class="sub">6.920 preguntas practicables en 29 temas, de tu banco de 6.961. Bloques de 25 con corrección inmediata, simulacro de 75 y refuerzo de fallos. Tu progreso y tus fallos son solo tuyos.</p>
+ <p class="sub">6.916 preguntas practicables en 29 temas, de tu banco de 6.961. Bloques de 25 con corrección inmediata, simulacro de 75 y refuerzo de fallos. Tu progreso y tus fallos son solo tuyos.</p>
  <button class="primary seguir" id="seguir">${ic('play')}<span>${seg}</span><span class="chev">›</span></button>
  <button class="sesionrapida" id="sesionRapida">${ic('clock')}<span>${sesionAct?'Seguir la sesión rápida de hoy':'Sesión rápida de hoy'}<small>10 preguntas nuevas de tus temas clave · unos 5 minutos</small></span><span class="chev">›</span></button>
  <button class="syncnote" id="syncNote"><span>🔄 ${auth?'Sesión iniciada: tu progreso se sincroniza en tus diferentes dispositivos.':'Iniciando sesión, tu progreso se sincroniza en tus diferentes dispositivos.'}</span><span class="chev">›</span></button></div>
@@ -1087,9 +1092,9 @@ function home(){
   const man=new Date(hoy.getFullYear(),hoy.getMonth(),hoy.getDate()+1),idM=planCfg().turnos[planFecha(man)],tM=idM?planTipo(idM):null;
   return `<button class="card turnocard" id="turnoHoy">${ic('cal')}<span>Tu turno de hoy: ${t?esc(planTipoLabel(id)):'Libre'}<small>${esc(hoy.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'}))} · mañana: ${tM?esc(planTipoLabel(idM)):'Libre'} · toca para abrir tu calendario de turnos</small></span><span class="chev">›</span></button>`})()}
  <div class="stats">
- <div class="card stat"><div class="lab">Respondidas</div><div class="num">${st.total} <small>/ 6.920</small></div>
-  <div class="bar"><i style="width:${Math.min(100,st.total/6920*100)}%"></i></div>
-  <div class="det">${Math.round(st.total/6920*100)} % del banco</div></div>
+ <div class="card stat"><div class="lab">Respondidas</div><div class="num">${st.total} <small>/ 6.916</small></div>
+  <div class="bar"><i style="width:${Math.min(100,st.total/6916*100)}%"></i></div>
+  <div class="det">${Math.round(st.total/6916*100)} % del banco</div></div>
  <button class="card stat" id="stAcierto" style="text-align:left"><div class="lab">Acierto</div><div class="num">${st.pct} %</div>
   <div class="det">${st.ok} de ${st.total} preguntas dominadas<br>${st.fails.length?'<span class="ok">'+st.fails.length+' fallos pendientes · toca para repetirlos</span>':'<span class="ok">✓ Sin fallos pendientes</span>'}</div></button>
  <div class="card stat"><div class="lab">🔥 Racha</div><div class="num">${r} <small>${r===1?'día':'días'}</small></div>
@@ -1109,12 +1114,12 @@ function home(){
  <div class="det">${sem>=objetivo?'<span class="ok">✓ Objetivo conseguido esta semana</span>':'Te faltan '+(objetivo-sem)+' preguntas · '+metaPct+' % del objetivo'} · semana de lunes a domingo</div>
  <div class="metaedit"><label for="metaInput">Objetivo</label><input type="number" id="metaInput" min="10" max="5000" step="10" value="${objetivo}" inputmode="numeric"><button id="metaGuardar">Guardar</button></div></div>`+
  grupo('Estudia',[
- ['temas','book','Test por temas','6.920 preguntas en bloques de 25'],
+ ['temas','book','Test por temas','6.916 preguntas en bloques de 25'],
  ['temario','layers','Temario por temas','Los resúmenes completos de los 29 temas, sin conexión'],
  ['tarjetas','cards','Tarjetas de datos clave','858 tarjetas de artículos, plazos y cifras, por tema'],
  ['aura','spark','Aura · Pregúntale a tu temario','Busca tu duda en el temario y en los test y te explica la correcta y las incorrectas, sin internet'],
  ['previsibles','bulb','Preguntas previsibles','1.078 inventadas al estilo oficial · no oficiales'],
- ['derogadas','ban','Derogadas y anuladas','193 derogadas y 36 anuladas, por tema · solo consulta'],
+ ['derogadas','ban','Derogadas y anuladas','197 derogadas/fuera de programa y 36 anuladas, por tema · solo consulta'],
  ['buscar','search','Buscador global','Busca a la vez en preguntas y en el temario']])+
  grupo('Como el examen',[
  ['simulacro','clock','Simulacro','75 preguntas · corregir una a una o al final'],
@@ -1229,7 +1234,7 @@ function buscarExplicacion(q,temas,sel){
   if(!best||score>best.score)best={score,n,nb,meta,tema:t.tema,titulo:t.titulo,apartado:b.apartado,apartadoId:b.apartadoId,txt:b.txt};
  }
  }
- // Fragmento claro, calibrado sobre las 6.920 practicables: con este
+ // Fragmento claro, calibrado sobre las 6.916 practicables: con este
  // criterio hay fragmento pertinente en el 83 % (antes 72 %) y las
  // «todas falsas» encuentran el dato en las opciones descartadas.
  if(!best||best.score<14||best.n<3||(best.nb<1&&best.n<5))return null;
@@ -3852,7 +3857,7 @@ function derogadas(){
  let tab='der';
  function draw(){
  const TEMA_DER={'2003-teorico-16':22,'2003-teorico-19':2,'2003-teorico-22':2,'2009-teorico-11':8,'2009-teorico-54':5,'2009-teorico-56':12,'2009-teorico-57':12,'2009-teorico-59':12,'2009-teorico-64':5,'2009-teorico-82':4,'2009-teorico-103':3,'2009-teorico-104':3,'2009-supuesto-a-7':8,'2009-supuesto-a-9':8,'2009-supuesto-a-17':8,'2009-supuesto-a-35':8,'2009-supuesto-a-41':26,'2009-supuesto-a-46':26,'2009-supuesto-b-7':21,'2009-supuesto-b-4':21,'2009-supuesto-b-9':29,'2009-supuesto-b-13':28,'2009-supuesto-c-40':8};
- const der=[...D.der.preguntas.map(q=>({...q,origen:'Sindicatos · '+(q.sindicato||'')+' · '+q.fuente,motivo2:q.motivo})),
+ const der=[...D.der.preguntas.map(q=>({...q,origen:q.origen||('Sindicatos · '+(q.sindicato||'')+' · '+q.fuente),motivo2:q.motivo})),
   ...D.ex.examenes.flatMap(e=>e.preguntas.filter(q=>q.aviso_actualidad).map(q=>({tema:q.tema||TEMA_DER[e.anio+'-'+q.parte+'-'+q.numero],enunciado:q.enunciado,opciones:q.opciones,correcta:q.correcta,origen:'Examen oficial '+e.anio+' '+e.turno,motivo2:q.aviso_actualidad})))];
  const items=tab==='der'?der:D.anu.anuladas.map(q=>({...q,origen:q.anio?('Examen '+q.anio+' '+q.turno+' · pregunta '+q.numero):('Banco por temas · '+q.numero+' · '+(q.fuente||'')),motivo2:q.motivo||'Pregunta anulada en su examen.'}));
  const grupo=(nom,arr)=>`<details open><summary>${nom} (${arr.length})</summary>`+
@@ -3860,7 +3865,7 @@ function derogadas(){
    const qs=arr.filter(q=>(q.tema??'—')==t);
    return `<h3>Tema ${t} · ${qs.length}</h3><div class="grid2">`+qs.map(q=>`<div class="card"${wmAttr(q)}><div class="q" style="font-size:16px">${wmText(q.enunciado)}</div>
    ${Object.entries(q.opciones||{}).map(([k,v])=>`<p style="${k===q.correcta?'color:var(--gr);font-weight:700':''}"${wmAttr(q)}>${k}. ${wmText(v)}</p>`).join('')}
-   <p class="mut">${esc(q.origen)}</p><p><b>${tab==='der'?'Hoy ya no es así:':'Anulada:'}</b> ${esc(q.motivo2||'')}</p>
+   <p class="mut">${esc(q.origen)}</p><p><b>${tab!=='der'?'Anulada:':q.fuera_programa?'Fuera de programa:':'Hoy ya no es así:'}</b> ${esc(q.motivo2||'')}</p>
    ${q.dato_vigente?'<p><b>Dato vigente:</b> '+esc(q.dato_vigente)+'</p>':''}</div>`).join('')+'</div>';}).join('')+'</details>';
  app.innerHTML=`<div class="tabs"><button id="tder" class="${tab==='der'?'on':''}">Derogadas (${der.length})</button><button id="tanu" class="${tab==='anu'?'on':''}">Anuladas (${D.anu.anuladas.length})</button></div>
   <p class="mut">Solo consulta: no puntúan ni salen en los test.</p>`+

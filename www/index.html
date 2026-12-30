@@ -828,7 +828,7 @@ const wmLine=()=>'<p class="mut" style="margin-top:10px">Marca de agua activa \u
 
 let D={}, stack=[];
 let S=JSON.parse(localStorage.getItem('tcc')||'{"ans":{},"prev":{},"exam":{},"sessions":[]}');
-S.pos=S.pos||{};S.estudio=S.estudio||{};S.finales=S.finales||{};S.rapida=S.rapida||{};S.reint=S.reint||{};S.fav=S.fav||{};S.notas=S.notas||{};S.cards=S.cards||{};S.metaSemanal=S.metaSemanal&&S.metaSemanal.n?S.metaSemanal:{n:250,ts:0};S.respuestasOrden=S.respuestasOrden&&(S.respuestasOrden.modo==='aleatorias'||S.respuestasOrden.modo==='fijas')?S.respuestasOrden:{modo:'fijas',ts:0};S.correccion=S.correccion&&(S.correccion.modo==='final'||S.correccion.modo==='una')?S.correccion:{modo:'una',ts:0};S.notif=S.notif&&typeof S.notif.on==='boolean'&&/^\d{2}:\d{2}$/.test(S.notif.hora||'')?S.notif:{on:true,hora:'09:00',ts:0};S.plan=S.plan&&typeof S.plan==='object'?S.plan:{turnos:{},clases:{1:'ambas',2:'especifico'},horas:3,dias:{},ts:0};S.barra=S.barra&&Array.isArray(S.barra.orden)?S.barra:{orden:['inicio','temas','seguimiento','turnos','aura'],ts:0};
+S.pos=S.pos||{};S.recorridos=S.recorridos||{};S.estudio=S.estudio||{};S.finales=S.finales||{};S.rapida=S.rapida||{};S.reint=S.reint||{};S.fav=S.fav||{};S.notas=S.notas||{};S.cards=S.cards||{};S.metaSemanal=S.metaSemanal&&S.metaSemanal.n?S.metaSemanal:{n:250,ts:0};S.respuestasOrden=S.respuestasOrden&&(S.respuestasOrden.modo==='aleatorias'||S.respuestasOrden.modo==='fijas')?S.respuestasOrden:{modo:'fijas',ts:0};S.correccion=S.correccion&&(S.correccion.modo==='final'||S.correccion.modo==='una')?S.correccion:{modo:'una',ts:0};S.notif=S.notif&&typeof S.notif.on==='boolean'&&/^\d{2}:\d{2}$/.test(S.notif.hora||'')?S.notif:{on:true,hora:'09:00',ts:0};S.plan=S.plan&&typeof S.plan==='object'?S.plan:{turnos:{},clases:{1:'ambas',2:'especifico'},horas:3,dias:{},ts:0};S.barra=S.barra&&Array.isArray(S.barra.orden)?S.barra:{orden:['inicio','temas','seguimiento','turnos','aura'],ts:0};
 // Primero siempre en local (síncrono): aunque se cierre la app justo después,
 // la respuesta queda guardada y marcada pendiente hasta que suba.
 const save=()=>{localStorage.setItem('tcc',JSON.stringify(S));if(typeof markDirty==='function')markDirty();if(typeof programarNotifDebounced==='function')programarNotifDebounced()};
@@ -991,9 +991,19 @@ function semana(){const hoy=new Date();const lunes=new Date(hoy.getFullYear(),ho
   if(x&&x.ts>=lunes.getTime()&&x.ts<fin.getTime()&&!vistos.has(id)){vistos.add(id);n++}}
  for(const k of ['prev','exam'])for(const x of Object.values(S[k]||{}))if(x&&x.ts>=lunes.getTime()&&x.ts<fin.getTime())n++;
  return n}
+// Bloque/test recorrido entero (30-12-2026): al terminarlo queda marcado
+// en S.recorridos (sincronizado) aunque queden fallos o pendientes en
+// blanco, para que salga «Completado · %» y no «Seguir». Para bloques
+// terminados antes de esta marca, se reconoce por la sesión guardada con
+// el mismo título y total.
+function recorridoDe(posKey,titulo,total){
+ if(posKey&&S.recorridos&&S.recorridos[posKey])return S.recorridos[posKey];
+ if(titulo&&(S.sessions||[]).some(x=>x.titulo===titulo&&(total==null||x.total===total)))return{ts:0,total};
+ return null}
 function bloqueEnCurso(){
  const cand=[];
  const revisa=(tema,qs,store,prev)=>{for(let i=0;i<qs.length;i+=25){const b=qs.slice(i,i+25);
+  if(recorridoDe((prev?'prev':'tema')+':'+tema+':'+(i/25),(prev?'Previsibles · ':'')+'Tema '+tema+' · Bloque '+(i/25+1),b.length))continue;
   const resp=b.filter(q=>store[q.id]);
   if(resp.length&&resp.length<b.length)cand.push({tema,bloque:i/25,prev,preguntas:b,store,
    hechas:resp.length,total:b.length,ts:Math.max(...resp.map(q=>store[q.id].ts||0),0),
@@ -1010,6 +1020,7 @@ function bloqueEnCurso(){
   const t=D.banco.temas.find(x=>x.tema===tema);if(!t)continue;
   const fuente=prev&&D.prev?D.prev.preguntas.filter(q=>q.tema===tema&&!q.defectuosa):t.preguntas.filter(q=>!q.defectuosa);
   const b=fuente.slice(bloque*25,bloque*25+25);if(!b.length)continue;
+  if(recorridoDe(k,(prev?'Previsibles · ':'')+'Tema '+tema+' · Bloque '+(bloque+1),b.length))continue;
   const respPos=Object.keys(pos.respuestas||{}).length;
   if(respPos||(pos.pendientes&&pos.pendientes.length))
    cand.push({tema,bloque,prev,preguntas:b,store:prev?S.prev:S.ans,
@@ -1148,30 +1159,48 @@ function temaList(source,store,onTema){
  const temas=source==='prev'?[...new Set(D.prev.preguntas.map(q=>q.tema))].sort((a,b)=>a-b).map(n=>({tema:n,titulo:(D.banco.temas.find(t=>t.tema===n)||{}).titulo||('Tema '+n),preguntas:D.prev.preguntas.filter(q=>q.tema===n)})):D.banco.temas;
  const grupo=(nom,arr)=>`<details open><summary>${nom}</summary><div class="grid2">`+arr.map(t=>{
   const qs=t.preguntas.filter(q=>!q.defectuosa);const resp=qs.filter(q=>store[q.id]).length;const ok=qs.filter(q=>store[q.id]?.ok).length;
-  const clase=resp===qs.length&&qs.length?'done':resp?'doing':'';
-  const etiqueta=clase==='done'?'✓ Completado · ':clase==='doing'?'▶ Seguir · ':'';
-  return `<button class="row ${clase}" data-tema="${t.tema}"><span><b>${esc(t.titulo)}</b><br><span class="mut">${qs.length} preguntas · ${resp} respondidas</span></span><span class="pill ${clase}">${resp?etiqueta+ok+'/'+resp+' · '+Math.round(ok/resp*100)+'%':'sin hacer'}</span></button>`}).join('')+'</div></details>';
+  const nBl=Math.ceil(qs.length/25);let blHechos=0;
+  for(let i=0;i<nBl;i++){const b=qs.slice(i*25,i*25+25);
+   if(b.every(q=>store[q.id])||recorridoDe((source==='prev'?'prev':'tema')+':'+t.tema+':'+i,(source==='prev'?'Previsibles · ':'')+'Tema '+t.tema+' · Bloque '+(i+1),b.length))blHechos++}
+  const hechoTema=qs.length&&blHechos===nBl;
+  const clase=hechoTema?'done':resp?'doing':'';
+  const pctTema=qs.length?Math.round(ok/qs.length*100):0;
+  const etiqueta=clase==='done'?(ok===qs.length?'✓ Dominado · 100 %':'✓ Completado · '+pctTema+' % · '):clase==='doing'?'▶ Seguir · ':'';
+  return `<button class="row ${clase}" data-tema="${t.tema}"><span><b>${esc(t.titulo)}</b><br><span class="mut">${qs.length} preguntas · ${resp} respondidas · ${ok} aciertos</span></span><span class="pill ${clase}">${resp||hechoTema?etiqueta+ok+'/'+qs.length:'sin hacer'}</span></button>`}).join('')+'</div></details>';
  app.innerHTML=grupo('Temario común',temas.filter(t=>t.tema<=10))+grupo('Temario específico',temas.filter(t=>t.tema>10));
  app.querySelectorAll('[data-tema]').forEach(b=>b.onclick=()=>onTema(temas.find(t=>t.tema==b.dataset.tema)));
 }
 function bloques(t,store,tituloTema){
  const qs=t.preguntas.filter(q=>!q.defectuosa);const bl=[];
  for(let i=0;i<qs.length;i+=25)bl.push(qs.slice(i,i+25));
- app.innerHTML=`<p class="mut">${qs.length} preguntas · ${bl.length} bloques de 25. Toca los aciertos de un bloque para repetir solo las falladas.</p>${correccionHtml()}<div class="bloquegrid">`+
+ app.innerHTML=`<p class="mut">${qs.length} preguntas · ${bl.length} bloques de 25. Bloque recorrido entero = «Completado» con su %; al pulsarlo reintentas solo las falladas y pendientes, o «Ver todas».</p>${correccionHtml()}<div class="bloquegrid">`+
  bl.map((b,i)=>{const resp=b.filter(q=>store[q.id]);const ok=b.filter(q=>store[q.id]?.ok).length;const fails=b.filter(q=>store[q.id]&&!store[q.id].ok);
- const posB=S.pos?S.pos[(store===S.prev?'prev':'tema')+':'+t.tema+':'+i]:null;
+ const blancos=b.filter(q=>!store[q.id]);
+ const porReintentar=b.filter(q=>!store[q.id]||!store[q.id].ok);
+ const posKeyB=(store===S.prev?'prev':'tema')+':'+t.tema+':'+i;
+ const posB=S.pos?S.pos[posKeyB]:null;
  const respFinal=posB&&posB.correccion==='final'?Object.keys(posB.respuestas||{}).length:0;
  const pendB=posB&&posB.pendientes?posB.pendientes.length:0;
  const reintB=store===S.ans?b.filter(q=>S.reint[q.id]&&!S.reint[q.id].del&&store[q.id]?.ok):[];
- const hecho=resp.length===b.length, empezado=(resp.length>0&&!hecho)||respFinal>0||pendB>0;
+ // Recorrido entero aunque queden fallos/pendientes: Completado con % real.
+ const hecho=resp.length===b.length||!!recorridoDe(posKeyB,tituloTema+' · Bloque '+(i+1),b.length);
+ const empezado=!hecho&&((resp.length>0)||respFinal>0||pendB>0);
+ const pct=Math.round(ok/b.length*100);
+ const dominado=hecho&&ok===b.length;
  const clase=hecho?'done':empezado?'doing':'';
- const etiqueta=hecho?`<span class="estado done">✓ Completado${fails.length?'':' · 100%'}</span>`:empezado?`<span class="estado doing">▶ Seguir · ${respFinal||resp.length}/${b.length}</span>`:`<span class="estado todo">Sin empezar</span>`;
- const boton=hecho?'✓ Repasar':empezado?`▶ Seguir (${respFinal||resp.length}/${b.length})`:'Empezar';
- return `<div class="card ${clase}"><div class="cardhead"><h2>Bloque ${i+1}</h2>${etiqueta}</div><p>Preguntas ${i*25+1}–${i*25+b.length} · ${hecho?(fails.length?'Completado, con '+fails.length+' fallada'+(fails.length>1?'s':''):'Dominado al 100%')+(reintB.length?' · '+reintB.length+' reintentada'+(reintB.length>1?'s':'')+' por repasar en Fallos':''):respFinal||pendB?'En curso corrigiendo al final: llevas '+respFinal+' de '+b.length+' respondidas'+(pendB?' · ⏳ '+pendB+' pendiente'+(pendB===1?'':'s'):''):empezado?'En curso: llevas '+resp.length+' de '+b.length+' respondidas':'Sin hacer'}</p>
- <div class="nav"><button class="primary ${clase}" data-bl="${i}">${boton}</button>
- <button data-score="${i}" ${fails.length||reintB.length?'':'disabled'}>${ok}/${b.length} aciertos · ${Math.round(ok/b.length*100)}%${fails.length?' · repetir '+fails.length+' falladas':reintB.length?' · repasar '+reintB.length+' reintentadas':''}</button></div></div>`}).join('')+'</div>';
+ const etiqueta=hecho?`<span class="estado done">${dominado?'✓ Dominado · 100 %':'✓ Completado · '+pct+' %'}</span>`:empezado?`<span class="estado doing">▶ Seguir · ${respFinal||resp.length}/${b.length}</span>`:`<span class="estado todo">Sin empezar</span>`;
+ const boton=hecho&&porReintentar.length?`↩ Reintentar fallos y pendientes (${porReintentar.length})`:hecho?'✓ Repasar todas':empezado?`▶ Seguir (${respFinal||resp.length}/${b.length})`:'Empezar';
+ const detalle=hecho?(dominado?'Dominado al 100 %':`Completado · ${ok}/${b.length} aciertos`+(fails.length?' · '+fails.length+' fallada'+(fails.length>1?'s':''):'')+(blancos.length?' · ⏳ '+blancos.length+' pendiente'+(blancos.length>1?'s':'')+' sin contestar':''))+(reintB.length?' · '+reintB.length+' reintentada'+(reintB.length>1?'s':'')+' por repasar en Fallos':'')
+  :respFinal||pendB?'En curso corrigiendo al final: llevas '+respFinal+' de '+b.length+' respondidas'+(pendB?' · ⏳ '+pendB+' pendiente'+(pendB===1?'':'s'):'')
+  :empezado?'En curso: llevas '+resp.length+' de '+b.length+' respondidas':'Sin hacer';
+ return `<div class="card ${clase}"><div class="cardhead"><h2>Bloque ${i+1}</h2>${etiqueta}</div><p>Preguntas ${i*25+1}–${i*25+b.length} · ${detalle}</p>
+ <div class="nav">${hecho&&porReintentar.length?`<button class="primary ${clase}" data-retrybl="${i}">${boton}</button><button data-bl="${i}">Ver todas (${b.length})</button>`
+  :`<button class="primary ${clase}" data-bl="${i}">${boton}</button><button data-score="${i}" ${fails.length||reintB.length?'':'disabled'}>${ok}/${b.length} aciertos · ${pct}%${fails.length?' · repetir '+fails.length+' falladas':reintB.length?' · repasar '+reintB.length+' reintentadas':''}</button>`}</div></div>`}).join('')+'</div>';
  bindCorreccion(()=>render());
  app.querySelectorAll('[data-bl]').forEach(b=>b.onclick=()=>quiz(bl[+b.dataset.bl],tituloTema+' · Bloque '+(+b.dataset.bl+1),store,{seguir:{tema:t.tema,bloque:+b.dataset.bl,prev:store===S.prev},correccion:correccionPref()}));
+ app.querySelectorAll('[data-retrybl]').forEach(b=>b.onclick=()=>{const i=+b.dataset.retrybl;
+  const f=bl[i].filter(q=>!store[q.id]||!store[q.id].ok);
+  if(f.length)quiz(f,tituloTema+' · Bloque '+(i+1)+' · Fallos y pendientes',store,{refuerzo:true})});
  app.querySelectorAll('[data-score]').forEach(b=>b.onclick=()=>{const f=bl[+b.dataset.score].filter(q=>(store[q.id]&&!store[q.id].ok)||(store===S.ans&&S.reint[q.id]&&!S.reint[q.id].del));if(f.length)quiz(f,'Repetir falladas',store,{refuerzo:true})});
 }
 
@@ -1668,7 +1697,9 @@ function quiz(items,title,store,opts={}){limpiarOpciones(items);if(opts.seguir){
  const bad=punt.filter(q=>sel[q.id]&&sel[q.id]!==q.correcta);const blank=punt.filter(q=>!sel[q.id]);
  let nota;if(opts.simulacro||opts.finalKey){const p=ok-bad.length/4;nota=`${p.toFixed(2).replace('.',',')} / ${punt.length} · ${(punt.length?p/punt.length*100:0).toFixed(1).replace('.',',')} / 100`}
  else nota=(punt.length?(ok/punt.length*10):0).toFixed(1).replace('.',',')+' / 10 · '+Math.round(ok/Math.max(punt.length,1)*100)+'%';
- if(posKey&&S.pos)delete S.pos[posKey];
+ if(posKey){if(S.pos)delete S.pos[posKey];
+  // Recorrido entero: queda «Completado» aunque queden fallos/pendientes.
+  S.recorridos=S.recorridos||{};S.recorridos[posKey]={ts:Date.now(),total:punt.length,ok,fallos:bad.length,blanco:blank.length,titulo:title}}
  if(opts.simulacro&&S.simulacroActivo)S.simulacroActivo={...S.simulacroActivo,terminado:true,ts:Date.now()};
  if(opts.aleatorio&&S.aleatorioActivo)S.aleatorioActivo={...S.aleatorioActivo,terminado:true,ts:Date.now()};
  if(opts.sesionRapida&&S.sesionRapidaActivo)S.sesionRapidaActivo={...S.sesionRapidaActivo,terminado:true,ts:Date.now()};
@@ -1746,7 +1777,7 @@ function markDirty(){
  syncNow();
 }
 function mergeProgress(local,remote){
- const out={ans:{},prev:{},exam:{},rapida:{},sessions:[],last:null,lastTs:0,fav:{},notas:{},cards:{},pos:{},reint:{},estudio:{},finales:{},simulacroActivo:null,aleatorioActivo:null,sesionRapidaActivo:null,metaSemanal:{n:250,ts:0},respuestasOrden:{modo:'fijas',ts:0},correccion:{modo:'una',ts:0},barra:{orden:['inicio','temas','seguimiento','turnos','aura'],ts:0},notif:{on:true,hora:'09:00',ts:0},plan:{turnos:{},clases:{1:'ambas',2:'especifico'},horas:3,dias:{},ts:0}};
+ const out={ans:{},prev:{},exam:{},rapida:{},sessions:[],last:null,lastTs:0,fav:{},notas:{},cards:{},pos:{},recorridos:{},reint:{},estudio:{},finales:{},simulacroActivo:null,aleatorioActivo:null,sesionRapidaActivo:null,metaSemanal:{n:250,ts:0},respuestasOrden:{modo:'fijas',ts:0},correccion:{modo:'una',ts:0},barra:{orden:['inicio','temas','seguimiento','turnos','aura'],ts:0},notif:{on:true,hora:'09:00',ts:0},plan:{turnos:{},clases:{1:'ambas',2:'especifico'},horas:3,dias:{},ts:0}};
  for(const k of ['ans','prev','exam','rapida']){
  const a=(local&&local[k])||{},b=(remote&&remote[k])||{};
  for(const id of new Set([...Object.keys(a),...Object.keys(b)])){
@@ -1754,7 +1785,7 @@ function mergeProgress(local,remote){
   out[k][id]=!y?x:!x?y:((y.ts||0)>(x.ts||0)?y:x);
  }
  }
- for(const k of ['fav','notas','cards','pos','reint','estudio','finales']){
+ for(const k of ['fav','notas','cards','pos','recorridos','reint','estudio','finales']){
  const a=(local&&local[k])||{},b=(remote&&remote[k])||{};
  for(const id of new Set([...Object.keys(a),...Object.keys(b)])){
   const x=a[id],y=b[id];
@@ -1814,7 +1845,7 @@ function aplicarFusion(remote){
  // el objeto, la siguiente respuesta escribiría en el viejo y se perdería.
  const antes=JSON.stringify(S);
  const merged=mergeProgress(S,remote);
- for(const k of ['ans','prev','exam','rapida','fav','notas','cards','pos','reint','estudio','finales']){
+ for(const k of ['ans','prev','exam','rapida','fav','notas','cards','pos','recorridos','reint','estudio','finales']){
  if(!S[k])S[k]={};
  for(const id of Object.keys(S[k]))if(!(id in merged[k]))delete S[k][id];
  Object.assign(S[k],merged[k]);
@@ -2238,7 +2269,7 @@ function finalCard(clave,def,grande){
  const f=(S.finales&&S.finales[clave])||null;
  const enCurso=f&&!f.terminado&&f.ids&&f.ids.length;
  const resp=enCurso?Object.keys(f.respuestas||{}).length:0;
- const ult=f&&f.terminado?`<p class="ult">Último: ${esc(f.nota||'')} · ${f.ok} aciertos · ${f.fallos} fallos · ${f.blanco} en blanco${f.fecha?' · '+segFecha(f.fecha):''}</p>`:'';
+ const ult=f&&f.terminado?`<p class="ult">✓ Completado · ${f.total?Math.round((f.ok||0)/f.total*100):0} % · Último: ${esc(f.nota||'')} · ${f.ok} aciertos · ${f.fallos} fallos · ${f.blanco} en blanco${f.fecha?' · '+segFecha(f.fecha):''}</p>`:'';
  return `<div class="segfinal${grande?' grande':''}">
   <h3>🏁 ${esc(def.titulo)}</h3>
   <p>${esc(def.desc)} Nota como en el oficial: aciertos − fallos/4.</p>${ult}
@@ -2269,7 +2300,15 @@ function examenFinalScreen(clave,def){
  (hayActivo?`<button class="primary seguir" id="seguirFinal">${ic('play')}<span>Seguir examen final a medias · ${respAct}/${qsAct.length} respondidas</span><span class="chev">›</span></button>`:'')+
  `<button class="card menu" data-modo="normal"><span class="mi">${ic('clock')}</span><span class="mt"><h2>Corregir una a una${hayActivo?' (nuevo)':''}</h2><p>Al responder cada pregunta ves si está bien, la correcta y la explicación.</p></span><span class="chev">›</span></button>
   <button class="card menu" data-modo="examen"><span class="mi">${ic('doc')}</span><span class="mt"><h2>Corregir al final · Modo examen${hayActivo?' (nuevo)':''}</h2><p>Como el examen real: respondes todo sin ver aciertos ni fallos, con blancos y cambio de respuesta, y al entregar ves la corrección completa y tu nota.</p></span><span class="chev">›</span></button>`+
- (f&&f.terminado?`<div class="card"><h2>Último resultado</h2><p><b>${esc(f.nota||'')}</b> · ${f.ok} aciertos · ${f.fallos} fallos · ${f.blanco} en blanco${f.fecha?' · '+segFecha(f.fecha):''}</p></div>`:'');
+ (f&&f.terminado?(()=>{const qsF=(f.ids||[]).map(id=>m[id]).filter(Boolean);
+   const okF=qsF.filter(q=>S.ans[q.id]?.ok).length;
+   const retryF=qsF.filter(q=>!S.ans[q.id]||!S.ans[q.id].ok);
+   const pctF=qsF.length?Math.round(okF/qsF.length*100):0;
+   return `<div class="card done"><div class="cardhead"><h2>Último resultado</h2><span class="estado done">${qsF.length&&okF===qsF.length?'✓ Dominado · 100 %':'✓ Completado · '+pctF+' %'}</span></div><p><b>${esc(f.nota||'')}</b> · ${okF}/${qsF.length} aciertos ahora${retryF.length?' · '+retryF.length+' fallos y pendientes por reintentar':''}${f.fecha?' · '+segFecha(f.fecha):''}</p><div class="nav">${retryF.length?`<button class="primary" id="retryFinal">↩ Reintentar fallos y pendientes (${retryF.length})</button>`:''}<button id="verFinal">Ver todas (${qsF.length})</button></div></div>`})():'');
+ const rf=$('#retryFinal');if(rf)rf.onclick=()=>{const qsF=(f.ids||[]).map(id=>m[id]).filter(Boolean).filter(q=>!S.ans[q.id]||!S.ans[q.id].ok);
+  go(()=>quiz(qsF,def.titulo+' · Fallos y pendientes',S.ans,{refuerzo:true}),def.titulo)};
+ const vf=$('#verFinal');if(vf)vf.onclick=()=>{const qsF=(f.ids||[]).map(id=>m[id]).filter(Boolean);
+  go(()=>quiz(qsF,def.titulo,S.ans,{correccion:correccionPref()}),def.titulo)};
  const sf=$('#seguirFinal');if(sf)sf.onclick=()=>empezar(modoAct,false);
  app.querySelectorAll('[data-modo]').forEach(b=>b.onclick=()=>empezar(b.dataset.modo,true));
 }
@@ -3791,17 +3830,31 @@ const routes={
  temario:()=>goRoot(temarioList,'Temario por temas','temario'),
  previsibles:()=>go(conPrev(()=>{app.innerHTML='<div class="panel warn"><b>Preguntas inventadas</b> al estilo de las oficiales, mirando lo que ha caído en las convocatorias. No son oficiales.</div><div id="pl"></div>';
   const keep=app.innerHTML;temaList('prev',S.prev,t=>go(()=>bloques(t,S.prev,'Previsibles · Tema '+t.tema),'Previsibles · Tema '+t.tema));app.insertAdjacentHTML('afterbegin',keep.split('<div id="pl">')[0])}),'Preguntas previsibles',null),
- examenes:()=>goRoot(conExtra(()=>{app.innerHTML=correccionHtml()+'<div class="examgrid">'+D.ex.examenes.map((e,i)=>{const resp=e.preguntas.filter(q=>S.exam[e.id+'-'+q.numero]).length;const tot=e.preguntas.length;
+ examenes:()=>goRoot(conExtra(()=>{app.innerHTML=correccionHtml()+'<div class="examgrid">'+D.ex.examenes.map((e,i)=>{
+  const itemsE=e.preguntas.map(q=>({...q,id:e.id+'-'+q.numero}));
+  const punt=itemsE.filter(q=>!q.anulada);
+  const resp=punt.filter(q=>S.exam[q.id]).length;const tot=punt.length;
+  const ok=punt.filter(q=>S.exam[q.id]?.ok).length;
+  const fails=punt.filter(q=>S.exam[q.id]&&!S.exam[q.id].ok);
+  const blancos=punt.filter(q=>!S.exam[q.id]);
+  const porReintentar=punt.filter(q=>!S.exam[q.id]||!S.exam[q.id].ok);
   const posE=S.pos?S.pos['examen:'+e.id]:null;
   const respFinal=posE&&posE.correccion==='final'?Object.keys(posE.respuestas||{}).length:0;
   const pendE=posE&&posE.pendientes?posE.pendientes.length:0;
-  const clase=resp===tot&&tot?'done':(resp||respFinal||pendE)?'doing':'';
-  const etiqueta=clase==='done'?'<span class="estado done">✓ Completado</span>':clase==='doing'?`<span class="estado doing">▶ Seguir · ${respFinal||resp}/${tot}</span>`:'<span class="estado todo">Sin empezar</span>';
-  return `<button class="card ${clase}" data-ex="${i}"><div class="cardhead"><h2>${e.anio} · ${esc(e.turno)}</h2>${etiqueta}</div><p>${esc(e.convocatoria)} · ${e.total} preguntas · ${[...new Set(e.preguntas.map(q=>q.parte))].join(', ')} · ${e.preguntas.filter(q=>q.anulada).length} anuladas · ${e.preguntas.filter(q=>q.aviso_actualidad).length} derogadas${respFinal?' · '+respFinal+' de '+tot+' respondidas corrigiendo al final':resp?' · '+resp+' de '+tot+' respondidas':''}${pendE?' · ⏳ '+pendE+' pendiente'+(pendE===1?'':'s'):''}</p></button>`}).join('')+'</div>';
+  const hecho=tot&&(resp===tot||!!recorridoDe('examen:'+e.id,'Examen '+e.anio+' '+e.turno,null));
+  const pct=tot?Math.round(ok/tot*100):0;
+  const clase=hecho?'done':(resp||respFinal||pendE)?'doing':'';
+  const etiqueta=hecho?`<span class="estado done">${ok===tot?'✓ Dominado · 100 %':'✓ Completado · '+pct+' %'}</span>`:clase==='doing'?`<span class="estado doing">▶ Seguir · ${respFinal||resp}/${tot}</span>`:'<span class="estado todo">Sin empezar</span>';
+  return `<div class="card ${clase}"><div class="cardhead"><h2>${e.anio} · ${esc(e.turno)}</h2>${etiqueta}</div><p>${esc(e.convocatoria)} · ${e.total} preguntas · ${[...new Set(e.preguntas.map(q=>q.parte))].join(', ')} · ${e.preguntas.filter(q=>q.anulada).length} anuladas · ${e.preguntas.filter(q=>q.aviso_actualidad).length} derogadas${hecho?` · ${ok}/${tot} aciertos`+(fails.length?' · '+fails.length+' falladas':'')+(blancos.length?' · ⏳ '+blancos.length+' pendientes sin contestar':''):respFinal?' · '+respFinal+' de '+tot+' respondidas corrigiendo al final':resp?' · '+resp+' de '+tot+' respondidas':''}${!hecho&&pendE?' · ⏳ '+pendE+' pendiente'+(pendE===1?'':'s'):''}</p>
+  <div class="nav">${hecho&&porReintentar.length?`<button class="primary ${clase}" data-exretry="${i}">↩ Reintentar fallos y pendientes (${porReintentar.length})</button><button data-ex="${i}">Ver todas (${tot})</button>`
+   :`<button class="primary ${clase}" data-ex="${i}">${hecho?'✓ Repasar todas':clase==='doing'?'▶ Seguir':'Empezar'}</button>`}</div></div>`}).join('')+'</div>';
   bindCorreccion(()=>render());
+  const itemsDe=e=>e.preguntas.map(q=>({...q,id:e.id+'-'+q.numero,tag:e.anio+' · '+e.turno+' · '+(q.parte||''),fuente:e.fuente}));
   app.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{const e=D.ex.examenes[+b.dataset.ex];
-   const items=e.preguntas.map(q=>({...q,id:e.id+'-'+q.numero,tag:e.anio+' · '+e.turno+' · '+(q.parte||''),fuente:e.fuente}));
-   go(()=>quiz(items,'Examen '+e.anio+' '+e.turno,S.exam,{posKey:'examen:'+e.id,correccion:correccionPref()}),'Examen '+e.anio)})}),'Exámenes oficiales por año','examenes'),
+   go(()=>quiz(itemsDe(e),'Examen '+e.anio+' '+e.turno,S.exam,{posKey:'examen:'+e.id,correccion:correccionPref()}),'Examen '+e.anio)});
+  app.querySelectorAll('[data-exretry]').forEach(b=>b.onclick=()=>{const e=D.ex.examenes[+b.dataset.exretry];
+   const f=itemsDe(e).filter(q=>!q.anulada&&(!S.exam[q.id]||!S.exam[q.id].ok));
+   if(f.length)go(()=>quiz(f,'Examen '+e.anio+' '+e.turno+' · Fallos y pendientes',S.exam,{refuerzo:true}),'Examen '+e.anio)})}),'Exámenes oficiales por año','examenes'),
  derogadas:()=>go(conExtra(derogadas),'Derogadas y anuladas',null),
  simulacro:()=>go(()=>{
   const m=byId();const act=S.simulacroActivo;
@@ -3810,6 +3863,10 @@ const routes={
   const modoAct=act&&act.modo==='examen'?'examen':'normal';
   const respAct=hayActivo?(modoAct==='examen'?Object.keys(act.respuestas||{}).length:qsAct.filter(q=>S.ans[q.id]).length):0;
   const posAct=S.pos&&S.pos['simulacro']?S.pos['simulacro'].idx+1:null;
+  const qsHecho=act&&act.terminado&&act.ids?act.ids.map(id=>m[id]).filter(Boolean):[];
+  const okHecho=qsHecho.filter(q=>S.ans[q.id]?.ok).length;
+  const retryHecho=qsHecho.filter(q=>!S.ans[q.id]||!S.ans[q.id].ok);
+  const pctHecho=qsHecho.length?Math.round(okHecho/qsHecho.length*100):0;
   const empezar=(modo,nuevo)=>{
    if(nuevo&&hayActivo&&!confirm('Tienes un '+(modoAct==='examen'?'examen':'simulacro')+' a medias. Si empiezas uno nuevo, el anterior se descarta. ¿Seguir?'))return;
    let qs=qsAct;
@@ -3822,10 +3879,13 @@ const routes={
     respuestas:(S.simulacroActivo&&S.simulacroActivo.respuestas)||{},
     t0:(S.simulacroActivo&&S.simulacroActivo.inicio)||Date.now()}),titulo)};
   app.innerHTML=`<p class="sub">75 preguntas de todo el banco con temporizador y nota oficial (aciertos − fallos/4). Elige cómo quieres hacerlo:</p>`+
+  (qsHecho.length?`<div class="card done"><div class="cardhead"><h2>Último simulacro</h2><span class="estado done">${okHecho===qsHecho.length?'✓ Dominado · 100 %':'✓ Completado · '+pctHecho+' %'}</span></div><p>${okHecho}/${qsHecho.length} aciertos${retryHecho.length?' · '+retryHecho.length+' fallos y pendientes por reintentar':''}</p><div class="nav">${retryHecho.length?`<button class="primary" id="retrySim">↩ Reintentar fallos y pendientes (${retryHecho.length})</button>`:''}<button id="verSim">Ver todas (${qsHecho.length})</button></div></div>`:'')+
   (hayActivo?`<button class="primary seguir" id="seguirSim">${ic('play')}<span>Seguir ${modoAct==='examen'?'examen':'simulacro'} a medias${posAct?' · pregunta '+posAct+' de '+qsAct.length:''} · ${respAct} respondidas</span><span class="chev">›</span></button>`:'')+
   `<button class="card menu" data-modo="normal"><span class="mi">${ic('clock')}</span><span class="mt"><h2>Corregir una a una${hayActivo?' (nuevo)':''}</h2><p>Al responder cada pregunta ves si está bien, la correcta y la explicación.</p></span><span class="chev">›</span></button>
   <button class="card menu" data-modo="examen"><span class="mi">${ic('doc')}</span><span class="mt"><h2>Corregir al final · Modo examen${hayActivo?' (nuevo)':''}</h2><p>Como el examen real: respondes las 75 sin ver aciertos ni fallos, puedes cambiar respuestas o dejarlas en blanco tocando otra vez, y al entregar ves la corrección completa y tu nota.</p></span><span class="chev">›</span></button>`;
   const ss=$('#seguirSim');if(ss)ss.onclick=()=>empezar(modoAct,false);
+  const rs=$('#retrySim');if(rs)rs.onclick=()=>go(()=>quiz(retryHecho,'Simulacro · Fallos y pendientes',S.ans,{refuerzo:true}),'Simulacro');
+  const vs=$('#verSim');if(vs)vs.onclick=()=>go(()=>quiz(qsHecho,'Simulacro',S.ans,{correccion:correccionPref()}),'Simulacro');
   app.querySelectorAll('[data-modo]').forEach(b=>b.onclick=()=>empezar(b.dataset.modo,true));
  },'Simulacro',null),
  fallos:()=>{const m=byId();const f=stats().fails.map(id=>m[id]).filter(Boolean);

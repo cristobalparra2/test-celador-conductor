@@ -53,3 +53,4 @@ con la misma web app y datos en `ios/App/App/public`. Para obtener el IPA:
 <!-- Relanzamiento de la compilación del IPA 1.130 (11): 2026-12-29 -->
 <!-- Relanzamiento de la compilación del IPA 1.132 (12): 2026-12-30 -->
 <!-- Relanzamiento de la compilación del IPA 1.132 (13): 2026-12-30 -->
+<!-- Relanzamiento de la compilación del IPA 1.132 (14): 2026-12-30 -->

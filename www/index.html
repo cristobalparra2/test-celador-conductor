@@ -886,7 +886,7 @@ input,select,textarea{max-width:100%}
 .auraans p,.auraans li,.auraans blockquote,
 .auraq p,.auraopt p,.aurahead p,
 .segpanel .lector p,.segpanel .lector li,
-.cara .dorsotx,.snip,.ctx,.sub{
+.cara .dorsotx,.snip,.ctx,.sub,.q{
  text-align:justify;text-align-last:left;
  -webkit-hyphens:auto;hyphens:auto;
 }
@@ -920,7 +920,7 @@ function wmInvisible(){let bits='';for(const c of wmCode())bits+=parseInt(c,16).
  return '\u2060'+bits.split('').map(b=>b==='1'?'\u200c':'\u200b').join('')+'\u2060'}
 const wmText=t=>esc(t)+wmInvisible();
 const wmAttr=q=>' data-wm="'+wmCode()+'"'+(q&&q.id?' data-wmq="'+esc(q.id)+'"':'');
-const APP_VERSION='1.144';
+const APP_VERSION='1.145';
 const versionLine=()=>'<p class="mut" style="margin-top:4px">Versi\u00f3n de la app: <b>'+APP_VERSION+'</b></p>';
 const wmLine=()=>'<p class="mut" style="margin-top:10px">Marca de agua activa \u00b7\u00b7\u00b7\u00b7\u00b7'+wmCode().slice(-4)+'</p>';
 

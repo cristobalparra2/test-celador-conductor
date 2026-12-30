@@ -39,27 +39,28 @@ details{background:var(--card);border:1px solid var(--bd);border-radius:22px;mar
 summary{font-weight:900;font-size:17px;padding:13px 2px;cursor:pointer;letter-spacing:-.01em}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;margin:8px 0;border-radius:16px}
 .mut{color:var(--mut);font-size:14px}.pill{background:var(--gr2);color:var(--grd);border-radius:999px;padding:4px 11px;font-weight:800;font-size:13px;white-space:nowrap}
-/* Estados de bloque/examen: completado dorado-verde, en curso ámbar, sin empezar neutro */
+/* Estados de bloque/examen (30-12-2026): dominado 100 % VERDE, en curso AZUL,
+   completado por debajo del 100 % ROJO, sin empezar neutro. Bien distintos. */
 .estado{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:5px 13px;font-weight:900;font-size:13.5px;letter-spacing:.01em;white-space:nowrap}
-.estado.done{background:linear-gradient(180deg,#f6c945,#e3a008);color:#3d2a00;border:1px solid #c98f00}
-.estado.doing{background:#ff9f1a;color:#3d2400;border:1px solid #e07f00}
+.estado.done{background:linear-gradient(180deg,#22b45e,#128a43);color:#fff;border:1px solid #0b6b32}
+.estado.doing{background:linear-gradient(180deg,#2f7df6,#1663d9);color:#fff;border:1px solid #0f4fae}
 .estado.todo{background:var(--gr2);color:var(--mut);border:1px solid var(--bd)}
-.card.done{border:2px solid #e3a008;background:linear-gradient(180deg,#fff8e1,var(--card) 55%);box-shadow:0 3px 14px rgba(227,160,8,.22)}
-.card.doing{border:2px solid #ff9f1a;background:linear-gradient(180deg,#fff3e0,var(--card) 55%);box-shadow:0 3px 14px rgba(255,159,26,.20)}
+.card.done{border:2px solid #16a34a;background:linear-gradient(180deg,#e6f7ec,var(--card) 55%);box-shadow:0 3px 14px rgba(22,163,74,.22)}
+.card.doing{border:2px solid #2563eb;background:linear-gradient(180deg,#e8f0fe,var(--card) 55%);box-shadow:0 3px 14px rgba(37,99,235,.20)}
 .card.casi{border:2px solid #d93025;background:linear-gradient(180deg,#fdecea,var(--card) 55%);box-shadow:0 3px 14px rgba(217,48,37,.20)}
 .estado.casi{background:linear-gradient(180deg,#e6453a,#c5221a);color:#fff;border:1px solid #a50e0e}
 body.dark .card.casi{background:linear-gradient(180deg,#3d1410,var(--card) 60%)}
-body.dark .card.done{background:linear-gradient(180deg,#3a2d10,var(--card) 60%)}
-body.dark .card.doing{background:linear-gradient(180deg,#3d2a08,var(--card) 60%)}
+body.dark .card.done{background:linear-gradient(180deg,#0f3520,var(--card) 60%)}
+body.dark .card.doing{background:linear-gradient(180deg,#12294d,var(--card) 60%)}
 .cardhead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
 .cardhead h2{flex:1}
-button.primary.done{background:linear-gradient(180deg,#075e35,#04402a);color:#ffe9a8}
-button.primary.doing{background:linear-gradient(180deg,#ffab2e,#f08c00);color:#fff}
+button.primary.done{background:linear-gradient(180deg,#0d9a55,#077a41);color:#fff}
+button.primary.doing{background:linear-gradient(180deg,#2f7df6,#1663d9);color:#fff}
 button.primary.casi{background:linear-gradient(180deg,#e6453a,#c5221a);color:#fff}
-.pill.done{background:linear-gradient(180deg,#f6c945,#e3a008);color:#3d2a00}
-.pill.doing{background:#ff9f1a;color:#3d2400}
+.pill.done{background:linear-gradient(180deg,#22b45e,#128a43);color:#fff}
+.pill.doing{background:linear-gradient(180deg,#2f7df6,#1663d9);color:#fff}
 .pill.casi{background:linear-gradient(180deg,#e6453a,#c5221a);color:#fff}
-.row.done{border:2px solid #e3a008}.row.doing{border:2px solid #ff9f1a}.row.casi{border:2px solid #d93025}
+.row.done{border:2px solid #16a34a}.row.doing{border:2px solid #2563eb}.row.casi{border:2px solid #d93025}
 .opt{display:flex;gap:13px;width:100%;text-align:left;margin:10px 0;padding:17px;border-radius:18px;font-size:16px;line-height:1.4;align-items:flex-start}
 .opt b{flex:0 0 30px;height:30px;border-radius:50%;background:var(--gr2);color:var(--grd);display:flex;align-items:center;justify-content:center}
 .opt.ok{border-color:var(--gr);background:var(--gr2)}.opt.bad{border-color:var(--red);background:var(--redbg)}
@@ -116,9 +117,12 @@ body.dark .favbar .star.on{background:#3a2d10;color:#ffcf6b}
 .panel.correccionbreve{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;padding:9px 13px;margin:8px 0;font-size:14px;line-height:1.35}
 .panel.correccionbreve .fuente{color:var(--mut);font-size:13px}
 .panel.correccionbreve #retry{margin-left:auto;padding:6px 14px;border-radius:999px;font-weight:800;font-size:13.5px;box-shadow:none}
-.qfitwrap .nav.navpregunta{align-items:center;justify-content:space-between;gap:8px;margin-top:12px;flex-wrap:wrap}
-.qfitwrap .nav.navpregunta button{flex:0 1 auto;padding:10px 20px;font-size:15px;font-weight:800;border-radius:999px}
-.qfitwrap .nav.navpregunta #verExpl{background:var(--gr2);color:var(--grd);border-color:var(--bd)}
+/* Anterior y Siguiente juntos en una fila; «Ver explicación» centrado debajo (30-12-2026) */
+.qfitwrap .nav.navpregunta{align-items:center;gap:8px;margin-top:12px;flex-wrap:nowrap}
+.qfitwrap .nav.navpregunta button{flex:1 1 0;min-width:0;padding:11px 8px;font-size:15px;font-weight:800;border-radius:999px;white-space:nowrap}
+.qfitwrap .nav.navverexpl{justify-content:center;margin-top:8px}
+.qfitwrap .nav.navverexpl button{flex:0 1 auto;padding:9px 22px;font-size:14.5px;font-weight:800;border-radius:999px;white-space:nowrap}
+.qfitwrap .nav.navverexpl #verExpl{background:var(--gr2);color:var(--grd);border-color:var(--bd)}
 .qfitwrap .nav.navpregunta #next{background:linear-gradient(180deg,#0d9a55,#078047);color:#fff;border-color:transparent}
 #explZona{margin-top:10px}
 .pendbadge{display:inline-block;background:var(--amberbg);color:var(--amber);border:1px solid var(--amber);border-radius:999px;padding:1px 9px;font-size:12px;font-weight:900;letter-spacing:.02em;vertical-align:1px}
@@ -403,7 +407,7 @@ body.dark .hero{background:linear-gradient(92deg,var(--tx) 55%,var(--gr));-webki
 button.primary{background:linear-gradient(180deg,#0fa35c,#077a41);box-shadow:0 6px 18px rgba(7,122,65,.32),inset 0 1px 0 rgba(255,255,255,.25);letter-spacing:.01em}
 button.primary:active{box-shadow:0 3px 10px rgba(7,122,65,.30)}
 button.primary.done{box-shadow:0 6px 18px rgba(4,64,42,.35),inset 0 1px 0 rgba(255,255,255,.18)}
-button.primary.doing{box-shadow:0 6px 18px rgba(240,140,0,.35),inset 0 1px 0 rgba(255,255,255,.25)}
+button.primary.doing{box-shadow:0 6px 18px rgba(22,99,217,.35),inset 0 1px 0 rgba(255,255,255,.25)}
 .stat .lab{text-transform:uppercase;letter-spacing:.05em;font-size:12px}
 .stat .num,.notaBig,.calcrow .cval,.qmprio{font-variant-numeric:tabular-nums}
 .bar{background:color-mix(in srgb,var(--gr2) 70%,var(--bd));box-shadow:inset 0 1px 2px rgba(11,61,46,.08)}
@@ -843,7 +847,7 @@ function wmInvisible(){let bits='';for(const c of wmCode())bits+=parseInt(c,16).
  return '\u2060'+bits.split('').map(b=>b==='1'?'\u200c':'\u200b').join('')+'\u2060'}
 const wmText=t=>esc(t)+wmInvisible();
 const wmAttr=q=>' data-wm="'+wmCode()+'"'+(q&&q.id?' data-wmq="'+esc(q.id)+'"':'');
-const APP_VERSION='1.132';
+const APP_VERSION='1.133';
 const versionLine=()=>'<p class="mut" style="margin-top:4px">Versi\u00f3n de la app: <b>'+APP_VERSION+'</b></p>';
 const wmLine=()=>'<p class="mut" style="margin-top:10px">Marca de agua activa \u00b7\u00b7\u00b7\u00b7\u00b7'+wmCode().slice(-4)+'</p>';
 
@@ -1650,10 +1654,12 @@ function quiz(items,title,store,opts={}){limpiarOpciones(items);if(opts.seguir){
  <div class="opts">`+
  orden.map((k,i)=>`<button class="opt ${alFinal?(k===s?'sel':''):answered&&k===q.correcta?'ok':answered&&k===s?'bad':''}" data-k="${k}"${wmAttr(q)}><b>${'ABCDE'[i]}</b><span>${wmText(q.opciones[k])}</span></button>`).join('')+'</div>'+
  (answered&&!alFinal?`<div class="panel correccionbreve"><span>${s===q.correcta?'<b>✅ Correcta.</b>':'<b>❌ Incorrecta.</b> La correcta es la '+letraDe(q.correcta)+': '+wmText(q.opciones[q.correcta])}${q.explicacion?' '+esc(q.explicacion):''}${q.fuente?' <span class="fuente">Fuente: '+esc(q.fuente)+'</span>':''}${q.aviso_actualidad?' <b>Hoy ya no es así:</b> '+esc(q.aviso_actualidad):''}</span>${s!==q.correcta?'<button id="retry">↩ Reintentar</button>':''}</div>`:'')+
- // Parte inferior mínima (30-12-2026): una sola fila compacta
- // Anterior · Ver explicación (desplegable cerrado) · Siguiente.
- `<div class="nav navpregunta"><button id="prev" ${idx?'':'disabled'}>← Anterior</button>${answered&&!alFinal?'<button id="verExpl" aria-expanded="false" aria-controls="explZona">✨ Ver explicación</button>':''}${examen?'<button id="entregar">Entregar</button>':alFinal?'<button id="entregar">Corregir ahora</button>':''}<button id="next">${idx<total-1?'Siguiente →':examen?'Entregar examen':alFinal?'Terminar y corregir':'Terminar'}</button></div>
- ${answered&&!alFinal?'<div id="explZona" hidden></div>':''}</div>`;
+ // Parte inferior (30-12-2026): Anterior y Siguiente juntos arriba y
+ // «Ver explicación» centrado debajo, en desplegable cerrado.
+ `<div class="nav navpregunta"><button id="prev" ${idx?'':'disabled'}>← Anterior</button><button id="next">${idx<total-1?'Siguiente →':examen?'Entregar examen':alFinal?'Terminar y corregir':'Terminar'}</button></div>`+
+ (answered&&!alFinal?'<div class="nav navverexpl"><button id="verExpl" aria-expanded="false" aria-controls="explZona">✨ Ver explicación</button></div>':'')+
+ (examen||alFinal?`<div class="nav navverexpl"><button id="entregar">${examen?'Entregar':'Corregir ahora'}</button></div>`:'')+
+ (answered&&!alFinal?'<div id="explZona" hidden></div>':'')+'</div>';
  if(opts.simulacro||opts.finalKey){const upd=()=>{const e=$('#tm');if(!e)return;const s2=Math.floor((Date.now()-t0)/1000);e.textContent=String(Math.floor(s2/60)).padStart(2,'0')+':'+String(s2%60).padStart(2,'0')};upd();clearInterval(window._tm);window._tm=setInterval(upd,1000)}
  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
   avisoPendiente=null;

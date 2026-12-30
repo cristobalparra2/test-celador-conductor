@@ -902,7 +902,7 @@ function wmInvisible(){let bits='';for(const c of wmCode())bits+=parseInt(c,16).
  return '\u2060'+bits.split('').map(b=>b==='1'?'\u200c':'\u200b').join('')+'\u2060'}
 const wmText=t=>esc(t)+wmInvisible();
 const wmAttr=q=>' data-wm="'+wmCode()+'"'+(q&&q.id?' data-wmq="'+esc(q.id)+'"':'');
-const APP_VERSION='1.136';
+const APP_VERSION='1.137';
 const versionLine=()=>'<p class="mut" style="margin-top:4px">Versi\u00f3n de la app: <b>'+APP_VERSION+'</b></p>';
 const wmLine=()=>'<p class="mut" style="margin-top:10px">Marca de agua activa \u00b7\u00b7\u00b7\u00b7\u00b7'+wmCode().slice(-4)+'</p>';
 
@@ -2106,7 +2106,7 @@ function cuentaHtml(){
  if(auth)return `<div class="card"><h2>Cuenta y sincronización</h2>
  <p>Sesión iniciada como <b>${esc(auth.user.email||'')}</b>. Tu progreso se sincroniza en tus diferentes dispositivos y cada respuesta se sincroniza al momento; si estudias sin internet queda pendiente y sube sola al volver la conexión. En la cabecera ves si está sincronizando, sincronizado o pendiente.</p>
  <p class="mut" id="syncStatus">${esc(syncStatus)}</p>
- <div class="nav"><button id="accSync">Sincronizar ahora</button><button id="accOut">Cerrar sesión</button></div><p class="mut" id="accMsg"></p><div class="nav"><button id="accGoogleVincular">Vincular mi cuenta de Google</button></div><p class="mut">Vincular une tu cuenta de Google a esta misma cuenta: entrarás con Google o con correo y será el mismo progreso, turnos y ajustes.</p>${wmLine()}${versionLine()}</div>`;
+ <div class="nav"><button id="accSync">Sincronizar ahora</button><button id="accOut">Cerrar sesión</button></div><p class="mut" id="accMsg"></p><div class="nav"><button id="accGoogleVincular">Vincular mi cuenta de Google</button></div><p class="mut" id="accGoogleEstado"></p><p class="mut">Vincular une tu cuenta de Google a esta misma cuenta: entrarás con Google o con correo y será el mismo progreso, turnos y ajustes.</p>${wmLine()}${versionLine()}</div>`;
  return `<div class="card"><h2>Cuenta y sincronización</h2>
  <p>🔄 Iniciando sesión, tu progreso se sincroniza en tus diferentes dispositivos: entra con el mismo correo y contraseña en cada uno. Si es tu primera vez, crea la cuenta aquí.</p>
  <p style="margin-top:10px"><input type="email" id="accEmail" placeholder="Tu correo" autocomplete="email" style="width:100%"></p>
@@ -2126,12 +2126,12 @@ async function entrarConGoogle(vincular){
  try{
   if(vincular&&auth){
    await ensureToken();
-   const d=await sbFetch('/auth/v1/user/identities/authorize?provider=google&redirect_to='+encodeURIComponent(googleRedirect()),{method:'GET',headers:{'Authorization':'Bearer '+auth.access_token}});
+   const d=await sbFetch('/auth/v1/user/identities/authorize?provider=google&skip_http_redirect=true&redirect_to='+encodeURIComponent(googleRedirect()),{method:'GET',headers:{'Authorization':'Bearer '+auth.access_token}});
    if(d&&d.url){location.href=d.url;return}
    throw new Error('No se pudo iniciar la vinculación con Google.');
   }
   location.href=SYNC_CFG.supabaseUrl.replace(/\/$/,'')+'/auth/v1/authorize?provider=google&redirect_to='+encodeURIComponent(googleRedirect());
- }catch(e){if(msg)msg.textContent='Google aún no está activado en el servidor o no se pudo abrir: '+authErrorEs(e&&e.message)}
+ }catch(e){if(msg)msg.textContent='No se pudo abrir Google: '+(/load failed|failed to fetch/i.test(String(e&&e.message))?'falló la conexión con el servidor, inténtalo otra vez con internet':authErrorEs(e&&e.message))}
 }
 async function procesarOAuth(){
  try{
@@ -2229,6 +2229,12 @@ function bindCuenta(){
  if(i)i.onclick=()=>doAuth('in');if(u)u.onclick=()=>doAuth('up');if(r)r.onclick=doRecover;
  const gg=$('#accGoogle');if(gg)gg.onclick=()=>entrarConGoogle(false);
  const gv=$('#accGoogleVincular');if(gv)gv.onclick=()=>entrarConGoogle(true);
+ const ge=$('#accGoogleEstado');
+ if(ge&&auth){(async()=>{try{await ensureToken();const u=await sbFetch('/auth/v1/user',{method:'GET'});
+  const ids=(u&&u.identities)||[];const g=ids.find(i=>i.provider==='google');
+  if(g){ge.textContent='✅ Google vinculado a esta cuenta.';if(gv)gv.textContent='Google ya está vinculado';if(gv)gv.disabled=true}
+  else ge.textContent='Google aún no está vinculado a esta cuenta.';
+ }catch(e){ge.textContent=''}})()}
  if(o)o.onclick=doLogout;if(s)s.onclick=()=>syncNow(true);
 }
 if(typeof window!=='undefined'){

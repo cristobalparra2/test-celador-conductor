@@ -945,6 +945,36 @@ header h1{font-weight:900;letter-spacing:-.02em}
 .syncbadge{background:color-mix(in srgb,var(--card) 62%,transparent);
  -webkit-backdrop-filter:blur(12px) saturate(1.5);backdrop-filter:blur(12px) saturate(1.5);
  border:1px solid color-mix(in srgb,var(--gr) 24%,transparent)}
+
+/* Turnos 2.7 (Cristobal: «Todos con el mismo tamaño y lo de tipos de
+   turnos más pequeño» + «el calendario todos los días del mismo
+   tamaño»): la paleta de tipos es una rejilla de columnas iguales
+   (4 en móvil, 6 desde 600px) con altura fija de 44px para todos,
+   también Borrar y los personalizados; el texto se centra y parte en
+   líneas sin cortarse (letra menor en nombres largos). El calendario
+   fija la altura de fila y de cada celda (56px, 64px desde 600px),
+   incluidos los huecos de relleno, así ningún día es más alto que
+   otro aunque su turno ocupe dos líneas. */
+.planpaleta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0}
+.planpaleta .plantipo{width:100%;height:44px;min-height:44px;padding:3px 2px;border-radius:12px;
+ display:flex;align-items:center;justify-content:center;text-align:center;
+ font-size:13px;line-height:1.05;overflow-wrap:anywhere}
+.planpaleta .plantipo.largo{font-size:11px}
+.planpaleta .plantipo.xlargo{font-size:9.5px}
+.plancal{grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:56px}
+.plancal .plandia{height:56px;min-height:56px;width:100%;padding:4px 2px;gap:2px;overflow:hidden}
+.plancal .plandia b{font-size:15px;line-height:1}
+.plancal .plandia .tip{font-size:10.5px;line-height:1.05;max-width:100%;overflow-wrap:anywhere}
+.plancal .plandia .tip.largo{font-size:9px}
+.plancal .plandia .tip.xlargo{font-size:8px}
+.planminigrid{grid-template-columns:repeat(7,minmax(0,1fr))}
+.planminidia.vacio{visibility:hidden}
+@media (min-width:600px){
+ .planpaleta{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .plancal{grid-auto-rows:64px}
+ .plancal .plandia{height:64px;min-height:64px}
+ .plancal .plandia .tip{font-size:11.5px}
+}
 </style></head><body>
 <header><img id="logo" src="logo.png" alt="Inicio" width="54" height="54" decoding="async" role="button" tabindex="0" aria-label="Ir a la pantalla principal" title="Inicio"><button id="back" style="display:none" aria-label="Atrás">← Atrás</button><h1 id="ttl">Test Celador Conductor</h1><span id="syncBadge" class="syncbadge" role="status" aria-live="polite"><span class="sdot"></span><span class="stxt"></span></span><button class="icobtn" id="dark" aria-label="Modo oscuro"></button><button class="icobtn" id="profile" aria-label="Cuenta e inicio de sesión"></button></header>
 <main id="app">Cargando preguntas…</main><nav class="bottom" id="bottom"></nav>
@@ -973,7 +1003,7 @@ function wmInvisible(){let bits='';for(const c of wmCode())bits+=parseInt(c,16).
  return '\u2060'+bits.split('').map(b=>b==='1'?'\u200c':'\u200b').join('')+'\u2060'}
 const wmText=t=>esc(t)+wmInvisible();
 const wmAttr=q=>' data-wm="'+wmCode()+'"'+(q&&q.id?' data-wmq="'+esc(q.id)+'"':'');
-const APP_VERSION='2.6';
+const APP_VERSION='2.7';
 const PRIVACIDAD_URL='https://cristobalparra2.github.io/test-celador-conductor/www/privacidad.html';
 const privacidadLine=()=>'<p class="mut" style="margin-top:8px"><a href="'+PRIVACIDAD_URL+'" target="_blank" rel="noopener">Política de privacidad, términos y aviso legal</a> · App gratuita.</p>';
 const versionLine=()=>'<p class="mut" style="margin-top:4px">Versi\u00f3n de la app: <b>'+APP_VERSION+'</b></p>';
@@ -4286,12 +4316,12 @@ function turnosScreen(){
       for(let i=0;i<hueco;i++)out+='<span class="plandia vacio"></span>';
       for(let d=1;d<=diasMes;d++){const fecha=new Date(ano,mes,d),iso=planFecha(fecha);
        const tipoId=p.turnos[iso],td=tipoId?planTipo(tipoId):null;
-       out+=`<button class="plandia${iso===planFecha(hoy)?' hoy':''}${iso===diaSel?' sel':''}" data-plan-dia="${iso}" ${td?`style="background:${td.color};color:#17301f"`:''} aria-label="${iso}${td?' '+esc(planTipoLabel(tipoId)):''}"><b>${d}</b>${td?`<span class="tip">${esc(td.label)}</span>`:''}</button>`}
+       out+=`<button class="plandia${iso===planFecha(hoy)?' hoy':''}${iso===diaSel?' sel':''}" data-plan-dia="${iso}" ${td?`style="background:${td.color};color:#17301f"`:''} aria-label="${iso}${td?' '+esc(planTipoLabel(tipoId)):''}"><b>${d}</b>${td?`<span class="tip${td.label.length>12?' xlargo':td.label.length>6?' largo':''}">${esc(td.label)}</span>`:''}</button>`}
       return out})()}
     </div>
     <p style="margin-top:12px"><b>Día elegido:</b> <span style="text-transform:capitalize">${esc(new Date(diaSel+'T12:00:00').toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}</span>${p.turnos[diaSel]?' · '+esc(planTipoLabel(p.turnos[diaSel])):' · sin marcar (Libre)'}</p>
     <div class="planpaleta">
-     ${planTipos().map(t=>`<button class="plantipo${p.turnos[diaSel]===t.id?' on':''}" data-plan-tipo="${esc(t.id)}" style="background:${esc(t.color)}" title="${esc(t.desc)}">${esc(t.label)}</button>`).join('')}
+     ${planTipos().map(t=>`<button class="plantipo${p.turnos[diaSel]===t.id?' on':''}${t.label.length>14?' xlargo':t.label.length>7?' largo':''}" data-plan-tipo="${esc(t.id)}" style="background:${esc(t.color)}" title="${esc(t.desc)}">${esc(t.label)}</button>`).join('')}
      <button class="plantipo borrar" data-plan-borrar>Borrar</button>
     </div>
     <details id="planTurnosDet"${turnosAbierto?' open':''} style="margin-top:14px"><summary>Tus turnos: duración y quitar</summary>
@@ -4339,7 +4369,7 @@ function turnosScreen(){
        <span class="mes">${ano}</span><button data-plan-ano="1" aria-label="Año siguiente">›</button></div>
       <div class="planano">${[...Array(12)].map((_,mes)=>{
         const diasMes=new Date(ano,mes+1,0).getDate(),hueco=(new Date(ano,mes,1).getDay()+6)%7;
-        let celdas='';for(let i=0;i<hueco;i++)celdas+='<span></span>';
+        let celdas='';for(let i=0;i<hueco;i++)celdas+='<span class="planminidia vacio"></span>';
         for(let d=1;d<=diasMes;d++){const iso=planFecha(new Date(ano,mes,d)),id=p.turnos[iso],td=id?planTipo(id):null;
          celdas+=`<button class="planminidia${iso===planFecha(hoy)?' hoy':''}" data-plan-minidia="${iso}" ${td?`style="background:${td.color};color:#17301f" title="${esc(planTipoLabel(id))}"`:''}>${d}</button>`}
         return `<div class="planmini"><h4>${esc(new Date(ano,mes,1).toLocaleDateString('es-ES',{month:'long'}))}</h4><div class="planminigrid">${celdas}</div></div>`}).join('')}

@@ -957,7 +957,7 @@ function wmInvisible(){let bits='';for(const c of wmCode())bits+=parseInt(c,16).
  return '\u2060'+bits.split('').map(b=>b==='1'?'\u200c':'\u200b').join('')+'\u2060'}
 const wmText=t=>esc(t)+wmInvisible();
 const wmAttr=q=>' data-wm="'+wmCode()+'"'+(q&&q.id?' data-wmq="'+esc(q.id)+'"':'');
-const APP_VERSION='1.151';
+const APP_VERSION='1.152';
 const versionLine=()=>'<p class="mut" style="margin-top:4px">Versi\u00f3n de la app: <b>'+APP_VERSION+'</b></p>';
 const wmLine=()=>'<p class="mut" style="margin-top:10px">Marca de agua activa \u00b7\u00b7\u00b7\u00b7\u00b7'+wmCode().slice(-4)+'</p>';
 
@@ -1802,6 +1802,10 @@ function quiz(items,title,store,opts={}){limpiarOpciones(items);if(opts.seguir){
  // Reintentadas: las que ya venían mal guardadas y las que falle en este
  // test; si luego las acierta reintentando, quedan pendientes en Fallos.
  const falladasEnTest=new Set(opts.fresco?[]:items.filter(q=>store[q.id]&&!store[q.id].ok).map(q=>q.id));
+ // Fallos pendientes (30-12-2026): fallar mete la pregunta en pendientes
+ // aunque se reintente al momento; solo sale acertándola en un repaso
+ // posterior (Refuerzo) sin haberla fallado en ese mismo repaso.
+ const pendientesAlEmpezar=new Set(reintPendientes());
  const reintentadas=new Set();
  // Orden mezclado estable dentro de este test: al responder, volver atrás o
  // reintentar, las opciones no saltan de sitio. Al entrar de nuevo se mezcla otra vez.
@@ -1863,13 +1867,14 @@ function quiz(items,title,store,opts={}){limpiarOpciones(items);if(opts.seguir){
   const bien=b.dataset.k===q.correcta;
   sel[q.id]=b.dataset.k;pendientes.delete(q.id);store[q.id]={sel:b.dataset.k,ok:bien,ts:Date.now()};
   if(esBanco&&!q.anulada){
-  if(!bien)falladasEnTest.add(q.id);
-  else if(opts.refuerzo){ // acertada desde Fallos: sale de pendientes
-   if(S.reint[q.id]&&!S.reint[q.id].del)S.reint[q.id]={ts:Date.now(),del:1};
-   if(falladasEnTest.has(q.id))reintentadas.add(q.id);
-  }else if(falladasEnTest.has(q.id)){ // falló y acertó reintentando: a Fallos
+  if(!bien){falladasEnTest.add(q.id);S.reint[q.id]={ts:Date.now(),tema:q.tema}}
+  else if(opts.refuerzo&&pendientesAlEmpezar.has(q.id)&&!falladasEnTest.has(q.id)){
+   // Acertada en repaso posterior sin fallarla en él: sale de pendientes.
+   S.reint[q.id]={ts:Date.now(),del:1};
+  }else if(falladasEnTest.has(q.id)||pendientesAlEmpezar.has(q.id)){
+   // Reintento inmediato o acierto fuera del repaso: sigue pendiente.
    reintentadas.add(q.id);
-   S.reint[q.id]={ts:Date.now(),tema:q.tema};
+   if(!S.reint[q.id]||S.reint[q.id].del)S.reint[q.id]={ts:Date.now(),tema:q.tema};
   }
   }else if(!bien)falladasEnTest.add(q.id);
   else if(falladasEnTest.has(q.id))reintentadas.add(q.id);
@@ -1928,10 +1933,11 @@ function quiz(items,title,store,opts={}){limpiarOpciones(items);if(opts.seguir){
    const bien=sel[q.id]===q.correcta;store[q.id]={sel:sel[q.id],ok:bien,ts:ahora};
    // Igual que corrigiendo una a una: si venía fallada y ahora acierta,
    // queda en Fallos pendientes para repasarla; si falla, queda fallada.
-   if(esBanco&&!q.anulada&&bien){
-    if(opts.refuerzo){if(S.reint[q.id]&&!S.reint[q.id].del)S.reint[q.id]={ts:ahora,del:1};
-     if(falladasEnTest.has(q.id))reintentadas.add(q.id)}
-    else if(falladasEnTest.has(q.id)){reintentadas.add(q.id);S.reint[q.id]={ts:ahora,tema:q.tema}}}})}
+   if(esBanco&&!q.anulada){
+    if(!bien){falladasEnTest.add(q.id);S.reint[q.id]={ts:ahora,tema:q.tema}}
+    else if(opts.refuerzo&&pendientesAlEmpezar.has(q.id)&&!falladasEnTest.has(q.id)){S.reint[q.id]={ts:ahora,del:1}}
+    else if(falladasEnTest.has(q.id)||pendientesAlEmpezar.has(q.id)){reintentadas.add(q.id);
+     if(!S.reint[q.id]||S.reint[q.id].del)S.reint[q.id]={ts:ahora,tema:q.tema}}}})}
  const punt=items.filter(q=>!q.anulada);const ok=punt.filter(q=>sel[q.id]===q.correcta).length;
  const bad=punt.filter(q=>sel[q.id]&&sel[q.id]!==q.correcta);const blank=punt.filter(q=>!sel[q.id]);
  let nota;if(opts.simulacro||opts.finalKey){const p=ok-bad.length/4;nota=`${p.toFixed(2).replace('.',',')} / ${punt.length} · ${(punt.length?p/punt.length*100:0).toFixed(1).replace('.',',')} / 100`}

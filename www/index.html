@@ -967,8 +967,18 @@ header h1{font-weight:900;letter-spacing:-.02em}
 .plancal .plandia .tip{font-size:10.5px;line-height:1.05;max-width:100%;overflow-wrap:anywhere}
 .plancal .plandia .tip.largo{font-size:9px}
 .plancal .plandia .tip.xlargo{font-size:8px}
-.planminigrid{grid-template-columns:repeat(7,minmax(0,1fr))}
+/* Año completo 2.8 (Cristobal, captura iPhone: «Se ve mal»): el
+   min-height:44px global de button con aspect-ratio hacía cada celda
+   mini más ancha que su columna y los días se solapaban/cortaban.
+   Celdas mini sin ese mínimo, ancho completo de su columna y mismo
+   tamaño todas, incluidos huecos; meses en 2 columnas en móvil. */
+.planano{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.planmini{min-width:0;padding:8px}
+.planminigrid{grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
+.planminidia{width:100%;min-width:0;height:auto;min-height:0;aspect-ratio:1;padding:0;font-size:10px;line-height:1;overflow:hidden}
 .planminidia.vacio{visibility:hidden}
+@media (min-width:600px){.planano{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.planmini{padding:10px}.planminidia{font-size:11px}}
+@media (min-width:900px){.planano{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (min-width:600px){
  .planpaleta{grid-template-columns:repeat(6,minmax(0,1fr))}
  .plancal{grid-auto-rows:64px}
@@ -1003,7 +1013,7 @@ function wmInvisible(){let bits='';for(const c of wmCode())bits+=parseInt(c,16).
  return '\u2060'+bits.split('').map(b=>b==='1'?'\u200c':'\u200b').join('')+'\u2060'}
 const wmText=t=>esc(t)+wmInvisible();
 const wmAttr=q=>' data-wm="'+wmCode()+'"'+(q&&q.id?' data-wmq="'+esc(q.id)+'"':'');
-const APP_VERSION='2.7';
+const APP_VERSION='2.8';
 const PRIVACIDAD_URL='https://cristobalparra2.github.io/test-celador-conductor/www/privacidad.html';
 const privacidadLine=()=>'<p class="mut" style="margin-top:8px"><a href="'+PRIVACIDAD_URL+'" target="_blank" rel="noopener">Política de privacidad, términos y aviso legal</a> · App gratuita.</p>';
 const versionLine=()=>'<p class="mut" style="margin-top:4px">Versi\u00f3n de la app: <b>'+APP_VERSION+'</b></p>';

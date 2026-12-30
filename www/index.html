@@ -1077,7 +1077,7 @@ function wmInvisible(){let bits='';for(const c of wmCode())bits+=parseInt(c,16).
  return '\u2060'+bits.split('').map(b=>b==='1'?'\u200c':'\u200b').join('')+'\u2060'}
 const wmText=t=>esc(t)+wmInvisible();
 const wmAttr=q=>' data-wm="'+wmCode()+'"'+(q&&q.id?' data-wmq="'+esc(q.id)+'"':'');
-const APP_VERSION='2.12';
+const APP_VERSION='2.13';
 const PRIVACIDAD_URL='https://cristobalparra2.github.io/test-celador-conductor/www/privacidad.html';
 const privacidadLine=()=>'<p class="mut" style="margin-top:8px"><a href="'+PRIVACIDAD_URL+'" target="_blank" rel="noopener">Política de privacidad, términos y aviso legal</a> · App gratuita.</p>';
 const versionLine=()=>'<p class="mut" style="margin-top:4px">Versi\u00f3n de la app: <b>'+APP_VERSION+'</b></p>';
@@ -2861,10 +2861,15 @@ function temarioList(){
  loadTemario().then(temas=>{
  const grupo=(nom,arr)=>`<details open><summary>${nom}</summary><div class="grid2">`+arr.map(t=>
   {const h=t.apartados.filter(a=>segHecho(a.id)).length;return `<button class="row" data-tem="${t.tema}"><span><b>Tema ${t.tema}. ${esc(t.titulo)}</b><br><span class="mut">${t.apartados.length} apartados${h?' · ✓ '+h+' estudiados':''}</span></span><span class="pill ${h===t.apartados.length?'done':h?'doing':''}">${h}/${t.apartados.length}</span></button>`}).join('')+'</div></details>';
+ const tomos=[[1,'Temario común',1,10],[2,'Específico',11,20],[3,'Específico',21,29]];
+ const tomoCard=([n,nom,a,b])=>{const arr=temas.filter(t=>t.tema>=a&&t.tema<=b);const tot=arr.reduce((x,t)=>x+t.apartados.length,0);const h=arr.reduce((x,t)=>x+t.apartados.filter(ap=>segHecho(ap.id)).length,0);return `<button class="row" data-tomo="${n}"><span><b>📚 Tomo ${n} entero · ${nom}</b><br><span class="mut">Temas ${a}-${b} seguidos, para leerlo de corrido · ${tot} apartados${h?' · ✓ '+h+' estudiados':''}</span></span><span class="pill ${h===tot?'done':h?'doing':''}">${h}/${tot}</span></button>`};
  app.innerHTML='<div class="tabs tematabs"><button id="aTest" aria-pressed="false">Test</button><button class="on" aria-pressed="true">Temario</button></div>'+`<input type="search" id="tq" placeholder="Buscar en los 29 temas del temario…"><div id="tres"></div>`+
+  '<h3 class="grupotit">Los 3 tomos enteros</h3><div class="grid2">'+tomos.map(tomoCard).join('')+'</div>'+
+  '<h3 class="grupotit">Los 29 temas por separado</h3>'+
   grupo('📚 Tomo 1 · Temario común (temas 1-10)',temas.filter(t=>t.tema<=10))+grupo('📚 Tomo 2 · Específico (temas 11-20)',temas.filter(t=>t.tema>=11&&t.tema<=20))+grupo('📚 Tomo 3 · Específico (temas 21-29)',temas.filter(t=>t.tema>=21));
  const at=$('#aTest');if(at)at.onclick=()=>routes.temas();
  const abrir=(t,q)=>go(()=>lector(t,q),'Tema '+t.tema+' · Temario');
+ app.querySelectorAll('[data-tomo]').forEach(btn=>btn.onclick=()=>{const [n,nom,a,b]=tomos.find(x=>x[0]==btn.dataset.tomo);go(()=>lectorTomo(n,nom,temas.filter(t=>t.tema>=a&&t.tema<=b)),'Tomo '+n+' · Temario')});
  app.querySelectorAll('[data-tem]').forEach(b=>b.onclick=()=>abrir(temas.find(t=>t.tema==b.dataset.tem)));
  const inp=$('#tq'),res=$('#tres');
  let tTimer=null;
@@ -2878,6 +2883,22 @@ function temarioList(){
   res.innerHTML=hits.length?hits.map(x=>`<button class="card" data-hit="${x.t.tema}"><b>Tema ${x.t.tema}. ${esc(x.t.titulo)}</b><p>${x.c} ${x.c===1?'vez':'veces'} «${esc(inp.value.trim())}» · toca para ir a la primera</p></button>`).join(''):'<p class="mut">Sin resultados en el temario.</p>';
   res.querySelectorAll('[data-hit]').forEach(b=>b.onclick=()=>abrir(temas.find(t=>t.tema==b.dataset.hit),inp.value.trim()))},160)};
  }).catch(e=>{app.innerHTML='<div class="card"><h2>Error cargando el temario</h2><p>'+esc(e&&e.message||e)+'</p></div>'});
+}
+function lectorTomo(n,nom,arr){
+ let fs=+localStorage.getItem('tcc-font')||17;
+ app.innerHTML=`<div class="fontbar"><span class="mut">Tomo ${n} entero · ${nom} · temas ${arr[0].tema}-${arr[arr.length-1].tema}</span>
+ <button id="fmenos" aria-label="Letra más pequeña">A−</button><button id="fmas" aria-label="Letra más grande">A+</button></div>
+ <details><summary>Índice del tomo (${arr.length} temas)</summary><div class="indice">`+
+ arr.map(t=>`<button data-tomo-tema="${t.tema}">Tema ${t.tema}. ${esc(t.titulo)}</button>`).join('')+
+ `</div></details><article class="lector" id="lec" style="font-size:${fs}px">`+
+ arr.map(t=>`<section id="tomo-tema-${t.tema}"><h2>Tema ${t.tema}. ${esc(t.titulo)}</h2>${t.html}</section>`).join('<hr>')+
+ `</article><div class="nav"><button id="alIndice">Volver a los tomos y temas</button></div>`;
+ const lec=$('#lec');
+ const setFs=v=>{fs=Math.min(24,Math.max(14,v));lec.style.fontSize=fs+'px';localStorage.setItem('tcc-font',fs)};
+ $('#fmenos').onclick=()=>setFs(fs-1);$('#fmas').onclick=()=>setFs(fs+1);
+ arr.forEach(t=>{const sec=document.getElementById('tomo-tema-'+t.tema);if(sec)inyectarBotonesApartados(t,sec)});
+ app.querySelectorAll('[data-tomo-tema]').forEach(b=>b.onclick=()=>{const el=document.getElementById('tomo-tema-'+b.dataset.tomoTema);if(el)el.scrollIntoView({behavior:'smooth'})});
+ $('#alIndice').onclick=()=>routes.temario();
 }
 function lector(t,busca){
  let fs=+localStorage.getItem('tcc-font')||17;

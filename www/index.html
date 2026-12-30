@@ -1041,6 +1041,14 @@ body.dark .syncbadge.on{background:none;border:0;box-shadow:none}
 .diagresumen{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .diagchip{border:1px solid var(--bd);border-radius:999px;padding:6px 12px;font-weight:800;font-size:13.5px;background:var(--card)}
 .diagchip b{font-size:15px}
+
+/* Preguntas tramposas 2.12 */
+.trampas{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}
+.trampa{font-size:11.5px;font-weight:900;border-radius:999px;padding:3px 10px;border:1px solid var(--bd);background:var(--gr2);color:var(--grd)}
+.trampa.roja{background:#fdecea;color:#a50e0e;border-color:#f3c2bd}
+body.dark .trampa.roja{background:#3a1714;color:#ff9d94;border-color:#6e2a24}
+.trampa.ambar{background:#fff4e0;color:#8a5200;border-color:#f0d9a8}
+body.dark .trampa.ambar{background:#33270e;color:#ffcf7d;border-color:#5c4718}
 </style></head><body>
 <header><img id="logo" src="logo.png" alt="Inicio" width="54" height="54" decoding="async" role="button" tabindex="0" aria-label="Ir a la pantalla principal" title="Inicio"><span class="brand" aria-label="Celador Conductor">Celador<br>Conductor</span><button id="back" style="display:none" aria-label="Atrás">← Atrás</button><h1 id="ttl">Test Celador Conductor</h1><span class="headright"><span id="syncBadge" class="syncbadge" role="status" aria-live="polite"><span class="sdot"></span><span class="stxt"></span></span><button class="icobtn" id="dark" aria-label="Modo oscuro"></button><button class="icobtn" id="profile" aria-label="Cuenta e inicio de sesión"></button></span></header>
 <main id="app">Cargando preguntas…</main><nav class="bottom" id="bottom"></nav>
@@ -1069,7 +1077,7 @@ function wmInvisible(){let bits='';for(const c of wmCode())bits+=parseInt(c,16).
  return '\u2060'+bits.split('').map(b=>b==='1'?'\u200c':'\u200b').join('')+'\u2060'}
 const wmText=t=>esc(t)+wmInvisible();
 const wmAttr=q=>' data-wm="'+wmCode()+'"'+(q&&q.id?' data-wmq="'+esc(q.id)+'"':'');
-const APP_VERSION='2.11';
+const APP_VERSION='2.12';
 const PRIVACIDAD_URL='https://cristobalparra2.github.io/test-celador-conductor/www/privacidad.html';
 const privacidadLine=()=>'<p class="mut" style="margin-top:8px"><a href="'+PRIVACIDAD_URL+'" target="_blank" rel="noopener">Política de privacidad, términos y aviso legal</a> · App gratuita.</p>';
 const versionLine=()=>'<p class="mut" style="margin-top:4px">Versi\u00f3n de la app: <b>'+APP_VERSION+'</b></p>';
@@ -1909,6 +1917,31 @@ function clavePosicion(items,opts){
 // Texto pegado al extraer los PDF (instrucciones del examen u otras preguntas
 // dentro de una opción): se recorta solo al mostrar; los datos no cambian.
 function limpiarOpciones(items){for(const q of items)for(const k in q.opciones||{}){const v=String(q.opciones[k]),c=v.split(/\s+(?:INSTRUCCIONES PARA LAS PERSONAS|Pregunta \d+\s*:)/)[0];if(c&&c!==v)q.opciones[k]=c}}
+// Preguntas tramposas marcadas (2.12, petición de Cristobal): insignia
+// pequeña si se repite entre convocatorias (apariciones en su fuente),
+// si pide un dato exacto, si pregunta en negativo o si ya la ha fallado.
+// Al corregir se explica la trampa. En modo examen no se marca nada,
+// para que sea como el examen real.
+function trampasDe(q,yaFallada){
+ const t=[];const en=q.enunciado||'';
+ const m=/apariciones[^:]*: (\d+)/.exec(q.fuente||'');
+ if(m&&+m[1]>=3)t.push({icono:'🔁',texto:'Se repite en convocatorias ('+m[1]+' apariciones)',clase:'',
+  ojo:'esta pregunta ha caído '+m[1]+' veces en exámenes oficiales o sindicales: es de las que el tribunal repite, así que merece quedársela bien.'});
+ if(/\bNO\b|\bno (es|son|se|puede|debe|corresponde|incluye|forma parte|tiene|hay)\b|excepto|salvo|incorrecta/i.test(en))
+  t.push({icono:'🚫',texto:'Pregunta en negativo',clase:'ambar',
+   ojo:'el enunciado pregunta en negativo («cuál NO es» o parecido): hay que buscar la opción que no encaja, no la verdadera. Es la trampa clásica de leer deprisa.'});
+ const ops=Object.values(q.opciones||{}).join(' ');
+ if(/\d/.test(en)&&/(art[íi]culo|plazo|d[íi]as|meses|a[ñn]os|%|horas|km|metros|euros)/i.test(en+' '+ops))
+  t.push({icono:'🎯',texto:'Dato exacto',clase:'ambar',
+   ojo:'se decide por un dato exacto (número, plazo, artículo o porcentaje) y las opciones se parecen: no vale la idea general, hay que saberse la cifra tal cual.'});
+ if(yaFallada)t.push({icono:'⚠️',texto:'Ya la has fallado',clase:'roja',
+   ojo:'esta ya la fallaste antes: fíjate en qué te hizo caer la otra vez antes de seguir.'});
+ return t;
+}
+const trampasHtml=(q,yaFallada)=>{const t=trampasDe(q,yaFallada);
+ return t.length?'<div class="trampas">'+t.map(x=>'<span class="trampa '+x.clase+'">'+x.icono+' '+esc(x.texto)+'</span>').join('')+'</div>':''};
+const trampasOjo=(q,yaFallada)=>{const t=trampasDe(q,yaFallada);
+ return t.length?' <b>Ojo, trampa:</b> '+t.map(x=>esc(x.ojo)).join(' '):''};
 function quiz(items,title,store,opts={}){limpiarOpciones(items);if(opts.seguir){S.last=opts.seguir;S.lastTs=Date.now();save()}
  // Retomar donde lo dejó (28-12-2026): posición guardada por bloque/test en
  // S.pos, sincronizada con su cuenta. Sin posición guardada, primera sin
@@ -1967,6 +2000,7 @@ function quiz(items,title,store,opts={}){limpiarOpciones(items);if(opts.seguir){
  // aunque se reintente al momento; solo sale acertándola en un repaso
  // posterior (Refuerzo) sin haberla fallado en ese mismo repaso.
  const pendientesAlEmpezar=new Set(reintPendientes());
+ const yaFalladas=new Set([...pendientesAlEmpezar,...items.filter(q=>store[q.id]&&!store[q.id].ok).map(q=>q.id)]);
  const reintentadas=new Set();
  // Orden mezclado estable dentro de este test: al responder, volver atrás o
  // reintentar, las opciones no saltan de sitio. Al entrar de nuevo se mezcla otra vez.
@@ -2001,6 +2035,7 @@ function quiz(items,title,store,opts={}){limpiarOpciones(items);if(opts.seguir){
  document.body.classList.add('quizfit');
  app.innerHTML=`<div class="qfitwrap"><div class="tag tagpregunta"><span>${esc(q.tag||title)} · Pregunta ${idx+1} de ${total}${(opts.simulacro||opts.finalKey)?' · ⏱️ <span id="tm">00:00</span>':''}${examen?' · Modo examen · '+Object.keys(sel).length+'/'+total+' respondidas':alFinal?' · Corrección al final · '+Object.keys(sel).length+'/'+total+' respondidas':''}${nPend?' · ⏳ '+nPend+' pendiente'+(nPend===1?'':'s'):''}${esPendiente?' <span class="pendbadge">⏳ Pendiente</span>':''}</span>${answered?'':ordenHtml()}</div>
  <div class="bar"><i style="width:${(idx+1)/total*100}%"></i></div>
+ ${examen?'':trampasHtml(q,yaFalladas.has(q.id))}
  ${avisoPendiente?`<div class="panel warn pendpanel" role="status"><b>⏳ Pregunta pendiente.</b> ${esc(avisoPendiente)}</div>`:esPendiente?`<div class="panel warn pendpanel"><b>⏳ Pregunta pendiente:</b> la dejaste sin contestar${alFinal?' (en blanco)':''}. Contéstala cuando quieras; no cuenta como fallo.</div>`:''}
  ${q.contexto?`<div class="ctx"${wmAttr(q)}>${wmText(q.contexto)}</div>`:''}
  ${q.anulada?'<div class="panel warn"><b>Pregunta anulada</b> en su examen: no puntúa.</div>':''}
@@ -2010,7 +2045,7 @@ function quiz(items,title,store,opts={}){limpiarOpciones(items);if(opts.seguir){
  <div id="notaZona">${notaDe('q:'+q.id)?'<div class="notashow"><b>Mi nota:</b> '+esc(notaDe('q:'+q.id))+'</div>':''}</div>
  <div class="opts ${distribucionDe(q)}">`+
  orden.map((k,i)=>`<button class="opt ${alFinal?(k===s?'sel':''):answered&&k===q.correcta?'ok':answered&&k===s?'bad':''}" data-k="${k}"${wmAttr(q)}><b>${'ABCDE'[i]}</b><span>${wmText(q.opciones[k])}</span></button>`).join('')+'</div>'+
- (answered&&!alFinal?`<div class="panel correccionbreve"><span>${s===q.correcta?'<b>✅ Correcta.</b>':'<b>❌ Incorrecta.</b> La correcta es la '+letraDe(q.correcta)+': '+wmText(q.opciones[q.correcta])}${q.explicacion?' '+esc(q.explicacion):''}${q.fuente?' <span class="fuente">Fuente: '+esc(q.fuente)+'</span>':''}${q.aviso_actualidad?' <b>Hoy ya no es así:</b> '+esc(q.aviso_actualidad):''}</span>${s!==q.correcta?'<button id="retry">↩ Reintentar</button>':''}</div>`:'')+
+ (answered&&!alFinal?`<div class="panel correccionbreve"><span>${s===q.correcta?'<b>✅ Correcta.</b>':'<b>❌ Incorrecta.</b> La correcta es la '+letraDe(q.correcta)+': '+wmText(q.opciones[q.correcta])}${q.explicacion?' '+esc(q.explicacion):''}${q.fuente?' <span class="fuente">Fuente: '+esc(q.fuente)+'</span>':''}${q.aviso_actualidad?' <b>Hoy ya no es así:</b> '+esc(q.aviso_actualidad):''}${trampasOjo(q,yaFalladas.has(q.id))}</span>${s!==q.correcta?'<button id="retry">↩ Reintentar</button>':''}</div>`:'')+
  // Parte inferior (30-12-2026): Anterior y Siguiente juntos arriba y
  // «Ver explicación» centrado debajo, en desplegable cerrado.
  `<div class="nav navpregunta"><button id="prev" ${idx?'':'disabled'}>← Anterior</button><button id="next">${idx<total-1?'Siguiente →':examen?'Entregar examen':alFinal?'Terminar y corregir':'Terminar'}</button></div>`+
@@ -2126,6 +2161,7 @@ function quiz(items,title,store,opts={}){limpiarOpciones(items);if(opts.seguir){
    ${q.explicacion?'<p>'+esc(q.explicacion)+'</p>':''}${q.referencia?'<p class="mut">'+esc(q.referencia)+'</p>':''}
    ${q.fuente?'<p class="mut">Fuente: '+esc(q.fuente)+'</p>':''}
    ${q.aviso_actualidad?'<p><b>Hoy ya no es así:</b> '+esc(q.aviso_actualidad)+'</p>':''}
+   ${trampasOjo(q,yaFalladas.has(q.id))?'<p>'+trampasOjo(q,yaFalladas.has(q.id))+'</p>':''}
    <details class="auraFinal" data-i="${i}"><summary>✨ Ver explicación de Aura</summary><div class="auraFinalZona"><p class="mut">Cargando la explicación de Aura…</p></div></details></div>`}).join('')+'</details>':'')+
   `${bad.length?`<button class="primary" id="rep" style="width:100%">Repetir las ${bad.length} falladas</button>`:''}
   <div class="nav"><button id="home2">Inicio</button></div>`;
@@ -2826,7 +2862,7 @@ function temarioList(){
  const grupo=(nom,arr)=>`<details open><summary>${nom}</summary><div class="grid2">`+arr.map(t=>
   {const h=t.apartados.filter(a=>segHecho(a.id)).length;return `<button class="row" data-tem="${t.tema}"><span><b>Tema ${t.tema}. ${esc(t.titulo)}</b><br><span class="mut">${t.apartados.length} apartados${h?' · ✓ '+h+' estudiados':''}</span></span><span class="pill ${h===t.apartados.length?'done':h?'doing':''}">${h}/${t.apartados.length}</span></button>`}).join('')+'</div></details>';
  app.innerHTML='<div class="tabs tematabs"><button id="aTest" aria-pressed="false">Test</button><button class="on" aria-pressed="true">Temario</button></div>'+`<input type="search" id="tq" placeholder="Buscar en los 29 temas del temario…"><div id="tres"></div>`+
-  grupo('Temario común',temas.filter(t=>t.tema<=10))+grupo('Temario específico',temas.filter(t=>t.tema>10));
+  grupo('📚 Tomo 1 · Temario común (temas 1-10)',temas.filter(t=>t.tema<=10))+grupo('📚 Tomo 2 · Específico (temas 11-20)',temas.filter(t=>t.tema>=11&&t.tema<=20))+grupo('📚 Tomo 3 · Específico (temas 21-29)',temas.filter(t=>t.tema>=21));
  const at=$('#aTest');if(at)at.onclick=()=>routes.temas();
  const abrir=(t,q)=>go(()=>lector(t,q),'Tema '+t.tema+' · Temario');
  app.querySelectorAll('[data-tem]').forEach(b=>b.onclick=()=>abrir(temas.find(t=>t.tema==b.dataset.tem)));
@@ -4637,7 +4673,7 @@ const routes={
  temas:()=>goRoot(()=>{temaList('banco',S.ans,t=>go(()=>bloques(t,S.ans,'Tema '+t.tema),'Tema '+t.tema));
   app.insertAdjacentHTML('afterbegin','<div class="tabs tematabs"><button class="on" aria-pressed="true">Test</button><button id="aTemario" aria-pressed="false">Temario</button></div><button class="card turnocard" id="aExamenes" style="margin:0 0 14px">'+ic('doc')+'<span>Exámenes oficiales por año<small>13 exámenes completos, 1.648 preguntas · toca para abrirlos</small></span><span class="chev">›</span></button>');
   $('#aTemario').onclick=()=>routes.temario();$('#aExamenes').onclick=()=>routes.examenes()},'Test por temas','temas'),
- temario:()=>goRoot(temarioList,'Temario por temas','temario'),
+ temario:()=>goRoot(temarioList,'Temario por tomos','temario'),
  previsibles:()=>go(conPrev(()=>{app.innerHTML='<div class="panel warn"><b>Preguntas inventadas</b> al estilo de las oficiales, mirando lo que ha caído en las convocatorias. No son oficiales.</div><div id="pl"></div>';
   const keep=app.innerHTML;temaList('prev',S.prev,t=>go(()=>bloques(t,S.prev,'Previsibles · Tema '+t.tema),'Previsibles · Tema '+t.tema));app.insertAdjacentHTML('afterbegin',keep.split('<div id="pl">')[0])}),'Preguntas previsibles',null),
  examenes:()=>goRoot(conExtra(()=>{app.innerHTML=correccionHtml()+'<div class="examgrid">'+D.ex.examenes.map((e,i)=>{

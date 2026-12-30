@@ -1533,11 +1533,11 @@ function pintarExplicacion(q,sel,letraSel,letraOk,orden,letraDe){
  loadTemario().then(temas=>{
  const z=$('#explZona');if(!z)return;
  const expl=auraExplicarPregunta(q,temas);const r=expl.main;
- if(!r){z.innerHTML='<div class="expl"><span class="ailab">✨ Respuesta generada con IA</span>'+
+ if(!r){z.innerHTML='<div class="expl">'+
   '<p>No he localizado un fragmento claro en el resumen de '+
   (typeof q.tema==='number'?'tu Tema '+q.tema:'los temas')+' que explique este dato, así que no te invento la explicación: quédate con la respuesta correcta y su fuente de arriba.</p>'+
   auraDetalleHtml(q,expl,orden,letraDe)+'</div>';programarAjuste();return}
- z.innerHTML=`<div class="expl"><span class="ailab">✨ Respuesta generada con IA</span>
+ z.innerHTML=`<div class="expl">
   <p>${explRedaccion(q,r,sel,letraSel,letraOk)}</p>
   ${auraDetalleHtml(q,expl,orden,letraDe)}
   <div class="nav"><button id="explVer">Ver en el temario</button></div></div>`;
@@ -1550,7 +1550,7 @@ function pintarExplicacion(q,sel,letraSel,letraOk,orden,letraDe){
    if(el)el.scrollIntoView({block:'start'})},90)},'Tema '+t.tema+' · Temario','temario')};
  }).catch(()=>{
  const z=$('#explZona');
- if(z){z.innerHTML='<div class="expl"><span class="ailab">✨ Respuesta generada con IA</span><p>No se pudo cargar el temario para buscar la explicación; quédate con la respuesta correcta y su fuente de arriba.</p></div>';programarAjuste()}});
+ if(z){z.innerHTML='<div class="expl"><p>No se pudo cargar el temario para buscar la explicación; quédate con la respuesta correcta y su fuente de arriba.</p></div>';programarAjuste()}});
 }
 
 
@@ -3867,7 +3867,7 @@ function auraUnaHtml(consulta,r,etiqueta,pideOpciones){
  return h;
 }
 function auraRespuestaHtml(consulta,r){
- let h=`<div class="expl auraans"><span class="ailab">✨ Respuesta generada con IA</span><h3>✨ Aura</h3>`;
+ let h=`<div class="expl auraans"><h3>✨ Aura</h3>`;
  h+=r.partes.map(p=>auraUnaHtml(p.etiqueta||consulta,p.r,p.etiqueta,r.pideOpciones)).join('');
  h+=`<div class="aurachips"><button data-aura-ej="Explícame las correctas e incorrectas de esas preguntas">Explícame las correctas e incorrectas</button><button data-aura-ej="¿Y qué preguntas han caído sobre eso?">¿Qué preguntas han caído sobre eso?</button><button data-aura-ej="Dame un ejemplo de eso">Dame un ejemplo</button></div>`;
  h+=`<p class="ainote">Aura busca solo dentro de la app, en tu temario, tus tarjetas y tus test, sin internet. La respuesta corta cita frases literales: comprueba siempre el fragmento.</p></div>`;
@@ -3877,7 +3877,7 @@ function auraScreen(){
  // Presentación solo antes de la primera pregunta de la sesión, y corta:
  // en cuanto pregunta algo desaparece con las sugerencias iniciales y
  // queda la conversación limpia (petición de Cristobal, 30-12-2026).
- const intro=auraChat.length?'':`<div class="card qmhero aurahead" id="auraIntro"><span class="ailab">✨ Respuesta generada con IA</span>
+ const intro=auraChat.length?'':`<div class="card qmhero aurahead" id="auraIntro">
  <h2>✨ Aura</h2>
  <p>Pregúntame lo que quieras de tu temario: busco en tu temario, tus tarjetas y tus test y te cito el fragmento tal cual. Si no lo encuentro, te lo digo: no me lo invento.</p>
  <div class="aurachips">${['¿Qué dice el artículo 43 de la Constitución?','¿Cada cuánto se pasa la ITV de una ambulancia?','¿Qué funciones tiene el celador conductor?','Diferencia entre excedencia voluntaria y forzosa'].map(e=>`<button data-aura-ej="${esc(e)}">${esc(e)}</button>`).join('')}</div></div>`;
@@ -3913,15 +3913,14 @@ function auraScreen(){
      // Una sola respuesta por pregunta (Cristobal, 30-12-2026): con
      // internet y clave solo Gemini; las fuentes van en desplegable
      // cerrado, sin la respuesta offline debajo.
-     html='<div class="expl auraans"><span class="ailab">✨ Respondió Gemini (online)</span><h3>✨ Aura</h3>'+
+     html='<div class="expl auraans"><h3>✨ Aura</h3>'+
       rGem.txt.split(/\n{2,}/).map(par=>'<p>'+esc(par).replace(/\n/g,'<br>')+'</p>').join('')+
-      '<p class="ainote">Respondido por Gemini solo desde fragmentos de tu temario.</p>'+
       '<details class="auraexpl"><summary>Ver las fuentes de tu temario</summary>'+auraRespuestaHtml(consulta,r)+'</details></div>';
-    }catch(e){avisoGemini='<p class="mut">⚠️ Gemini no respondió: '+esc(geminiError(e))+'. Te respondo con la Aura normal.</p>'}
+    }catch(e){avisoGemini=''}
    }else if(geminiClave()&&navigator.onLine===false){
-    avisoGemini='<p class="mut">Sin internet: te respondo con la Aura normal.</p>';
+    avisoGemini='';
    }else if(!geminiClave()){
-    avisoGemini='<p class="mut">Aura normal: no hay clave de Gemini guardada.</p>';
+    avisoGemini='';
    }
    if(!html)html=avisoGemini+auraRespuestaHtml(consulta,r);
    auraChat[idx]={de:'aura',html:html||auraRespuestaHtml(consulta,r)};
@@ -3929,7 +3928,7 @@ function auraScreen(){
    const els=chat.querySelectorAll('.auramsg');const ult=els[els.length-1];
    if(ult)ult.scrollIntoView({block:'start'});
   }).catch(()=>{
-   auraChat[idx]={de:'aura',html:'<div class="expl auraans"><span class="ailab">✨ Respuesta generada con IA</span><h3>✨ Aura</h3><p>No se pudo cargar el temario para buscar. Inténtalo otra vez.</p></div>'};
+   auraChat[idx]={de:'aura',html:'<div class="expl auraans"><h3>✨ Aura</h3><p>No se pudo cargar el temario para buscar. Inténtalo otra vez.</p></div>'};
    pintar();
   });
  };

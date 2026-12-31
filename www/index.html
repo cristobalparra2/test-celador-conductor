@@ -1102,7 +1102,7 @@ function wmInvisible(){let bits='';for(const c of wmCode())bits+=parseInt(c,16).
  return '\u2060'+bits.split('').map(b=>b==='1'?'\u200c':'\u200b').join('')+'\u2060'}
 const wmText=t=>esc(t)+wmInvisible();
 const wmAttr=q=>' data-wm="'+wmCode()+'"'+(q&&q.id?' data-wmq="'+esc(q.id)+'"':'');
-const APP_VERSION='2.23';
+const APP_VERSION='2.24';
 const PRIVACIDAD_URL='https://cristobalparra2.github.io/test-celador-conductor/www/privacidad.html';
 const privacidadLine=()=>'<p class="mut" style="margin-top:8px"><a href="'+PRIVACIDAD_URL+'" target="_blank" rel="noopener">Política de privacidad, términos y aviso legal</a> · App gratuita.</p>';
 const versionLine=()=>'<p class="mut" style="margin-top:4px">Versi\u00f3n de la app: <b>'+APP_VERSION+'</b></p>';
@@ -2538,7 +2538,7 @@ function bindAvatar(){
 }
 
 const NOVEDADES=[
- ['2.23','Panel de cada apartado en Seguimiento a todo el ancho de verdad: Flojo, Normal y Dominado caben enteros en una fila.'],
+ ['2.24','Panel de cada apartado en Seguimiento ensanchado a todo el ancho, también todo lo de abajo: Flojo, Normal y Dominado caben enteros en una fila.'],
  ['2.22','Sobre la 2.20, solo mejora de interfaz: barra superior con una sola flecha y perfil entero, tarjeta de corregir y respuestas ordenada y sin relleno.'],
  ['2.20','Panel de cada apartado en Seguimiento a todo el ancho, con botones grandes y el texto en una línea. El test de cada apartado va independiente: no marca temas ni bloques como empezados.'],
  ['2.19','Revisadas una a una las 247 preguntas apartadas: 179 fuera del programa vigente, 23 derogadas, 15 anuladas y 13 defectuosas, cada una con su motivo. 17 que estaban apartadas sin motivo vuelven a los test.'],
@@ -4982,4 +4982,10 @@ details.segtema{padding:8px 8px}
 .segpanel .segico{font-size:18px;line-height:1}
 @media (min-width:600px){details.seggrupo{padding:10px 14px}details.segtema{padding:10px 16px}.segrow .segpanel{padding:18px}.segpanel .segctl3{gap:12px}.segpanel .segctl3 button{font-size:16.5px}.segpanel .segconf{flex-direction:row;gap:8px;min-height:58px}}
 @media (max-width:359px){.segpanel .segctl3 button{font-size:13.5px}}
+
+/* 2.24: todo el panel y lo de abajo ensanchado (Cristobal) */
+.segrow .segpanel{width:calc(100% + 12px);margin-left:-6px;margin-right:-6px}
+.segpanel .lector,.segpanel .segnote,.segpanel .segctl,.segpanel .segnotalbl{width:100%;max-width:none}
+.segrow .segvers{width:100%}
+@media (min-width:600px){.segrow .segpanel{width:calc(100% + 20px);margin-left:-10px;margin-right:-10px}}
 </style>

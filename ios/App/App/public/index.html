@@ -2513,7 +2513,7 @@ function bindAvatar(){
 }
 
 const NOVEDADES=[
- ['2.20','Panel de cada apartado en Seguimiento a todo el ancho, con botones grandes y el texto en una línea.'],
+ ['2.20','Panel de cada apartado en Seguimiento a todo el ancho, con botones grandes y el texto en una línea. El test de cada apartado va independiente: no marca temas ni bloques como empezados.'],
  ['2.19','Revisadas una a una las 247 preguntas apartadas: 179 fuera del programa vigente, 23 derogadas, 15 anuladas y 13 defectuosas, cada una con su motivo. 17 que estaban apartadas sin motivo vuelven a los test.'],
  ['2.18','En Seguimiento, cada apartado tiene «Ver en tema» para ir al punto exacto y test solo de ese apartado. Desplegables por temario común y específico. Panel del apartado reordenado y sin saltos al tocarlo. Flecha de atrás a la izquierda del todo. Preguntas del Tema 29 revisadas una a una. Más preguntas previsibles en su caja separada.'],
  ['2.17','Temario limpio, sin referencias a libro ni páginas.'],
@@ -3253,7 +3253,7 @@ function seguimientoScreen(){
     const t=temas.find(x=>x.tema===+b.dataset.segTestap);if(!t)return;
     const qs=(segPreguntasTema(t)[b.dataset.segAp]||[]).slice();
     const ap=t.apartados.find(x=>x.id===b.dataset.segAp);
-    if(qs.length)go(()=>quiz(qs,'Tema '+t.tema+' · '+(ap?ap.titulo:'Apartado'),S.ans,{correccion:correccionPref()}),'Tema '+t.tema+' · Test del apartado')});
+    if(qs.length)go(()=>quiz(qs,'Tema '+t.tema+' · '+(ap?ap.titulo:'Apartado'),S.suelta,{correccion:correccionPref(),apartado:true}),'Tema '+t.tema+' · Test del apartado')});
    app.querySelectorAll('[data-seg-leertema]').forEach(b=>b.onclick=()=>abrirLector(+b.dataset.segLeertema));
    app.querySelectorAll('[data-seg-final]').forEach(b=>b.onclick=()=>{
     const clave=b.dataset.segFinal;

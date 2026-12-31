@@ -1138,8 +1138,41 @@ body.dark button.verde{color:#06231a}
 .favbar.compact button{padding:5px 10px;font-size:12.5px}
 .texto-justificado{text-align:justify;text-align-last:left;-webkit-hyphens:auto;hyphens:auto}
 .lector p,.expl p,.panel{text-align:justify;text-align-last:left}
+
+/* ===== 2.22: barra superior y tema compacto (Cristobal: «La barra
+   superior está mal», «Esto también está mal», «Mucho relleno») =====
+   Una sola flecha (fuera el ::before que la duplicaba), nombre en dos
+   líneas como el espacio y grupo derecho entero sin cortarse. */
+html{scroll-behavior:auto}
+header{box-sizing:border-box;max-width:min(1100px,calc(100% - 16px));padding:8px 10px;gap:6px;overflow:visible}
+#back{order:-1;flex:0 0 44px;width:44px;height:44px;border-radius:14px;padding:0;font-size:20px;display:flex;align-items:center;justify-content:center}
+#back::before{content:none}
+header img{flex:0 0 44px;width:44px;height:44px;border-radius:13px}
+.brandwrap{flex:0 1 auto;min-width:0}
+.brand{display:block;font-size:14px;line-height:1.05;white-space:normal}
+.brand span{display:block}
+#brandSub{display:none!important}
+header h1{display:none!important}
+.headright{margin-left:auto;display:flex;align-items:center;gap:5px;flex:0 0 auto}
+.headright .icobtn{flex:0 0 44px;width:44px;height:44px}
+.syncbadge.on{flex:0 0 16px;width:16px;height:44px}
+main{padding-top:12px}
+main h2.hero{scroll-margin-top:96px}
+@media(max-width:359px){header{gap:4px;padding:8px}#back{flex-basis:40px;width:40px;height:40px}header img{flex-basis:40px;width:40px;height:40px}.brand{font-size:13px}.headright{gap:4px}.headright .icobtn{flex-basis:40px;width:40px;height:40px}.syncbadge.on{flex-basis:14px;width:14px}}
+@media(min-width:600px){header img{flex-basis:54px;width:54px;height:54px}.brand{font-size:16px}}
+/* Tarjeta de interruptores: dos filas limpias, sin repetir textos */
+.card.opcionestest{padding:6px 14px;margin:10px 0}
+.opcionestest .corbar{display:flex;align-items:center;gap:10px;margin:0;padding:9px 0;background:none;border:0;border-radius:0;flex-wrap:nowrap}
+.opcionestest .corbar+.corbar{border-top:1px solid var(--bd)}
+.opcionestest .corlab{flex:1;min-width:0;font-size:16px;font-weight:800}
+.opcionestest .corestado{flex:0 0 auto;font-size:13.5px;color:var(--mut);white-space:nowrap}
+.opcionestest .switch.ordswitch{flex:0 0 58px}
+/* Tema compacto: menos relleno, botones directos */
+.nav{gap:8px;margin-top:10px}.nav button{padding:10px 8px;font-size:14.5px}
+.favbar{margin-top:8px}
+.bloquegrid .card{margin:8px 0;padding:12px 14px}
 </style></head><body>
-<header class="inicio"><button id="back" style="display:none" aria-label="Atrás, volver a la pantalla anterior">←</button><img id="logo" src="logo.png" alt="" width="54" height="54" decoding="async" role="button" tabindex="0" aria-label="Ir a la pantalla principal" title="Inicio"><span class="brandwrap"><span class="brand" aria-label="Celador Conductor">Celador Conductor</span><span id="brandSub">Servicio Andaluz de Salud · Subgrupo C2</span></span><h1 id="ttl">Test Celador Conductor</h1><span class="headright"><span id="syncBadge" class="syncbadge" role="status" aria-live="polite"><span class="sdot"></span><span class="stxt"></span></span><button class="icobtn" id="dark" aria-label="Modo oscuro"></button><button class="icobtn" id="profile" aria-label="Cuenta e inicio de sesión"></button></span></header>
+<header class="inicio"><button id="back" style="display:none" aria-label="Atrás, volver a la pantalla anterior">←</button><img id="logo" src="logo.png" alt="" width="54" height="54" decoding="async" role="button" tabindex="0" aria-label="Ir a la pantalla principal" title="Inicio"><span class="brandwrap"><span class="brand" aria-label="Celador Conductor"><span>Celador</span><span>Conductor</span></span><span id="brandSub">Servicio Andaluz de Salud · Subgrupo C2</span></span><h1 id="ttl">Test Celador Conductor</h1><span class="headright"><span id="syncBadge" class="syncbadge" role="status" aria-live="polite"><span class="sdot"></span><span class="stxt"></span></span><button class="icobtn" id="dark" aria-label="Modo oscuro"></button><button class="icobtn" id="profile" aria-label="Cuenta e inicio de sesión"></button></span></header>
 <main id="app">Cargando preguntas…</main><nav class="bottom" id="bottom"></nav>
 <script src="data/preguntas.js"></script><script src="sync-config.js"></script>
 <script>
@@ -1166,7 +1199,7 @@ function wmInvisible(){let bits='';for(const c of wmCode())bits+=parseInt(c,16).
  return '\u2060'+bits.split('').map(b=>b==='1'?'\u200c':'\u200b').join('')+'\u2060'}
 const wmText=t=>esc(t)+wmInvisible();
 const wmAttr=q=>' data-wm="'+wmCode()+'"'+(q&&q.id?' data-wmq="'+esc(q.id)+'"':'');
-const APP_VERSION='2.21';
+const APP_VERSION='2.22';
 const PRIVACIDAD_URL='https://cristobalparra2.github.io/test-celador-conductor/www/privacidad.html';
 const privacidadLine=()=>'<p class="mut" style="margin-top:8px"><a href="'+PRIVACIDAD_URL+'" target="_blank" rel="noopener">Política de privacidad, términos y aviso legal</a> · App gratuita.</p>';
 const versionLine=()=>'<p class="mut" style="margin-top:4px">Versi\u00f3n de la app: <b>'+APP_VERSION+'</b></p>';
@@ -1189,6 +1222,8 @@ const save=()=>{localStorage.setItem('tcc',JSON.stringify(S));if(typeof markDirt
 const respuestasAleatorias=()=>!!(S.respuestasOrden&&S.respuestasOrden.modo==='aleatorias');
 function ordenHtml(){const al=respuestasAleatorias();
  return `<span class="ordbar"><span class="ordlab">${al?'Aleatorias':'Fijas'}</span><label class="switch ordswitch" title="Interruptor: respuestas fijas o aleatorias"><input type="checkbox" data-orden-switch role="switch" aria-label="Respuestas aleatorias" ${al?'checked':''}><span class="pista"></span></label></span>`}
+function ordenCardHtml(){const al=respuestasAleatorias();
+ return `<div class="corbar"><span class="corlab">Aleatorias</span><span class="corestado">${al?'mezcladas':'fijas'}</span><label class="switch ordswitch" title="Interruptor: respuestas fijas o aleatorias"><input type="checkbox" data-orden-switch role="switch" aria-label="Respuestas aleatorias" ${al?'checked':''}><span class="pista"></span></label></div>`}
 function bindOrden(redraw){app.querySelectorAll('[data-orden-switch]').forEach(c=>c.onchange=()=>{
  const modo=c.checked?'aleatorias':'fijas';if((modo==='aleatorias')===respuestasAleatorias())return;
  S.respuestasOrden={modo,ts:Date.now()};save();if(redraw)redraw()})}
@@ -1197,7 +1232,7 @@ function bindOrden(redraw){app.querySelectorAll('[data-orden-switch]').forEach(c
 // pantalla de inicio de test la cambia y el siguiente test la recuerda.
 const correccionPref=()=>S.correccion&&S.correccion.modo==='final'?'final':'una';
 function correccionHtml(){const fin=correccionPref()==='final';
- return `<div class="corbar"><span class="corlab">Corregir al final</span><label class="switch ordswitch" title="Interruptor: corregir al final o una a una"><input type="checkbox" data-correccion-switch role="switch" aria-label="Corregir al final" ${fin?'checked':''}><span class="pista"></span></label><span class="corestado">${fin?'al terminar ves la corrección completa y tu nota':'apagado: corrige una a una al responder'}</span></div>`}
+ return `<div class="corbar"><span class="corlab">Corregir al final</span><label class="switch ordswitch" title="Interruptor: corregir al final o una a una"><input type="checkbox" data-correccion-switch role="switch" aria-label="Corregir al final" ${fin?'checked':''}><span class="pista"></span></label><span class="corestado">${fin?'sí, al terminar':'no, una a una'}</span></div>`}
 function bindCorreccion(redraw){app.querySelectorAll('[data-correccion-switch]').forEach(c=>c.onchange=()=>{
  const modo=c.checked?'final':'una';if(modo===correccionPref())return;
  S.correccion={modo,ts:Date.now()};save();if(redraw)redraw()})}
@@ -1652,9 +1687,7 @@ function home(){
  <div class="bar notabar"><i style="width:${Math.min(100,Math.max(0,en.actual.score))}%"></i><span class="marca82"><span>82</span></span></div>
  <div class="det">${Math.round(en.globalP*100)} % de acierto a la primera en ${fmtN(en.firstAnswered)} preguntas · objetivo 82–85<br><b>Ver temas y calculadora OPE →</b></div>`
  :`<div class="det" style="margin-top:8px">Haz tu primer bloque y aquí verás tu nota estimada sobre 100.<br><b>Ver estadísticas y calculadora OPE →</b></div>`}</button>
- <div class="card"><h2>Corregir al final y respuestas</h2>${correccionHtml()}
- <div class="favbar" style="margin-top:8px">${ordenHtml()}</div>
- <p class="mut">${correccionPref()==='final'?'Corregir al final: respondes todo sin ver aciertos ni fallos y la corrección completa sale al terminar.':'Sin corregir al final: cada pregunta se corrige una a una, al momento.'} ${respuestasAleatorias()?'Aleatorias: opciones mezcladas en cada pregunta.':'Fijas: opciones en su orden original.'}</p></div>
+ <div class="card opcionestest">${correccionHtml()}${ordenCardHtml()}</div>
  ${segRes.aRepasarHoy>0&&avisoDesc!==planFecha(hoy)?`<div class="card" role="status"><h2>🔔 Hoy toca repasar ${segRes.aRepasarHoy} ${segRes.aRepasarHoy===1?'punto':'puntos'}</h2><p>Son los que marcaste flojos o cuyo repaso ya toca en tu seguimiento de estudio.</p><div class="nav"><button class="primary" id="repasarAhora">Repasar ahora</button><button id="avisoCerrar" aria-label="Descartar el aviso de repaso por hoy">✕</button></div></div>`:''}`+
  grupo('Estudia',[
  ['temas','book','Test por temas','29 temas en bloques de 25, con tu nota en cada bloque'],
@@ -1734,18 +1767,17 @@ function bloques(t,store,tituloTema){
  const esBanco=store===S.ans;
  const favId='temario:'+t.tema;
  app.innerHTML=`<button id="todosTemas" style="border:0;background:none;box-shadow:none;color:var(--gr);font-weight:800;padding:6px 2px">← Todos los temas</button>
- <h2 class="hero" style="font-size:30px">${esc(tituloTema)}${t.titulo&&!/^Tema \d+$/.test(tituloTema)?'':'. '+esc(String(t.titulo||'').replace(/^Tema \d+\.\s*/,''))}</h2>
- <p class="sub">${fmtN(qs.length)} preguntas practicables en ${bl.length} ${bl.length===1?'bloque':'bloques'} de 25${respT?' · '+okT+'/'+respT+' aciertos ('+Math.round(okT/respT*100)+' %) en lo respondido':''}</p>
+ <h2 class="hero" style="font-size:24px;margin-bottom:4px">${esc(tituloTema)}${t.titulo&&!/^Tema \d+$/.test(tituloTema)?'':'. '+esc(String(t.titulo||'').replace(/^Tema \d+\.\s*/,''))}</h2>
+ <p class="sub">${fmtN(qs.length)} preguntas · ${bl.length} ${bl.length===1?'bloque':'bloques'}${respT?' · '+okT+'/'+respT+' aciertos':''}</p>
  <div class="bar"><i style="width:${qs.length?respT/qs.length*100:0}%;${respT===qs.length&&okT===qs.length?'background:#d9a40a':respT?'background:#1d4ed8':''}"></i></div>
- <div class="card">${correccionHtml()}<div class="favbar" style="margin-top:8px">${ordenHtml()}</div>
- <p class="mut">${correccionPref()==='final'?'Corregir al final: respondes todo sin ver aciertos ni fallos y la corrección completa sale al terminar.':'Sin corregir al final: cada pregunta se corrige una a una, al momento.'} ${respuestasAleatorias()?'Aleatorias: opciones mezcladas en cada pregunta.':'Fijas: opciones en su orden original.'}</p></div>
+ <div class="card opcionestest">${correccionHtml()}${ordenCardHtml()}</div>
  ${fallT.length?`<button class="card" id="repFallTema" style="width:100%"><b>↩ Repetir ${fallT.length===1?'la fallada':'las '+fallT.length+' falladas'} de este tema</b><p>Ahora ${okT}/${respT} aciertos (${respT?Math.round(okT/respT*100):0} %); al acertarlas llegas al 100 % de lo respondido${fallT.length>25?', en tandas de 25':''}.</p></button>`:''}
- ${esBanco?`<div class="nav"><button id="leerResumen">📚 Leer el resumen de este tema</button><button id="tandaAleatoria">🔀 Tanda aleatoria de 25 de este tema</button></div>
+ ${esBanco?`<div class="nav"><button id="leerResumen">📚 Leer resumen</button><button id="tandaAleatoria">🔀 Aleatoria · 25</button></div>
  <div class="favbar" style="margin-top:10px"><button class="star ${esFav(favId)?'on':''}" id="favTema">${ic('star')}${esFav(favId)?'Favorito':'Marcar favorito'}</button>
  <button id="notaTema">${ic('note')}${notaDe(favId)?'Editar mi nota':'Añadir nota'}</button></div>
  <div id="notaTemaZona">${notaDe(favId)?'<div class="notashow"><b>Mi nota:</b> '+esc(notaDe(favId))+'</div>':''}</div>
- <div class="nav"><button id="escucharResumen">🎧 Escuchar el resumen</button><button id="tarjetasTema">🗂 Tarjetas de datos clave (<span id="tjCount">…</span>)</button></div>`:''}
- <div class="bloquegrid" style="margin-top:14px">`+
+ <div class="nav"><button id="escucharResumen">🎧 Escuchar</button><button id="tarjetasTema">🗂 Tarjetas (<span id="tjCount">…</span>)</button></div>`:''}
+ <div class="bloquegrid" style="margin-top:10px">`+
  bl.map((b,i)=>{const resp=b.filter(q=>store[q.id]);const ok=b.filter(q=>store[q.id]?.ok).length;
  const fails=b.filter(q=>store[q.id]&&!store[q.id].ok);
  const blancos=b.filter(q=>!store[q.id]);
@@ -2741,6 +2773,7 @@ function bindAvatar(){
 }
 
 const NOVEDADES=[
+ ['2.22','Barra superior arreglada: una sola flecha y perfil entero. Pantalla del tema más compacta, sin textos repetidos.'],
  ['2.21','Las cuatro versiones iguales, como la de aquí. Seguimiento sin controles repetidos.'],
  ['2.20','Panel de cada apartado en Seguimiento a todo el ancho, con botones grandes y el texto en una línea. El test de cada apartado va independiente: no marca el tema ni sus bloques como empezados.'],
  ['2.19','Revisadas una a una las 247 preguntas apartadas: 179 fuera del programa vigente, 23 derogadas, 15 anuladas y 13 defectuosas, cada una con su motivo. 17 que estaban apartadas sin motivo vuelven a los test.'],
@@ -5661,7 +5694,7 @@ function examenDetalle(e){
  ${der?`<div class="panel warn"><b>⚠️ ${der} pregunta${der===1?'':'s'} derogada${der===1?'':'s'} o desactualizada${der===1?'':'s'} hoy.</b> Van marcadas «Hoy derogada» y, al corregir cada una, verás el aviso «Hoy ya no es así» con qué cambió y el dato vigente. No se quitan del examen ni cambia su puntuación histórica.</div>`:''}
  ${e.anio===2003?'<div class="panel warn"><b>Ojo con las respuestas de 2003:</b> no se localizó plantilla oficial del SAS. Las correctas se obtuvieron seleccionando las opciones en el test interactivo de <b>El Celata Garrapata</b>, así que son las respuestas de esa página, no una plantilla oficial.</div>':''}
  ${e.anio===2009?'<div class="panel warn">En el examen real se hacía el teórico y <b>un</b> supuesto; aquí están incluidos los tres supuestos (A, B y C) para que no falte nada, por eso son 270 preguntas. Las respuestas salen del test interactivo de El Celata Garrapata, no de una plantilla oficial en PDF, y el turno no consta en la fuente.</div>':''}
- <div class="card">${correccionHtml()}<div class="favbar" style="margin-top:8px">${ordenHtml()}</div></div>
+ <div class="card opcionestest">${correccionHtml()}${ordenCardHtml()}</div>
  <div class="card"><h2>Tu estado</h2>
  <p>${p.estado==='completado'?'<span class="estado done">✓ Completado · 100 %</span> Nota '+fmt1(p.nota)
   :p.estado==='curso'?`<span class="estado doing">▶ Seguir · ${p.resp}/${e.preguntas.length}</span> ${p.resp} de ${e.preguntas.length} respondidas`

@@ -619,16 +619,16 @@ body.quizfit main{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 details.auraexpl{scroll-margin-top:calc(72px + env(safe-area-inset-top,0px))}
 
 /* Seguimiento de estudio: índice de apartados con check */
-.segpanel{margin:8px 0 4px;padding:12px;border:1px solid var(--bd);border-radius:14px;background:var(--card)}
+.segpanel{margin:10px 0 4px;padding:14px;border:1px solid var(--bd);border-radius:14px;background:var(--card);width:100%;box-sizing:border-box}
 .segpanel .lector{font-size:16px}
 .segpanel .lector h2{font-size:20px}.segpanel .lector h3{font-size:17px}
-.segctl{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.segctl{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch;margin:10px 0}.segctl .lbl{flex:1 1 100%}.segctl button{flex:1 1 0;min-width:0;min-height:44px;display:flex;align-items:center;justify-content:center;text-align:center}
 .segctl .lbl{font-weight:800;font-size:13px;color:var(--mut)}
-.segconf{padding:7px 12px;border-radius:999px;font-size:13px;font-weight:800;box-shadow:none}
+.segconf{padding:9px 8px;border-radius:999px;font-size:13px;font-weight:800;box-shadow:none}
 .segconf.on-flojo{background:var(--amberbg);color:var(--amber);border-color:var(--amber)}
 .segconf.on-normal{background:var(--grbg,#e7f5ec);color:var(--grd);border-color:var(--gr)}
 .segconf.on-dominado{background:var(--gr);color:#fff;border-color:var(--gr)}
-.segmin{padding:7px 11px;border-radius:999px;font-size:13px;font-weight:800;box-shadow:none}
+.segmin{padding:9px 8px;border-radius:999px;font-size:13px;font-weight:800;box-shadow:none}
 .segnote{width:100%;min-height:56px;border:1px solid var(--bd);border-radius:12px;padding:10px;font:inherit;background:var(--bg);color:var(--tx);box-sizing:border-box}
 .segmeta .nota{color:var(--tx)}
 .segmeta .aband{color:var(--amber);font-weight:900}
@@ -649,9 +649,10 @@ details.auraexpl{scroll-margin-top:calc(72px + env(safe-area-inset-top,0px))}
 .segmeta .rep{color:var(--amber);font-weight:900}
 .segrep{flex:0 0 auto;padding:7px 11px;border-radius:999px;font-size:13px;font-weight:800;box-shadow:none}
 .segrep.on{background:var(--amberbg);color:var(--amber);border-color:var(--amber)}
-.segver{display:inline-block;margin-top:6px;padding:7px 12px;border-radius:999px;font-size:13px;font-weight:800;box-shadow:none;color:var(--grd);border:1px solid var(--gr)}
+.segver{display:inline-flex;align-items:center;min-height:40px;margin-top:6px;padding:7px 12px;border-radius:999px;font-size:13px;font-weight:800;box-shadow:none;color:var(--grd);border:1px solid var(--gr)}
 .lector .apdestacado{background:var(--amberbg);outline:2px solid var(--amber);outline-offset:4px;border-radius:8px;scroll-margin-top:calc(84px + env(safe-area-inset-top,0px))}
 .segtema summary .bar{margin:8px 0 2px}
+details.seggrupo>summary{cursor:pointer;list-style:none}details.seggrupo>summary::-webkit-details-marker{display:none}details.seggrupo>summary::after{content:' ▾'}details.seggrupo:not([open])>summary::after{content:' ▸'}
 .segsum{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
 .segsum>span:first-child{flex:1}
 .segfinal{margin:14px 0 6px;padding:14px;border:2px solid var(--gr);border-radius:14px;background:var(--grbg,#e7f5ec)}
@@ -1051,7 +1052,7 @@ body.dark .trampa.roja{background:#3a1714;color:#ff9d94;border-color:#6e2a24}
 .trampa.ambar{background:#fff4e0;color:#8a5200;border-color:#f0d9a8}
 body.dark .trampa.ambar{background:#33270e;color:#ffcf7d;border-color:#5c4718}
 </style></head><body>
-<header><img id="logo" src="logo.png" alt="Inicio" width="54" height="54" decoding="async" role="button" tabindex="0" aria-label="Ir a la pantalla principal" title="Inicio"><span class="brand" aria-label="Celador Conductor">Celador<br>Conductor</span><button id="back" style="display:none" aria-label="Atrás">← Atrás</button><h1 id="ttl">Test Celador Conductor</h1><span class="headright"><span id="syncBadge" class="syncbadge" role="status" aria-live="polite"><span class="sdot"></span><span class="stxt"></span></span><button class="icobtn" id="dark" aria-label="Modo oscuro"></button><button class="icobtn" id="profile" aria-label="Cuenta e inicio de sesión"></button></span></header>
+<header><button id="back" style="display:none" aria-label="Atrás">← Atrás</button><img id="logo" src="logo.png" alt="Inicio" width="54" height="54" decoding="async" role="button" tabindex="0" aria-label="Ir a la pantalla principal" title="Inicio"><span class="brand" aria-label="Celador Conductor">Celador<br>Conductor</span><h1 id="ttl">Test Celador Conductor</h1><span class="headright"><span id="syncBadge" class="syncbadge" role="status" aria-live="polite"><span class="sdot"></span><span class="stxt"></span></span><button class="icobtn" id="dark" aria-label="Modo oscuro"></button><button class="icobtn" id="profile" aria-label="Cuenta e inicio de sesión"></button></span></header>
 <main id="app">Cargando preguntas…</main><nav class="bottom" id="bottom"></nav>
 <script src="data/preguntas.js"></script><script src="sync-config.js"></script>
 <script>
@@ -1481,7 +1482,7 @@ function home(){
   items.map(x=>`<button class="card menu" data-go="${x[0]}"><span class="mi">${ic(x[1])}</span><span class="mt"><h2>${x[2]}</h2><p>${x[3]}</p></span><span class="chev">›</span></button>`).join('')+'</div>';
  app.innerHTML=`<div class="panelverde"><div class="eyebrow">Celador/a-Conductor/a · Servicio Andaluz de Salud · Subgrupo C2</div>
  <h2 class="hero">Tu plaza, pregunta a pregunta</h2>
- <p class="sub">6.818 preguntas practicables en 29 temas, de tu banco de 6.961. Bloques de 25 con corrección inmediata, simulacro de 75 y refuerzo de fallos. Tu progreso y tus fallos son solo tuyos.</p>
+ <p class="sub">6.714 preguntas practicables en 29 temas, de tu banco de 6.961. Bloques de 25 con corrección inmediata, simulacro de 75 y refuerzo de fallos. Tu progreso y tus fallos son solo tuyos.</p>
  <button class="primary seguir" id="seguir">${ic('play')}<span>${seg}</span><span class="chev">›</span></button>
  <button class="sesionrapida" id="sesionRapida">${ic('clock')}<span>${sesionAct?'Seguir la sesión rápida de hoy':'Sesión rápida de hoy'}<small>10 preguntas nuevas de tus temas clave · unos 5 minutos</small></span><span class="chev">›</span></button>
  <button class="syncnote" id="syncNote"><span>🔄 ${auth?'Sesión iniciada: tu progreso se sincroniza en tus diferentes dispositivos.':'Iniciando sesión, tu progreso se sincroniza en tus diferentes dispositivos.'}</span><span class="chev">›</span></button></div>
@@ -1489,7 +1490,7 @@ function home(){
   const man=new Date(hoy.getFullYear(),hoy.getMonth(),hoy.getDate()+1),idM=planCfg().turnos[planFecha(man)],tM=idM?planTipo(idM):null;
   return `<button class="card turnocard" id="turnoHoy">${ic('cal')}<span>Tu turno de hoy: ${t?esc(planTipoLabel(id)):'Libre'}<small>${esc(hoy.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'}))} · mañana: ${tM?esc(planTipoLabel(idM)):'Libre'} · toca para abrir tu calendario de turnos</small></span><span class="chev">›</span></button>`})()}
  <div class="stats">
- <div class="card stat"><div class="lab">Respondidas</div><div class="num">${st.total} <small>/ 6.818</small></div>
+ <div class="card stat"><div class="lab">Respondidas</div><div class="num">${st.total} <small>/ 6.714</small></div>
   <div class="bar"><i style="width:${Math.min(100,st.total/6874*100)}%"></i></div>
   <div class="det">${Math.round(st.total/6874*100)} % del banco</div></div>
  <button class="card stat" id="stAcierto" style="text-align:left"><div class="lab">Acierto</div><div class="num">${st.pct} %</div>
@@ -1511,7 +1512,7 @@ function home(){
  <div class="det">${sem>=objetivo?'<span class="ok">✓ Objetivo conseguido esta semana</span>':'Te faltan '+(objetivo-sem)+' preguntas · '+metaPct+' % del objetivo'} · semana de lunes a domingo</div>
  <div class="metaedit"><label for="metaInput">Objetivo</label><input type="number" id="metaInput" min="10" max="5000" step="10" value="${objetivo}" inputmode="numeric"><button id="metaGuardar">Guardar</button></div></div>`+
  grupo('Estudia',[
- ['temas','book','Test por temas','6.818 preguntas en bloques de 25'],
+ ['temas','book','Test por temas','6.714 preguntas en bloques de 25'],
  ['temario','layers','Temario por temas','Los resúmenes completos de los 29 temas, sin conexión'],
  ['tarjetas','cards','Tarjetas de datos clave','858 tarjetas de artículos, plazos y cifras, por tema'],
  ['aura','spark','Aura · Pregúntale a tu temario','Busca tu duda en el temario y en los test y te explica la correcta y las incorrectas, sin internet'],
@@ -1668,7 +1669,7 @@ function buscarExplicacion(q,temas,sel){
   if(!best||score>best.score)best={score,n,nb,meta,tema:t.tema,titulo:t.titulo,apartado:b.apartado,apartadoId:b.apartadoId,txt:b.txt};
  }
  }
- // Fragmento claro, calibrado sobre las 6.818 practicables: con este
+ // Fragmento claro, calibrado sobre las 6.714 practicables: con este
  // criterio hay fragmento pertinente en el 83 % (antes 72 %) y las
  // «todas falsas» encuentran el dato en las opciones descartadas.
  if(!best||best.score<14||best.n<3||(best.nb<1&&best.n<5))return null;
@@ -2510,6 +2511,23 @@ function bindAvatar(){
   try{await guardarNombreServidor(v);if(m)m.textContent='Nombre guardado en tu cuenta.';cuentaScreen()}
   catch(e){if(m)m.textContent='No se pudo guardar el nombre: '+authErrorEs(e&&e.message)}};
 }
+
+const NOVEDADES=[
+ ['2.18','En Seguimiento, cada apartado tiene «Ver en tema» para ir al punto exacto y test solo de ese apartado. Desplegables por temario común y específico. Panel del apartado reordenado y sin saltos al tocarlo. Flecha de atrás a la izquierda del todo. Preguntas del Tema 29 revisadas una a una. Más preguntas previsibles en su caja separada.'],
+ ['2.17','Temario limpio, sin referencias a libro ni páginas.'],
+ ['2.16','Los 29 temas por separado dentro de la app, sin tomos.'],
+ ['2.15','Barra inferior suave, sin trabarse al deslizar el dedo.'],
+ ['2.12','Diagnóstico por tema y preguntas tramposas marcadas con su trampa explicada.'],
+ ['2.10','La caja de Aura se esconde con la barra inferior al bajar.'],
+ ['2.9','Aura enumera bien los artículos y avisa si la parte online falla.'],
+ ['2.8','Año completo sin solapes, nombre de la app arriba y turno sin duplicar.'],
+ ['2.7','Test aleatorios, simulacros y sesión rápida ya no marcan temas como empezados.'],
+ ['2.5','Perfil en desplegables, avatar de ambulancia y clave de Aura guardada en tu cuenta.'],
+ ['2.2','Arreglado el error que impedía abrir la app en la tablet.'],
+ ['2.1','Todas las preguntas revisadas una a una y puestas en su tema.'],
+ ['2.0','Texto justificado, Aura más lista, privacidad y aviso al acabar un tema.']
+];
+const novedadesHtml=()=>'<div class="card"><h2>ℹ️ Novedades de cada actualización</h2>'+NOVEDADES.map(n=>'<p style="margin:10px 0"><b>'+n[0]+'</b> · '+esc(n[1])+'</p>').join('')+versionLine()+'</div>';
 function cuentaScreen(){app.innerHTML='<div class="narrow">'+nombreBannerHtml()+
  perfilDesplegable('cuenta','Cuenta y sincronización',cuentaHtml())+
  perfilDesplegable('avatar','Tu avatar y tu nombre',avatarHtml())+
@@ -2517,6 +2535,7 @@ function cuentaScreen(){app.innerHTML='<div class="narrow">'+nombreBannerHtml()+
  perfilDesplegable('barra','Barra inferior',barraHtml())+
  perfilDesplegable('notif','🔔 Notificaciones',notifHtml())+
  perfilDesplegable('correccion','Corrección de los test',`<div class="card"><h2>Corrección de los test</h2><p>Elige cómo se corrigen tus test. También puedes cambiarlo antes de empezar cada bloque, sesión rápida, examen o simulacro, y se recuerda tu última elección.</p>${correccionHtml()}</div>`)+
+ perfilDesplegable('novedades','ℹ️ Novedades de cada actualización',novedadesHtml())+
  perfilDesplegable('respuestas','Respuestas',`<div class="card"><h2>Respuestas</h2><p>Con el interruptor apagado las respuestas son <b>fijas</b>: las opciones salen en su orden original. Encendido, <b>aleatorias</b>: se mezclan en cada pregunta y las letras cambian de sitio, para que no te aprendas la letra. La respuesta correcta es la misma.</p><div class="favbar">${ordenHtml()}</div></div>`)+
  '</div>';bindPerfilDesplegables();bindNombreBanner();bindAvatar();bindCuenta();bindGemini();bindBarra();bindNotif();bindOrden(cuentaScreen);bindCorreccion(cuentaScreen)}
 function cuentaHtml(){
@@ -2971,6 +2990,14 @@ const SEG_STOP=new Set('de la el en y a los las un una unos unas del al es se su
 const segTokens=txt=>[...new Set((txt||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9ñ ]/g,' ').split(/\s+/).filter(w=>w.length>3&&!SEG_STOP.has(w)))];
 function segPreguntasTema(t){
  if(t._segQs)return t._segQs;
+ // Clasificación pregunta a pregunta (31-12-2026): mapa mirado una a una.
+ if(window.__APARTADOS_PREGUNTAS){
+  const mapa={},bt0=D.banco&&D.banco.temas.find(x=>x.tema===t.tema);
+  (bt0?bt0.preguntas.filter(q=>!q.defectuosa):[]).forEach(q=>{
+   const ap=window.__APARTADOS_PREGUNTAS[q.id];
+   if(ap&&(t.apartados||[]).some(a=>a.id===ap))(mapa[ap]=mapa[ap]||[]).push(q)});
+  t._segQs=mapa;return mapa;
+ }
  // Texto propio de cada apartado, sin el de sus subapartados, para que
  // el apartado grande no se quede con las preguntas de los pequeños.
  const re=/<h[23]\s+id="([^"]+)"[^>]*>[\s\S]*?<\/h[23]>/g,heads=[];let mm;
@@ -3070,7 +3097,10 @@ function examenFinalScreen(clave,def){
 }
 function seguimientoScreen(){
  app.innerHTML='<p class="mut">Cargando seguimiento…</p>';
- loadTemario().then(temas=>{
+ const cargaMapa=window.__APARTADOS_PREGUNTAS?Promise.resolve():new Promise(res=>{
+  const sc=document.createElement('script');sc.src='data/apartados-preguntas.js';
+  sc.onload=res;sc.onerror=res;document.head.appendChild(sc)});
+ Promise.all([loadTemario(),cargaMapa]).then(([temas])=>{
   let filtro='todos',busca='';
   const abiertos=new Set(),puntosAbiertos=new Set();
   const draw=()=>{
@@ -3168,10 +3198,10 @@ function seguimientoScreen(){
    <div class="tabs" style="margin:10px 0;flex-wrap:wrap">
     ${[['todos','Todos'],['pendientes','Sin estudiar'],['estudiados','Estudiados'],['repaso','🔁 Repaso ('+repasos.length+')'],['flojos','🟠 Flojos ('+flojos.length+')']].map(f=>`<button data-seg-filtro="${f[0]}" class="${filtro===f[0]?'on':''}">${f[1]}</button>`).join('')}
    </div>
-   <h3 class="grupotit">Temario común</h3>${temas.filter(t=>t.tema<=10).map(temaHtml).join('')}
-   ${filtro==='todos'&&!busca?finalCard('comun',FINALES.comun,true):''}
-   <h3 class="grupotit">Temario específico</h3>${temas.filter(t=>t.tema>10).map(temaHtml).join('')}
-   ${filtro==='todos'&&!busca?finalCard('especifico',FINALES.especifico,true)+finalCard('completo',FINALES.completo,true):''}`;
+   <details class="seggrupo" data-seg-grupo="comun" open><summary class="grupotit">Temario común (temas 1-10)</summary>${temas.filter(t=>t.tema<=10).map(temaHtml).join('')}
+   ${filtro==='todos'&&!busca?finalCard('comun',FINALES.comun,true):''}</details>
+   <details class="seggrupo" data-seg-grupo="especifico" open><summary class="grupotit">Temario específico (temas 11-29)</summary>${temas.filter(t=>t.tema>10).map(temaHtml).join('')}
+   ${filtro==='todos'&&!busca?finalCard('especifico',FINALES.especifico,true)+finalCard('completo',FINALES.completo,true):''}</details>`;
    // Rellena el temario de los puntos desplegados (solo esos, para no cargar
    // los 892 apartados de golpe).
    app.querySelectorAll('[data-seg-contenido]').forEach(el=>{
@@ -3181,7 +3211,7 @@ function seguimientoScreen(){
     el.innerHTML=html&&html.trim()?html:'<p class="mut">Este punto no tiene texto propio en el resumen; ábrelo en el lector.</p>';
    });
    const guardarAbiertos=()=>{abiertos.clear();app.querySelectorAll('details.segtema[open]').forEach(d=>abiertos.add(+d.dataset.segTema))};
-   const redraw=()=>{const y=window.scrollY;guardarAbiertos();draw();window.scrollTo(0,y)};
+   const redraw=()=>{const y=window.scrollY;guardarAbiertos();draw();window.scrollTo(0,y);requestAnimationFrame(()=>window.scrollTo(0,y))};
    app.querySelectorAll('details.segtema').forEach(d=>d.ontoggle=()=>{
     if(d.open){abiertos.add(+d.dataset.segTema);if(!d.dataset.rendered)redraw()}
     else abiertos.delete(+d.dataset.segTema)});
@@ -3193,8 +3223,13 @@ function seguimientoScreen(){
    app.querySelectorAll('[data-seg-check]').forEach(b=>b.onclick=()=>{segMarcar(b.dataset.segCheck,!segHecho(b.dataset.segCheck));redraw()});
    app.querySelectorAll('[data-seg-punto]').forEach(b=>b.onclick=()=>{
     const id=b.dataset.segPunto;
+    const fila=b.closest('.segrow'),topAntes=fila?fila.getBoundingClientRect().top:0;
     if(puntosAbiertos.has(id))puntosAbiertos.delete(id);else puntosAbiertos.add(id);
-    redraw()});
+    guardarAbiertos();draw();
+    // Sin salto: la fila tocada se queda en el mismo sitio de la pantalla.
+    const fila2=app.querySelector('[data-seg-punto="'+id+'"]')?.closest('.segrow');
+    if(fila2)window.scrollBy(0,fila2.getBoundingClientRect().top-topAntes);
+    });
    app.querySelectorAll('[data-seg-conf]').forEach(b=>b.onclick=()=>{
     const id=b.dataset.segConf,x=segDe(id)||{};
     segSet(id,{conf:x.conf===b.dataset.conf?'':b.dataset.conf});redraw()});
@@ -4889,3 +4924,5 @@ function conPrev(fn){return()=>{
  syncNow();notifAlAbrir();precargarExtra();
 }catch(e){app.innerHTML='<div class="card"><h2>Error cargando datos</h2><p>'+esc(e&&e.message||e)+'</p><p>Cierra y vuelve a abrir la app. Si sigue igual, reinstálala.</p></div>'}})();
 </script></body></html>
+
+<style>:focus-visible{outline:3px solid var(--gr);outline-offset:2px}details.seggrupo>summary{min-height:44px;display:flex;align-items:center}.segrow .segver{margin-right:6px}</style>

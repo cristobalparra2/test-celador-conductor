@@ -649,6 +649,8 @@ details.auraexpl{scroll-margin-top:calc(72px + env(safe-area-inset-top,0px))}
 .segmeta .rep{color:var(--amber);font-weight:900}
 .segrep{flex:0 0 auto;padding:7px 11px;border-radius:999px;font-size:13px;font-weight:800;box-shadow:none}
 .segrep.on{background:var(--amberbg);color:var(--amber);border-color:var(--amber)}
+.segver{display:inline-block;margin-top:6px;padding:7px 12px;border-radius:999px;font-size:13px;font-weight:800;box-shadow:none;color:var(--grd);border:1px solid var(--gr)}
+.lector .apdestacado{background:var(--amberbg);outline:2px solid var(--amber);outline-offset:4px;border-radius:8px;scroll-margin-top:calc(84px + env(safe-area-inset-top,0px))}
 .segtema summary .bar{margin:8px 0 2px}
 .segsum{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
 .segsum>span:first-child{flex:1}
@@ -1076,7 +1078,7 @@ function wmInvisible(){let bits='';for(const c of wmCode())bits+=parseInt(c,16).
  return '\u2060'+bits.split('').map(b=>b==='1'?'\u200c':'\u200b').join('')+'\u2060'}
 const wmText=t=>esc(t)+wmInvisible();
 const wmAttr=q=>' data-wm="'+wmCode()+'"'+(q&&q.id?' data-wmq="'+esc(q.id)+'"':'');
-const APP_VERSION='2.17';
+const APP_VERSION='2.18';
 const PRIVACIDAD_URL='https://cristobalparra2.github.io/test-celador-conductor/www/privacidad.html';
 const privacidadLine=()=>'<p class="mut" style="margin-top:8px"><a href="'+PRIVACIDAD_URL+'" target="_blank" rel="noopener">Política de privacidad, términos y aviso legal</a> · App gratuita.</p>';
 const versionLine=()=>'<p class="mut" style="margin-top:4px">Versi\u00f3n de la app: <b>'+APP_VERSION+'</b></p>';
@@ -2960,6 +2962,33 @@ function segSecciones(t){
  t._segSec=sec;return sec;
 }
 
+
+// Preguntas de cada apartado: el banco no trae apartado, así que cada
+// pregunta se asigna al apartado de su tema cuyo título y texto más
+// coinciden con el enunciado y la opción correcta. Solo sale test del
+// apartado donde haya preguntas asignadas.
+const SEG_STOP=new Set('de la el en y a los las un una unos unas del al es se su por con para que como mas más o e u lo le les este esta estos estas ese esa eso ser son han ha sido tiene tienen puede pueden debe deben cual cuales qué que quien quienes donde cuando entre sobre tras ante bajo desde hasta sin segun según articulo artículo ley norma normas siguientes siguiente correctas correcta incorrecta afirmaciones relacion relación respecto'.split(' '));
+const segTokens=txt=>[...new Set((txt||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9ñ ]/g,' ').split(/\s+/).filter(w=>w.length>3&&!SEG_STOP.has(w)))];
+function segPreguntasTema(t){
+ if(t._segQs)return t._segQs;
+ // Texto propio de cada apartado, sin el de sus subapartados, para que
+ // el apartado grande no se quede con las preguntas de los pequeños.
+ const re=/<h[23]\s+id="([^"]+)"[^>]*>[\s\S]*?<\/h[23]>/g,heads=[];let mm;
+ while((mm=re.exec(t.html)))heads.push({id:mm[1],ini:mm.index,fin:mm.index+mm[0].length});
+ const propio={};heads.forEach((h,i)=>{propio[h.id]=t.html.slice(h.fin,i+1<heads.length?heads[i+1].ini:t.html.length)});
+ const aps=t.apartados.map(a=>({id:a.id,tit:new Set(segTokens(a.titulo)),txt:new Set(segTokens(stripHtml(propio[a.id]||'')))}));
+ const mapa={};
+ const bt=D.banco&&D.banco.temas.find(x=>x.tema===t.tema);
+ (bt?bt.preguntas.filter(q=>!q.defectuosa):[]).forEach(q=>{
+  const toks=segTokens(q.enunciado+' '+(q.opciones&&q.opciones[q.correcta]||''));
+  let best=null,bestScore=0;
+  aps.forEach(a=>{let sc=0;toks.forEach(w=>{if(a.tit.has(w))sc+=3;else if(a.txt.has(w))sc+=1});
+   if(sc>bestScore){bestScore=sc;best=a.id}});
+  if(best&&bestScore>=4){(mapa[best]=mapa[best]||[]).push(q)}
+ });
+ t._segQs=mapa;return mapa;
+}
+
 // ===== Exámenes finales del seguimiento (29-12-2026) =====
 // Al final de cada tema desplegable, examen final de ese tema (25 preguntas);
 // al final del temario común, examen final común (50); al final del
@@ -3091,13 +3120,13 @@ function seguimientoScreen(){
       <label class="lbl" style="font-weight:800;font-size:13px;color:var(--mut)">Nota rápida (la trampa o el dato que siempre fallas)</label>
       <textarea class="segnote" data-seg-nota="${a.id}" placeholder="Escribe tu nota de este punto…">${esc(x.nota||'')}</textarea>
       <div class="segctl"><button class="segmin" data-seg-nota-save="${a.id}">💾 Guardar nota</button>
-       <button class="segmin" data-seg-leer="${t.tema}" data-seg-ap="${a.id}">📖 Abrir en el lector</button></div>
+       <button class="segmin" data-seg-leer="${t.tema}" data-seg-ap="${a.id}">📖 Ver en tema</button></div>
       <article class="lector" data-seg-contenido="${a.id}"><p class="mut">Cargando el temario de este punto…</p></article>
      </div>`:'';
     return `<div class="segrow${a.nivel===3?' n3':''}${hecho?' hecho':''}">
      <button class="segcheck${hecho?' on':''}" data-seg-check="${a.id}" aria-label="${hecho?'Desmarcar':'Marcar estudiado'}: ${esc(a.titulo)}" aria-pressed="${hecho}">✓</button>
      <div class="segmain"><button class="segtit" data-seg-punto="${a.id}" aria-expanded="${abierto}">${esc(a.titulo)} <span class="chev">${abierto?'▾':'▸'}</span></button>
-     <div class="segmeta">${meta}</div>${panel}</div>
+     <div class="segmeta">${meta}</div><button class="segver" data-seg-leer="${t.tema}" data-seg-ap="${a.id}">📖 Ver en tema</button>${(()=>{const n=(segPreguntasTema(t)[a.id]||[]).length;return n?` <button class="segver" data-seg-testap="${t.tema}" data-seg-ap="${a.id}">✏️ Test del apartado (${n})</button>`:""})()}${panel}</div>
      ${hecho?`<button class="segrep${rep?' on':''}" data-seg-rep="${a.id}">${rep?'Repasado hoy':'Marcar repaso'}</button>`:''}
     </div>`;
    };
@@ -3182,8 +3211,13 @@ function seguimientoScreen(){
     else segSet(id,{ok:1,fecha:x.fecha||Date.now(),rep:1});
     redraw()});
    const abrirLector=(tema,ap)=>{const t=temas.find(x=>x.tema===tema);if(!t)return;
-    go(()=>{lector(t);if(ap)setTimeout(()=>{const el=document.getElementById(ap);if(el)el.scrollIntoView({block:'start'})},90)},'Tema '+t.tema+' · Temario')};
+    go(()=>{lector(t);if(ap)setTimeout(()=>{const el=document.getElementById(ap);if(el){el.classList.add('apdestacado');el.scrollIntoView({block:'start'});setTimeout(()=>el.classList.remove('apdestacado'),4000)}},90)},'Tema '+t.tema+' · Temario')};
    app.querySelectorAll('[data-seg-leer]').forEach(b=>b.onclick=()=>abrirLector(+b.dataset.segLeer,b.dataset.segAp));
+   app.querySelectorAll('[data-seg-testap]').forEach(b=>b.onclick=()=>{
+    const t=temas.find(x=>x.tema===+b.dataset.segTestap);if(!t)return;
+    const qs=(segPreguntasTema(t)[b.dataset.segAp]||[]).slice();
+    const ap=t.apartados.find(x=>x.id===b.dataset.segAp);
+    if(qs.length)go(()=>quiz(qs,'Tema '+t.tema+' · '+(ap?ap.titulo:'Apartado'),S.ans,{correccion:correccionPref()}),'Tema '+t.tema+' · Test del apartado')});
    app.querySelectorAll('[data-seg-leertema]').forEach(b=>b.onclick=()=>abrirLector(+b.dataset.segLeertema));
    app.querySelectorAll('[data-seg-final]').forEach(b=>b.onclick=()=>{
     const clave=b.dataset.segFinal;

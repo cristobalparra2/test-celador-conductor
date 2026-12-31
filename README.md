@@ -1,16 +1,17 @@
 # Test Celador Conductor — app móvil
 
-## Web instalable (PWA) — se actualiza sola
-Cuarta versión, además de la app de Muse, el APK y el IPA:
-https://cristobalparra2.github.io/test-celador-conductor/app/
+## Regla permanente de Cristobal: «Siempre sean iguales» (2026-12-31)
 
-Es una carcasa en `app/` que carga la misma app de `www/` (la del APK/IPA),
-así que cualquier cambio publicado en `www/` se refleja solo en la PWA al
-abrirla con internet, sin reinstalar nada. Con service worker: tras la
-primera carga funciona sin internet desde la caché. Misma sincronización
-Supabase con su cuenta. Instrucciones de instalación (Android/tablet
-Chrome «Instalar aplicación», iPhone Safari «Añadir a pantalla de inicio»)
-en `app/INSTRUCCIONES-PWA.md`.
+Las cuatro versiones de la app —el espacio de Muse
+(`~/workspace/ts-spaces/test-celador-conductor`, la referencia), el
+APK de Android, el IPA de iPhone y la PWA— deben ser **siempre
+iguales** en pantallas, textos, funciones y aspecto, y con el mismo
+número de versión. Cada tanda de cambios se verifica contra el
+espacio antes de entregar: ninguna versión se entrega con pantallas,
+textos, funciones o aspecto distintos de los del espacio. Si algo no
+puede ser igual en una versión, se le dice a Cristobal antes de
+entregar, nunca se entrega distinta en silencio. La misma regla está
+escrita en el `DATA-PLAN.md` del espacio.
 
 ## Android (APK)
 `Test-Celador-Conductor.apk` (en `~/workspace/your_files/`) es un APK debug firmado,
@@ -39,21 +40,3 @@ con la misma web app y datos en `ios/App/App/public`. Para obtener el IPA:
 3. En Signing & Capabilities, elegir tu equipo (Apple ID; con cuenta gratuita la
    app caduca a los 7 días, con cuenta de desarrollador de pago dura 1 año).
 4. Conectar el iPhone y pulsar Run, o Product > Archive para generar el .ipa.
-
-<!-- Relanzamiento de la compilación del IPA: 2026-12-28 -->
-<!-- Relanzamiento de la compilación del IPA (2): 2026-12-28 -->
-<!-- Relanzamiento de la compilación del IPA (3): 2026-12-28 -->
-<!-- Relanzamiento de la compilación del IPA (4): 2026-12-28 -->
-<!-- Relanzamiento de la compilación del IPA (5): 2026-12-28 -->
-<!-- Relanzamiento de la compilación del IPA (6): 2026-12-28 -->
-<!-- Relanzamiento de la compilación del IPA (7): 2026-12-29 -->
-<!-- Relanzamiento de la compilación del IPA (8): 2026-12-29 -->
-<!-- Relanzamiento de la compilación del IPA 1.130 (9): 2026-12-29 -->
-<!-- Relanzamiento de la compilación del IPA 1.130 (10): 2026-12-29 -->
-<!-- Relanzamiento de la compilación del IPA 1.130 (11): 2026-12-29 -->
-<!-- Relanzamiento de la compilación del IPA 1.132 (12): 2026-12-30 -->
-<!-- Relanzamiento de la compilación del IPA 1.132 (13): 2026-12-30 -->
-<!-- Relanzamiento de la compilación del IPA 1.132 (14): 2026-12-30 -->
-<!-- Relanzamiento de la compilación del IPA 1.132 (15): 2026-12-30 -->
-
-Versión actual: 2.1 (clasificación total pregunta a pregunta, 30-12-2026).

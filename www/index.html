@@ -1079,7 +1079,7 @@ function wmInvisible(){let bits='';for(const c of wmCode())bits+=parseInt(c,16).
  return '\u2060'+bits.split('').map(b=>b==='1'?'\u200c':'\u200b').join('')+'\u2060'}
 const wmText=t=>esc(t)+wmInvisible();
 const wmAttr=q=>' data-wm="'+wmCode()+'"'+(q&&q.id?' data-wmq="'+esc(q.id)+'"':'');
-const APP_VERSION='2.19';
+const APP_VERSION='2.20';
 const PRIVACIDAD_URL='https://cristobalparra2.github.io/test-celador-conductor/www/privacidad.html';
 const privacidadLine=()=>'<p class="mut" style="margin-top:8px"><a href="'+PRIVACIDAD_URL+'" target="_blank" rel="noopener">Política de privacidad, términos y aviso legal</a> · App gratuita.</p>';
 const versionLine=()=>'<p class="mut" style="margin-top:4px">Versi\u00f3n de la app: <b>'+APP_VERSION+'</b></p>';
@@ -2513,6 +2513,7 @@ function bindAvatar(){
 }
 
 const NOVEDADES=[
+ ['2.20','Panel de cada apartado en Seguimiento a todo el ancho, con botones grandes y el texto en una línea.'],
  ['2.19','Revisadas una a una las 247 preguntas apartadas: 179 fuera del programa vigente, 23 derogadas, 15 anuladas y 13 defectuosas, cada una con su motivo. 17 que estaban apartadas sin motivo vuelven a los test.'],
  ['2.18','En Seguimiento, cada apartado tiene «Ver en tema» para ir al punto exacto y test solo de ese apartado. Desplegables por temario común y específico. Panel del apartado reordenado y sin saltos al tocarlo. Flecha de atrás a la izquierda del todo. Preguntas del Tema 29 revisadas una a una. Más preguntas previsibles en su caja separada.'],
  ['2.17','Temario limpio, sin referencias a libro ni páginas.'],
@@ -3139,26 +3140,25 @@ function seguimientoScreen(){
      x.mins?'⏱ '+segFmtMins(+x.mins):'',
      x.nota?'<span class="nota">📝 '+esc(x.nota)+'</span>':''].filter(Boolean).join(' · ');
     const panel=abierto?`<div class="segpanel" data-seg-panel="${a.id}">
-      <div class="segctl"><span class="lbl">Confianza:</span>
+      <div class="segctl segctl3"><span class="lbl">Confianza:</span>
        ${[['flojo','🟠 Flojo'],['normal','🟢 Normal'],['dominado','✅ Dominado']].map(c=>`<button class="segconf${x.conf===c[0]?' on-'+c[0]:''}" data-seg-conf="${a.id}" data-conf="${c[0]}" aria-pressed="${x.conf===c[0]}">${c[1]}</button>`).join('')}
       </div>
-      <div class="segctl"><span class="lbl">Tiempo dedicado${x.mins?': '+segFmtMins(+x.mins):''}</span>
+      <div class="segctl segctl3"><span class="lbl">Tiempo dedicado${x.mins?': '+segFmtMins(+x.mins):''}</span>
        <button class="segmin" data-seg-mins="${a.id}" data-mins="15">+15 min</button>
        <button class="segmin" data-seg-mins="${a.id}" data-mins="30">+30 min</button>
        <button class="segmin" data-seg-mins="${a.id}" data-mins="60">+1 h</button>
        ${x.mins?`<button class="segmin" data-seg-mins="${a.id}" data-mins="-15">−15 min</button>`:''}
       </div>
-      <label class="lbl" style="font-weight:800;font-size:13px;color:var(--mut)">Nota rápida (la trampa o el dato que siempre fallas)</label>
+      <label class="lbl segnotalbl">Nota rápida (la trampa o el dato que siempre fallas)</label>
       <textarea class="segnote" data-seg-nota="${a.id}" placeholder="Escribe tu nota de este punto…">${esc(x.nota||'')}</textarea>
-      <div class="segctl"><button class="segmin" data-seg-nota-save="${a.id}">💾 Guardar nota</button>
-       <button class="segmin" data-seg-leer="${t.tema}" data-seg-ap="${a.id}">📖 Ver en tema</button></div>
+      <div class="segctl segctl1"><button class="segmin" data-seg-nota-save="${a.id}">💾 Guardar nota</button></div>
       <article class="lector" data-seg-contenido="${a.id}"><p class="mut">Cargando el temario de este punto…</p></article>
      </div>`:'';
     return `<div class="segrow${a.nivel===3?' n3':''}${hecho?' hecho':''}">
      <button class="segcheck${hecho?' on':''}" data-seg-check="${a.id}" aria-label="${hecho?'Desmarcar':'Marcar estudiado'}: ${esc(a.titulo)}" aria-pressed="${hecho}">✓</button>
      <div class="segmain"><button class="segtit" data-seg-punto="${a.id}" aria-expanded="${abierto}">${esc(a.titulo)} <span class="chev">${abierto?'▾':'▸'}</span></button>
-     <div class="segmeta">${meta}</div><button class="segver" data-seg-leer="${t.tema}" data-seg-ap="${a.id}">📖 Ver en tema</button>${(()=>{const n=(segPreguntasTema(t)[a.id]||[]).length;return n?` <button class="segver" data-seg-testap="${t.tema}" data-seg-ap="${a.id}">✏️ Test del apartado (${n})</button>`:""})()}${panel}</div>
-     ${hecho?`<button class="segrep${rep?' on':''}" data-seg-rep="${a.id}">${rep?'Repasado hoy':'Marcar repaso'}</button>`:''}
+     <div class="segmeta">${meta}</div><div class="segvers"><button class="segver" data-seg-leer="${t.tema}" data-seg-ap="${a.id}">📖 Ver en tema</button>${(()=>{const n=(segPreguntasTema(t)[a.id]||[]).length;return n?`<button class="segver" data-seg-testap="${t.tema}" data-seg-ap="${a.id}">✏️ Test del apartado (${n})</button>`:""})()}</div></div>
+     ${hecho?`<button class="segrep${rep?' on':''}" data-seg-rep="${a.id}">${rep?'Repasado hoy':'Marcar repaso'}</button>`:''}${panel}
     </div>`;
    };
    const temaHtml=t=>{
@@ -4926,4 +4926,18 @@ function conPrev(fn){return()=>{
 }catch(e){app.innerHTML='<div class="card"><h2>Error cargando datos</h2><p>'+esc(e&&e.message||e)+'</p><p>Cierra y vuelve a abrir la app. Si sigue igual, reinstálala.</p></div>'}})();
 </script></body></html>
 
-<style>:focus-visible{outline:3px solid var(--gr);outline-offset:2px}details.seggrupo>summary{min-height:44px;display:flex;align-items:center}.segrow .segver{margin-right:6px}</style>
+<style>:focus-visible{outline:3px solid var(--gr);outline-offset:2px}details.seggrupo>summary{min-height:44px;display:flex;align-items:center}.segrow .segver{margin-right:6px}
+/* 2.20: panel del apartado a todo el ancho, botones grandes en una línea */
+.segrow{flex-wrap:wrap}
+.segrow .segpanel{flex:1 1 100%;width:100%;margin:12px 0 6px;padding:16px;border-radius:16px}
+.segpanel .segctl{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.segpanel .segctl .lbl{flex:1 1 100%;font-size:15px}
+.segpanel .segctl button{flex:1 1 0;min-width:0}
+.segpanel .segctl button{min-height:54px;padding:10px 6px;border-radius:14px;font-size:15.5px;font-weight:800;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:6px}
+.segpanel .segnotalbl{display:block;font-weight:800;font-size:15px;color:var(--mut);margin-top:14px}
+.segpanel .segnote{min-height:76px;font-size:16px;padding:12px;border-radius:14px;margin-top:8px}
+.segvers{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}
+.segrow .segver{min-height:50px;margin:0;padding:10px 12px;border-radius:14px;font-size:15px;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:6px}
+@media (min-width:600px){.segrow .segpanel{padding:20px}.segpanel .segctl button{min-height:58px;font-size:16.5px}.segrow .segver{min-height:54px;font-size:16px}}
+@media (max-width:359px){.segpanel .segctl button{font-size:14px;padding:10px 2px}.segrow .segver{font-size:14px}}
+</style>
